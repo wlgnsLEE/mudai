@@ -23,9 +23,12 @@ export default function Home() {
             クイズを始める (퀴즈 시작하기)
           </Link>
 
-          <button className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 px-4 rounded-2xl transition-all duration-200">
+          <Link
+            href="/create"
+            className="block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 px-4 rounded-2xl transition-all duration-200"
+          >
             クイズを作る (퀴즈 만들기)
-          </button>
+          </Link>
         </div>
 
         <div className="mt-8 text-xs text-gray-400">
