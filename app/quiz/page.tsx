@@ -191,9 +191,20 @@ function QuizContent() {
           </span>
         </div>
 
-        <div className="w-full h-56 bg-gray-100 rounded-2xl mb-6 flex items-center justify-center border-2 border-dashed border-gray-200 text-7xl shadow-inner">
-          {currentQuestion.image_text}
-        </div>
+        {currentQuestion.image_text.startsWith("http") ? (
+          <div className="w-full h-56 relative rounded-2xl mb-6 overflow-hidden shadow-inner border-2 border-gray-200 bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={currentQuestion.image_text}
+              alt="문제 이미지"
+              className="object-contain w-full h-full"
+            />
+          </div>
+        ) : (
+          <div className="w-full h-56 bg-gray-100 rounded-2xl mb-6 flex items-center justify-center border-2 border-dashed border-gray-200 text-7xl shadow-inner">
+            {currentQuestion.image_text}
+          </div>
+        )}
 
         <div className="h-6 mb-2">
           {feedback && (

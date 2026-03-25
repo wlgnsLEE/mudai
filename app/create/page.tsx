@@ -8,42 +8,98 @@ import { supabase } from "../../lib/supabase";
 export default function CreateQuizPage() {
   const router = useRouter();
 
-  // 퀴즈 기본 정보 상태
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
-  const [type, setType] = useState("画像"); // 기본값: 일반(이미지/이모지)
+  const [type, setType] = useState("画像");
 
-  // 퀴즈 문제 목록 상태 (초기엔 빈 문제 1개 세팅)
   const [questions, setQuestions] = useState([
-    { image_text: "", answer: "", hint: "" },
+    { image_text: "", answer: "", hint: "", isUploading: false },
   ]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // 문제 추가 버튼 함수
   const addQuestion = () => {
-    setQuestions([...questions, { image_text: "", answer: "", hint: "" }]);
+    setQuestions([
+      ...questions,
+      { image_text: "", answer: "", hint: "", isUploading: false },
+    ]);
   };
 
-  // 특정 문제의 입력값을 변경하는 함수
-  const updateQuestion = (index: number, field: string, value: string) => {
-    const newQuestions = [...questions];
-    newQuestions[index] = { ...newQuestions[index], [field]: value };
-    setQuestions(newQuestions);
+  //   const updateQuestion = (
+  //     index: number,
+  //     field: string,
+  //     value: string | boolean,
+  //   ) => {
+  //     const newQuestions = [...questions];
+  //     newQuestions[index] = { ...newQuestions[index], [field]: value };
+  //     setQuestions(newQuestions);
+  //   };
+
+  // 수정: 항상 최신의 이전 상태(prevQuestions)를 가져와서 업데이트하는 방식
+  const updateQuestion = (
+    index: number,
+    field: string,
+    value: string | boolean,
+  ) => {
+    setQuestions((prevQuestions) => {
+      const newQuestions = [...prevQuestions];
+      newQuestions[index] = { ...newQuestions[index], [field]: value };
+      return newQuestions;
+    });
   };
 
-  // 🚀 DB에 퀴즈 저장하는 핵심 로직
+  // 🚀 핵심 로직: 이미지 파일을 Supabase Storage에 업로드하는 함수
+  const handleImageUpload = async (
+    index: number,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    updateQuestion(index, "isUploading", true);
+
+    try {
+      // 파일 이름을 유니크하게 만들기 (현재 시간 + 원래 이름)
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      // Supabase Storage에 업로드!
+      const { error: uploadError } = await supabase.storage
+        .from("quiz-images")
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      // 업로드 성공 후, 그 이미지의 공개 주소(URL)를 가져오기
+      const { data } = supabase.storage
+        .from("quiz-images")
+        .getPublicUrl(filePath);
+
+      //console.log("✅ Supabase에서 가져온 URL:", data.publicUrl); // 디버깅용 로그
+
+      // 가져온 URL을 image_text 자리에 쏙 넣어주기
+      updateQuestion(index, "image_text", data.publicUrl);
+    } catch (error) {
+      console.error("업로드 에러:", error);
+      alert(
+        "画像のアップロードに失敗しました。(이미지 업로드에 실패했습니다.)",
+      );
+    } finally {
+      updateQuestion(index, "isUploading", false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); // 폼 제출 시 새로고침 방지
+    e.preventDefault();
 
-    // 필수 입력값 검사
     if (
       !title ||
       !author ||
       questions.some((q) => !q.image_text || !q.answer)
     ) {
       alert(
-        "タイトル、作成者、問題の絵文字と答えはすべて入力してください！(필수 항목을 모두 입력해주세요)",
+        "タイトル、作成者、問題の画像(または絵文字)と答えはすべて入力してください！",
       );
       return;
     }
@@ -51,20 +107,18 @@ export default function CreateQuizPage() {
     setIsSubmitting(true);
 
     try {
-      // 1. quizzes 테이블에 퀴즈 기본 정보 먼저 저장
       const { data: quizData, error: quizError } = await supabase
         .from("quizzes")
         .insert([{ title, type, author, plays: 0 }])
-        .select(); // 👈 이 select()가 방금 만든 퀴즈의 ID를 돌려받게 해줘!
+        .select();
 
       if (quizError) throw quizError;
 
-      const newQuizId = quizData[0].id; // 방금 생성된 퀴즈의 번호
+      const newQuizId = quizData[0].id;
 
-      // 2. 입력받은 문제들에 방금 만든 quiz_id를 달아서 questions 테이블에 한꺼번에 저장
       const questionsToInsert = questions.map((q) => ({
         quiz_id: newQuizId,
-        image_text: q.image_text,
+        image_text: q.image_text, // 여기에 이미지 URL 또는 텍스트가 들어감!
         answer: q.answer,
         hint: q.hint,
       }));
@@ -75,14 +129,11 @@ export default function CreateQuizPage() {
 
       if (questionsError) throw questionsError;
 
-      // 성공하면 퀴즈 목록 페이지로 이동!
       alert("クイズが完成しました！🎉 (퀴즈가 완성되었습니다!)");
       router.push("/list");
     } catch (error) {
       console.error("저장 에러:", error);
-      alert(
-        "エラーが発生しました。もう一度お試しください。(에러가 발생했습니다.)",
-      );
+      alert("エラーが発生しました。もう一度お試しください。");
     } finally {
       setIsSubmitting(false);
     }
@@ -107,7 +158,6 @@ export default function CreateQuizPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* 퀴즈 기본 정보 입력 섹션 */}
           <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
             <h2 className="text-lg font-bold text-gray-700 mb-4">
               基本情報 (기본 정보)
@@ -121,14 +171,14 @@ export default function CreateQuizPage() {
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="例：動物当てクイズ！"
+                  placeholder="例：うちの猫当てクイズ！"
                   className="w-full bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none transition-all font-medium"
                 />
               </div>
               <div className="flex gap-4">
                 <div className="flex-1">
                   <label className="block text-sm font-bold text-gray-500 mb-1">
-                    作成者 (작성자 닉네임)
+                    作成者 (작성자)
                   </label>
                   <input
                     type="text"
@@ -156,38 +206,82 @@ export default function CreateQuizPage() {
             </div>
           </div>
 
-          {/* 퀴즈 문제 입력 섹션 */}
           <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-700">
-                問題リスト (문제 목록)
-              </h2>
-            </div>
+            <h2 className="text-lg font-bold text-gray-700 mb-4">
+              問題リスト (문제 목록)
+            </h2>
 
             <div className="space-y-6">
               {questions.map((q, index) => (
                 <div
                   key={index}
-                  className="bg-gray-50 p-4 rounded-2xl border border-gray-200 relative"
+                  className="bg-gray-50 p-4 rounded-2xl border border-gray-200 relative flex flex-col gap-3"
                 >
                   <div className="absolute top-2 right-4 text-xs font-bold text-gray-400">
                     Q{index + 1}
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-1">
-                        絵文字/テキスト (이모지/텍스트)
-                      </label>
+
+                  {/* 이미지 업로드 & 미리보기 영역 (수정된 로직!) */}
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1">
+                      画像アップロード (이미지 업로드) もしくは テキスト (또는
+                      텍스트)
+                    </label>
+                    <div className="flex items-center gap-3">
                       <input
-                        type="text"
-                        value={q.image_text}
-                        onChange={(e) =>
-                          updateQuestion(index, "image_text", e.target.value)
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageUpload(index, e)}
+                        // 업로드 중이거나 이미 사진이 있으면 파일 선택 버튼 비활성화 (선택)
+                        disabled={
+                          q.isUploading || q.image_text.startsWith("http")
                         }
-                        placeholder="🍎"
-                        className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-xl px-3 py-2 outline-none transition-all text-center text-xl"
+                        className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 disabled:opacity-50"
                       />
                     </div>
+
+                    <div className="mt-3 h-32 flex items-center justify-center">
+                      {/* 1단계: 업로드 중이면 로딩 표시 */}
+                      {q.isUploading ? (
+                        <div className="text-sm text-sky-500 font-bold animate-pulse">
+                          アップロード中... (업로드 중...)
+                        </div>
+                      ) : /* 2단계: 업로드가 완료되어 진짜 URL이 생겼다면 사진 표시 */
+                      q.image_text.startsWith("http") ? (
+                        <div className="relative w-32 h-32 rounded-xl overflow-hidden border-2 border-sky-200 shadow-sm">
+                          {/*eslint-disable-next-line @next/next/no-img-element*/}
+                          <img
+                            src={q.image_text}
+                            alt="preview"
+                            className="object-cover w-full h-full"
+                          />
+                          {/* 사진 삭제 버튼 (선택 기능) */}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuestion(index, "image_text", "")
+                            }
+                            className="absolute top-1 right-1 bg-white/70 backdrop-blur-sm text-gray-500 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-white"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        /* 3단계: 둘 다 아니면 이모지/URL 입력창 표시 */
+                        <input
+                          type="text"
+                          value={q.image_text}
+                          onChange={(e) =>
+                            updateQuestion(index, "image_text", e.target.value)
+                          }
+                          placeholder="🍎 또는 URL"
+                          className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-xl px-3 py-2 outline-none transition-all text-xl"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-gray-500 mb-1">
                         答え (정답 - 가타카나 권장)
@@ -230,7 +324,6 @@ export default function CreateQuizPage() {
             </button>
           </div>
 
-          {/* 제출 버튼 */}
           <button
             type="submit"
             disabled={isSubmitting}
