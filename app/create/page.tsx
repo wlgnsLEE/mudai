@@ -13,7 +13,13 @@ export default function CreateQuizPage() {
   const [type, setType] = useState("画像");
 
   const [questions, setQuestions] = useState([
-    { image_text: "", answer: "", hint: "", isUploading: false },
+    {
+      image_text: "",
+      answer: "",
+      alt_answers: "",
+      hint: "",
+      isUploading: false,
+    },
   ]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -21,7 +27,13 @@ export default function CreateQuizPage() {
   const addQuestion = () => {
     setQuestions([
       ...questions,
-      { image_text: "", answer: "", hint: "", isUploading: false },
+      {
+        image_text: "",
+        answer: "",
+        alt_answers: "",
+        hint: "",
+        isUploading: false,
+      },
     ]);
   };
 
@@ -120,6 +132,7 @@ export default function CreateQuizPage() {
         quiz_id: newQuizId,
         image_text: q.image_text, // 여기에 이미지 URL 또는 텍스트가 들어감!
         answer: q.answer,
+        alt_answers: q.alt_answers,
         hint: q.hint,
       }));
 
@@ -282,7 +295,7 @@ export default function CreateQuizPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-gray-500 mb-1">
                         答え (정답 - 가타카나 권장)
@@ -295,6 +308,20 @@ export default function CreateQuizPage() {
                         }
                         placeholder="リンゴ"
                         className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-xl px-3 py-2 outline-none transition-all font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-1">
+                        別解 (인정 답안 - 쉼표로 구분)
+                      </label>
+                      <input
+                        type="text"
+                        value={q.alt_answers}
+                        onChange={(e) =>
+                          updateQuestion(index, "alt_answers", e.target.value)
+                        }
+                        placeholder="アップル, apple"
+                        className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-xl px-3 py-2 outline-none transition-all text-sm"
                       />
                     </div>
                     <div>

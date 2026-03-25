@@ -9,6 +9,7 @@ import { supabase } from "../../lib/supabase";
 type Question = {
   id: number;
   answer: string;
+  alt_answers: string;
   image_text: string;
   hint: string;
 };
@@ -63,10 +64,22 @@ function QuizContent() {
     if (!userInput) return;
 
     const currentQuestion = questions[currentIndex];
-    const normalizedInput = toKatakana(userInput).trim();
-    const normalizedAnswer = toKatakana(currentQuestion.answer);
 
-    if (normalizedInput === normalizedAnswer) {
+    // 유저가 입력한 값
+    const normalizedInput = toKatakana(userInput).trim();
+    // 메인 정답
+    const normalizedMainAnswer = toKatakana(currentQuestion.answer);
+
+    // 인정 답안이 있으면 쉼표(,) 단위로 쪼개서 배열로 만듦! (없으면 빈 배열)
+    const altAnswersArray = currentQuestion.alt_answers
+      ? currentQuestion.alt_answers.split(",").map((a) => toKatakana(a.trim()))
+      : [];
+
+    // 유저의 입력이 메인 정답이랑 똑같거나(===) 인정 답안 배열 안에 포함되어(includes) 있다면? -> 정답!
+    if (
+      normalizedInput === normalizedMainAnswer ||
+      altAnswersArray.includes(normalizedInput)
+    ) {
       setFeedback("正解！🎉");
       setCombo(combo + 1);
       setScore(score + 1);
