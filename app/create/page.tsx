@@ -221,26 +221,28 @@ export default function CreateQuizPage() {
                     Q{index + 1}
                   </div>
 
-                  {/* 이미지 업로드 & 미리보기 영역 (수정된 로직!) */}
+                  {/* 이미지 업로드 & 미리보기 영역 */}
                   <div>
                     <label className="block text-xs font-bold text-gray-500 mb-1">
                       画像アップロード (이미지 업로드) もしくは テキスト (또는
                       텍스트)
                     </label>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => handleImageUpload(index, e)}
-                        // 업로드 중이거나 이미 사진이 있으면 파일 선택 버튼 비활성화 (선택)
-                        disabled={
-                          q.isUploading || q.image_text.startsWith("http")
-                        }
-                        className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 disabled:opacity-50"
-                      />
-                    </div>
 
-                    <div className="mt-3 h-32 flex items-center justify-center">
+                    {/* 💡 핵심: 사진이 업로드된 상태(http로 시작)가 아닐 때만 파일 선택창 보여주기 */}
+                    {!q.image_text.startsWith("http") && (
+                      <div className="flex items-center gap-3 mb-3">
+                        <input
+                          key={q.image_text ? "uploaded" : "empty"}
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleImageUpload(index, e)}
+                          disabled={q.isUploading}
+                          className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 disabled:opacity-50"
+                        />
+                      </div>
+                    )}
+
+                    <div className="h-32 flex items-center justify-center">
                       {/* 1단계: 업로드 중이면 로딩 표시 */}
                       {q.isUploading ? (
                         <div className="text-sm text-sky-500 font-bold animate-pulse">
@@ -255,13 +257,12 @@ export default function CreateQuizPage() {
                             alt="preview"
                             className="object-cover w-full h-full"
                           />
-                          {/* 사진 삭제 버튼 (선택 기능) */}
                           <button
                             type="button"
                             onClick={() =>
                               updateQuestion(index, "image_text", "")
                             }
-                            className="absolute top-1 right-1 bg-white/70 backdrop-blur-sm text-gray-500 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-white"
+                            className="absolute top-1 right-1 bg-white/70 backdrop-blur-sm text-gray-500 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-white transition-colors"
                           >
                             ✕
                           </button>
