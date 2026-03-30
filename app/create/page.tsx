@@ -9,6 +9,23 @@ export default function CreateQuizPage() {
   const router = useRouter();
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [title, setTitle] = useState("");
+  const [author, setAuthor] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [type, setType] = useState("画像");
+  const [questions, setQuestions] = useState([
+    {
+      image_text: "",
+      answer: "",
+      alt_answers: "",
+      hint: "",
+      isUploading: false,
+      youtube_url: "",
+      start_time: 0,
+      end_time: 0,
+    },
+  ]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // 화면이 딱 켜지자마자 실행되는 마법의 검문소!
   useEffect(() => {
@@ -25,6 +42,13 @@ export default function CreateQuizPage() {
         router.push("/login");
       } else {
         // 로그인 한 사람이면 검문 통과!
+        // setIsCheckingAuth(false);
+
+        const userEmail = session.user.email || "";
+        const defaultNickname = userEmail.split("@")[0]; // 이메일의 @ 앞부분만 따오기
+
+        setAuthor(defaultNickname); // 작성자 칸에 자동으로 이름 채워주기
+        setUserId(session.user.id); // 유저 고유 ID 저장해두기
         setIsCheckingAuth(false);
       }
     };
@@ -40,25 +64,6 @@ export default function CreateQuizPage() {
       </div>
     );
   }
-
-  const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
-  const [type, setType] = useState("画像");
-
-  const [questions, setQuestions] = useState([
-    {
-      image_text: "",
-      answer: "",
-      alt_answers: "",
-      hint: "",
-      isUploading: false,
-      youtube_url: "",
-      start_time: 0,
-      end_time: 0,
-    },
-  ]);
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const addQuestion = () => {
     setQuestions([
@@ -176,7 +181,7 @@ export default function CreateQuizPage() {
     try {
       const { data: quizData, error: quizError } = await supabase
         .from("quizzes")
-        .insert([{ title, type, author, plays: 0 }])
+        .insert([{ title, type, author, user_id: userId, plays: 0 }])
         .select();
 
       if (quizError) throw quizError;

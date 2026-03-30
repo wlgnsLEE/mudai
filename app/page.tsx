@@ -40,6 +40,12 @@ export default function Home() {
             <span className="text-sm font-bold text-gray-600 bg-white px-3 py-1.5 rounded-full shadow-sm border border-gray-100">
               {user.email} 님
             </span>
+            <Link
+              href="/my-quizzes"
+              className="text-sm font-bold text-sky-500 bg-sky-50 hover:bg-sky-100 px-4 py-1.5 rounded-full transition-colors border border-sky-100"
+            >
+              私のクイズ (내 퀴즈)
+            </Link>
             <button
               onClick={handleLogout}
               className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors"
