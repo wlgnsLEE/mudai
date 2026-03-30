@@ -12,6 +12,9 @@ type Question = {
   alt_answers: string;
   image_text: string;
   hint: string;
+  youtube_url: string;
+  start_time: number;
+  end_time: number;
 };
 
 // Next.js에서 searchParams를 쓸 때는 Suspense로 감싸주는 게 규칙이라 컴포넌트를 분리했어
@@ -204,7 +207,21 @@ function QuizContent() {
           </span>
         </div>
 
-        {currentQuestion.image_text.startsWith("http") ? (
+        {/* 1. 유튜브 주소가 있으면 유튜브 플레이어 렌더링! */}
+        {currentQuestion.youtube_url ? (
+          <div className="w-full h-56 relative rounded-2xl mb-6 overflow-hidden shadow-inner border-2 border-gray-200 bg-black flex items-center justify-center">
+            <iframe
+              width="100%"
+              height="100%"
+              // URL에서 비디오 ID를 추출하고, 시작/종료 시간 옵션을 붙여서 자동재생!
+              src={`https://www.youtube.com/embed/${currentQuestion.youtube_url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/)?.[1]}?start=${currentQuestion.start_time || 0}${currentQuestion.end_time ? `&end=${currentQuestion.end_time}` : ""}&autoplay=1`}
+              title="YouTube video player"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            ></iframe>
+          </div>
+        ) : currentQuestion.image_text.startsWith("http") ? (
           <div className="w-full h-56 relative rounded-2xl mb-6 overflow-hidden shadow-inner border-2 border-gray-200 bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

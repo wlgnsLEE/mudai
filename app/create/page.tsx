@@ -19,6 +19,9 @@ export default function CreateQuizPage() {
       alt_answers: "",
       hint: "",
       isUploading: false,
+      youtube_url: "",
+      start_time: 0,
+      end_time: 0,
     },
   ]);
 
@@ -33,6 +36,9 @@ export default function CreateQuizPage() {
         alt_answers: "",
         hint: "",
         isUploading: false,
+        youtube_url: "",
+        start_time: 0,
+        end_time: 0,
       },
     ]);
   };
@@ -105,17 +111,33 @@ export default function CreateQuizPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      !title ||
-      !author ||
-      questions.some((q) => !q.image_text || !q.answer)
-    ) {
+    // if (
+    //   !title ||
+    //   !author ||
+    //   questions.some((q) => !q.image_text || !q.answer)
+    // ) {
+    //   alert(
+    //     "タイトル、作成者、問題の画像(または絵文字)と答えはすべて入力してください！",
+    //   );
+    //   return;
+    // }
+
+    const isInvalidQuestion = questions.some((q) => {
+      if (!q.answer) return true; // 정답은 무조건 있어야 함
+
+      if (type === "動画") {
+        return !q.youtube_url; // 동영상 타입일 땐 유튜브 URL이 없으면 에러
+      } else {
+        return !q.image_text; // 일반 타입일 땐 이미지나 텍스트가 없으면 에러
+      }
+    });
+
+    if (!title || !author || isInvalidQuestion) {
       alert(
-        "タイトル、作成者、問題の画像(または絵文字)と答えはすべて入力してください！",
+        "タイトル、作成者、問題の内容(画像/URL)と答えはすべて入力してください！(필수 항목을 모두 입력해주세요)",
       );
       return;
     }
-
     setIsSubmitting(true);
 
     try {
@@ -134,6 +156,9 @@ export default function CreateQuizPage() {
         answer: q.answer,
         alt_answers: q.alt_answers,
         hint: q.hint,
+        youtube_url: q.youtube_url,
+        start_time: Number(q.start_time),
+        end_time: Number(q.end_time),
       }));
 
       const { error: questionsError } = await supabase
@@ -213,6 +238,7 @@ export default function CreateQuizPage() {
                     <option value="画像">画像 (일반/이모지)</option>
                     <option value="一部表示">一部表示 (일부 보기)</option>
                     <option value="音楽">音楽 (음악)</option>
+                    <option value="動画">動画 (YouTube 동영상)</option>
                   </select>
                 </div>
               </div>
@@ -233,67 +259,128 @@ export default function CreateQuizPage() {
                   <div className="absolute top-2 right-4 text-xs font-bold text-gray-400">
                     Q{index + 1}
                   </div>
-
-                  {/* 이미지 업로드 & 미리보기 영역 */}
-                  <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-1">
-                      画像アップロード (이미지 업로드) もしくは テキスト (또는
-                      텍스트)
-                    </label>
-
-                    {/* 💡 핵심: 사진이 업로드된 상태(http로 시작)가 아닐 때만 파일 선택창 보여주기 */}
-                    {!q.image_text.startsWith("http") && (
-                      <div className="flex items-center gap-3 mb-3">
-                        <input
-                          key={q.image_text ? "uploaded" : "empty"}
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => handleImageUpload(index, e)}
-                          disabled={q.isUploading}
-                          className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 disabled:opacity-50"
-                        />
-                      </div>
-                    )}
-
-                    <div className="h-32 flex items-center justify-center">
-                      {/* 1단계: 업로드 중이면 로딩 표시 */}
-                      {q.isUploading ? (
-                        <div className="text-sm text-sky-500 font-bold animate-pulse">
-                          アップロード中... (업로드 중...)
-                        </div>
-                      ) : /* 2단계: 업로드가 완료되어 진짜 URL이 생겼다면 사진 표시 */
-                      q.image_text.startsWith("http") ? (
-                        <div className="relative w-32 h-32 rounded-xl overflow-hidden border-2 border-sky-200 shadow-sm">
-                          {/*eslint-disable-next-line @next/next/no-img-element*/}
-                          <img
-                            src={q.image_text}
-                            alt="preview"
-                            className="object-cover w-full h-full"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuestion(index, "image_text", "")
+                  {/* 💡 퀴즈 타입이 '동영상'일 때 유튜브 입력창 보여주기 */}
+                  {type === "動画" ? (
+                    <div className="bg-white p-4 rounded-xl border-2 border-blue-100 mb-4">
+                      <label className="block text-xs font-bold text-blue-500 mb-2">
+                        YouTube リンクと再生区間 (유튜브 링크 및 재생 구간)
+                      </label>
+                      <input
+                        type="text"
+                        value={q.youtube_url}
+                        onChange={(e) =>
+                          updateQuestion(index, "youtube_url", e.target.value)
+                        }
+                        placeholder="YouTube URL (예: https://youtu.be/...)"
+                        className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-400 rounded-xl px-3 py-2 outline-none transition-all mb-3 text-sm"
+                      />
+                      <div className="flex gap-2">
+                        <div className="flex-1 flex items-center gap-2">
+                          <span className="text-xs font-bold text-gray-400">
+                            開始(시작)
+                          </span>
+                          <input
+                            type="number"
+                            value={q.start_time || ""}
+                            onChange={(e) =>
+                              updateQuestion(
+                                index,
+                                "start_time",
+                                e.target.value,
+                              )
                             }
-                            className="absolute top-1 right-1 bg-white/70 backdrop-blur-sm text-gray-500 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-white transition-colors"
-                          >
-                            ✕
-                          </button>
+                            placeholder="0"
+                            className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-400 rounded-xl px-3 py-2 outline-none text-sm"
+                          />
+                          <span className="text-xs font-bold text-gray-400">
+                            秒(초)
+                          </span>
                         </div>
-                      ) : (
-                        /* 3단계: 둘 다 아니면 이모지/URL 입력창 표시 */
-                        <input
-                          type="text"
-                          value={q.image_text}
-                          onChange={(e) =>
-                            updateQuestion(index, "image_text", e.target.value)
-                          }
-                          placeholder="🍎 또는 URL"
-                          className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-xl px-3 py-2 outline-none transition-all text-xl"
-                        />
-                      )}
+                        <div className="flex-1 flex items-center gap-2">
+                          <span className="text-xs font-bold text-gray-400">
+                            終了(종료)
+                          </span>
+                          <input
+                            type="number"
+                            value={q.end_time || ""}
+                            onChange={(e) =>
+                              updateQuestion(index, "end_time", e.target.value)
+                            }
+                            placeholder="10"
+                            className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-400 rounded-xl px-3 py-2 outline-none text-sm"
+                          />
+                          <span className="text-xs font-bold text-gray-400">
+                            秒(초)
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    /* 이미지 업로드 & 미리보기 영역 */
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-1">
+                        画像アップロード (이미지 업로드) もしくは テキスト (또는
+                        텍스트)
+                      </label>
+
+                      {/* 💡 핵심: 사진이 업로드된 상태(http로 시작)가 아닐 때만 파일 선택창 보여주기 */}
+                      {!q.image_text.startsWith("http") && (
+                        <div className="flex items-center gap-3 mb-3">
+                          <input
+                            key={q.image_text ? "uploaded" : "empty"}
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleImageUpload(index, e)}
+                            disabled={q.isUploading}
+                            className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 disabled:opacity-50"
+                          />
+                        </div>
+                      )}
+
+                      <div className="h-32 flex items-center justify-center">
+                        {/* 1단계: 업로드 중이면 로딩 표시 */}
+                        {q.isUploading ? (
+                          <div className="text-sm text-sky-500 font-bold animate-pulse">
+                            アップロード中... (업로드 중...)
+                          </div>
+                        ) : /* 2단계: 업로드가 완료되어 진짜 URL이 생겼다면 사진 표시 */
+                        q.image_text.startsWith("http") ? (
+                          <div className="relative w-32 h-32 rounded-xl overflow-hidden border-2 border-sky-200 shadow-sm">
+                            {/*eslint-disable-next-line @next/next/no-img-element*/}
+                            <img
+                              src={q.image_text}
+                              alt="preview"
+                              className="object-cover w-full h-full"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateQuestion(index, "image_text", "")
+                              }
+                              className="absolute top-1 right-1 bg-white/70 backdrop-blur-sm text-gray-500 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-white transition-colors"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          /* 3단계: 둘 다 아니면 이모지/URL 입력창 표시 */
+                          <input
+                            type="text"
+                            value={q.image_text}
+                            onChange={(e) =>
+                              updateQuestion(
+                                index,
+                                "image_text",
+                                e.target.value,
+                              )
+                            }
+                            placeholder="🍎 또는 URL"
+                            className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-xl px-3 py-2 outline-none transition-all text-xl"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
