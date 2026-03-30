@@ -1,12 +1,45 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 
 export default function CreateQuizPage() {
   const router = useRouter();
+
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  // 화면이 딱 켜지자마자 실행되는 마법의 검문소!
+  useEffect(() => {
+    const checkAuth = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session) {
+        // 로그인을 안 했다면? 경고창 띄우고 로그인 페이지로 강제 이동!
+        alert(
+          "クイズを作るにはログインが必要です。(퀴즈를 만들려면 로그인이 필요합니다.)",
+        );
+        router.push("/login");
+      } else {
+        // 로그인 한 사람이면 검문 통과!
+        setIsCheckingAuth(false);
+      }
+    };
+
+    checkAuth();
+  }, [router]);
+
+  // 검문하는 아주 짧은 순간 동안 보여줄 로딩 화면 (이게 없으면 쫓겨나기 전에 폼 화면이 잠깐 보여버려!)
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center font-bold text-gray-500 bg-gray-50">
+        認証情報を確認中... (인증 정보 확인 중...)
+      </div>
+    );
+  }
 
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
