@@ -35,22 +35,43 @@ export default function Home() {
     <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 font-sans">
       <div className="absolute top-4 right-4 flex items-center gap-4">
         {user ? (
-          // 로그인 했을 때 보이는 화면
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-bold text-gray-600 bg-white px-3 py-1.5 rounded-full shadow-sm border border-gray-100">
-              {user.email} 님
+          <div className="flex items-center gap-3 bg-white pl-1.5 pr-3 py-1 rounded-full shadow-sm border border-gray-100">
+            {/* 💡 프로필 사진 렌더링 (사진이 있으면 보여주고, 없으면 기본 이모지) */}
+            {user.user_metadata?.avatar_url ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={user.user_metadata.avatar_url}
+                alt="profile"
+                className="w-8 h-8 rounded-full object-cover border border-gray-200"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-sky-100 flex items-center justify-center text-sm border border-gray-200">
+                👤
+              </div>
+            )}
+
+            {/* 💡 닉네임 렌더링 (닉네임이 있으면 보여주고, 없으면 이메일 앞부분) */}
+            <span className="text-sm font-bold text-gray-700 hidden sm:inline-block">
+              {user.user_metadata?.nickname || user.email?.split("@")[0]} 님
             </span>
+
             <Link
               href="/my-quizzes"
-              className="text-sm font-bold text-sky-500 bg-sky-50 hover:bg-sky-100 px-4 py-1.5 rounded-full transition-colors border border-sky-100"
+              className="text-xs font-bold text-sky-500 hover:text-sky-600 transition-colors ml-2 border-l pl-3 border-gray-200"
             >
-              私のクイズ (내 퀴즈)
+              私のクイズ
+            </Link>
+            <Link
+              href="/settings"
+              className="text-xs font-bold text-gray-500 hover:text-sky-500 transition-colors ml-3 border-l pl-3 border-gray-200"
+            >
+              設定 (설정)
             </Link>
             <button
               onClick={handleLogout}
-              className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors"
+              className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors ml-3"
             >
-              ログアウト (로그아웃)
+              ログアウト
             </button>
           </div>
         ) : (
