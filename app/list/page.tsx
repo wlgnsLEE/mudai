@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase"; // 아까 만든 통신병 가져오기
 
@@ -15,11 +15,39 @@ type Quiz = {
 };
 
 export default function QuizList() {
+  const TAG_LIST = ["게임", "방송", "만화", "상식", "인물", "스포츠", "병맛"]; // 태그 목록
+
   // 가짜 배열 대신, DB에서 가져올 데이터를 담을 빈 바구니(State)
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("すべて");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isTagMenuOpen, setIsTagMenuOpen] = useState(false); // 태그 메뉴 열림/닫힘 상태
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
+  const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const filterMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // 마우스를 클릭했을 때 실행될 함수
+    const handleClickOutside = (event: MouseEvent) => {
+      // 레이더(filterMenuRef)가 켜져 있고, 클릭한 곳이 레이더 영역 바깥이라면?
+      if (
+        filterMenuRef.current &&
+        !filterMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsCategoryMenuOpen(false); // 타입 메뉴 닫기
+        setIsTagMenuOpen(false); // 태그 메뉴 닫기
+      }
+    };
+
+    // 화면 전체에 클릭 감지기 달아두기
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      // 컴포넌트가 꺼질 때는 감지기 떼기 (메모리 정리)
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   // 화면이 처음 렌더링될 때 딱 한 번 실행되는 함수
   useEffect(() => {
@@ -59,36 +87,130 @@ export default function QuizList() {
           </Link>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl shadow-sm mb-8 flex flex-col sm:flex-row gap-4">
-          <input
-            type="text"
-            value={searchQuery} /* 1. 입력창의 값을 상태와 연결! */
-            onChange={(e) =>
-              setSearchQuery(e.target.value)
-            } /* 2. 타이핑 시 상태를 업데이트! */
-            placeholder="タイトル、作成者、タグで検索... (제목, 작성자, 태그로 검색...)"
-            className="flex-1 bg-gray-50 border-2 border-gray-100 focus:border-sky-400 focus:bg-white rounded-xl px-4 py-3 outline-none transition-all text-sm font-medium"
-          />
-          <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0">
-            {[
-              { label: "すべて (전체)", value: "すべて" },
-              { label: "画像 (일반/이모지)", value: "画像" },
-              { label: "一部表示 (일부)", value: "一部表示" },
-              { label: "音楽 (음악)", value: "音楽" },
-              { label: "動画 (동영상)", value: "動画" },
-            ].map((category) => (
+        {/* 💡 통합 검색 필터 영역 */}
+        <div className="mb-8 flex flex-col gap-3">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            ref={filterMenuRef}
+          >
+            {/* 1. 길어진 검색창 (왼쪽 배치) */}
+            <div className="relative flex-1 min-w-[300px]">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="タイトル、作成者で検索... (제목, 작성자로 검색...)"
+                className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-2xl px-5 py-3 outline-none transition-all shadow-sm"
+              />
+              <span className="absolute right-5 top-3.5 text-gray-400">🔍</span>
+            </div>
+
+            {/* 💡 2. 카테고리 드롭다운 (가운데 배치) */}
+            <div className="relative">
               <button
-                key={category.value}
-                onClick={() => setSelectedCategory(category.value)}
-                className={`whitespace-nowrap px-4 py-2 text-sm font-bold rounded-xl transition-all ${
-                  selectedCategory === category.value
-                    ? "bg-sky-500 text-white shadow-md" // 선택된 버튼은 파란색!
-                    : "bg-gray-100 hover:bg-gray-200 text-gray-600" // 안 선택된 건 회색!
+                onClick={() => {
+                  setIsCategoryMenuOpen(!isCategoryMenuOpen);
+                  setIsTagMenuOpen(false); // 태그 메뉴는 닫기
+                }}
+                className={`px-4 py-3 rounded-2xl font-bold border-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+                  selectedCategory !== "すべて"
+                    ? "bg-sky-50 border-sky-200 text-sky-600"
+                    : "bg-white border-gray-100 text-gray-500 hover:bg-gray-50"
                 }`}
               >
-                {category.label}
+                📁{" "}
+                {selectedCategory === "すべて"
+                  ? "タイプ (타입)"
+                  : selectedCategory}
               </button>
-            ))}
+
+              {/* 카테고리 드롭다운 메뉴 */}
+              {isCategoryMenuOpen && (
+                <div className="absolute top-14 left-0 z-20 bg-white border-2 border-gray-100 rounded-2xl shadow-lg p-3 w-40 flex flex-col gap-1">
+                  {[
+                    { label: "すべて (전체)", value: "すべて" },
+                    { label: "画像 (일반/이모지)", value: "画像" },
+                    { label: "一部表示 (일부)", value: "一部表示" },
+                    { label: "音楽 (음악)", value: "音楽" },
+                    { label: "動画 (동영상)", value: "動画" },
+                  ].map((cat) => (
+                    <button
+                      key={cat.value}
+                      onClick={() => {
+                        setSelectedCategory(cat.value);
+                        setIsCategoryMenuOpen(false); // 선택하면 메뉴 닫기!
+                      }}
+                      className={`text-left px-4 py-2 text-sm font-bold rounded-xl transition-all ${
+                        selectedCategory === cat.value
+                          ? "bg-sky-500 text-white"
+                          : "text-gray-600 hover:bg-gray-100"
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 3. 태그 버튼 (오른쪽 배치) */}
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setIsTagMenuOpen(!isTagMenuOpen);
+                  setIsCategoryMenuOpen(false); // 카테고리 메뉴는 닫기
+                }}
+                className={`px-4 py-3 rounded-2xl font-bold border-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+                  selectedFilterTags.length > 0
+                    ? "bg-sky-50 border-sky-200 text-sky-600"
+                    : "bg-white border-gray-100 text-gray-500 hover:bg-gray-50"
+                }`}
+              >
+                🏷️ タグ{" "}
+                {selectedFilterTags.length > 0 && (
+                  <span className="text-xs bg-sky-500 text-white px-2 py-0.5 rounded-full">
+                    {selectedFilterTags.length}
+                  </span>
+                )}
+              </button>
+
+              {/* 태그 드롭다운 메뉴 (기존 코드와 동일) */}
+              {isTagMenuOpen && (
+                <div className="absolute top-14 right-0 z-10 bg-white border-2 border-gray-100 rounded-2xl shadow-lg p-5 w-72 flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setSelectedFilterTags([])}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold border-2 ${
+                      selectedFilterTags.length === 0
+                        ? "bg-gray-800 border-gray-800 text-white"
+                        : "bg-white border-gray-200 text-gray-500"
+                    }`}
+                  >
+                    すべて
+                  </button>
+                  {TAG_LIST.map((tag) => (
+                    <button
+                      key={tag}
+                      onClick={() => {
+                        if (selectedFilterTags.includes(tag)) {
+                          setSelectedFilterTags(
+                            selectedFilterTags.filter((t) => t !== tag),
+                          );
+                        } else {
+                          setSelectedFilterTags([...selectedFilterTags, tag]);
+                        }
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border-2 ${
+                        selectedFilterTags.includes(tag)
+                          ? "bg-sky-500 border-sky-500 text-white"
+                          : "bg-white border-gray-200 text-gray-500"
+                      }`}
+                    >
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -106,29 +228,22 @@ export default function QuizList() {
                   selectedCategory === "すべて" ||
                   quiz.type === selectedCategory;
 
-                // 2. 🚀 만능 통합 검색 필터! (검색어가 없으면 무조건 통과)
-                if (!searchQuery) return categoryMatch;
+                // 2. 텍스트 검색 (제목, 작성자만)
+                const keyword = searchQuery.toLowerCase();
+                const textMatch =
+                  !searchQuery ||
+                  quiz.title?.toLowerCase().includes(keyword) ||
+                  quiz.author?.toLowerCase().includes(keyword);
 
-                // 대소문자 상관없이 검색되도록 소문자로 통일하고, '#' 기호도 떼어줌
-                const keyword = searchQuery.toLowerCase().replace("#", "");
-
-                // 제목에 포함되어 있거나?
-                const titleMatch = quiz.title?.toLowerCase().includes(keyword);
-                // 작성자 이름에 포함되어 있거나?
-                const authorMatch = quiz.author
-                  ?.toLowerCase()
-                  .includes(keyword);
-                // 태그 배열 중에 하나라도 포함되어 있거나?
+                // 3. 태그 버튼 필터
                 const tagMatch =
-                  quiz.tags &&
-                  quiz.tags.some((t: string) =>
-                    t.toLowerCase().includes(keyword),
+                  selectedFilterTags.length === 0 ||
+                  selectedFilterTags.every(
+                    (tag) => quiz.tags && quiz.tags.includes(tag),
                   );
 
-                // 제목, 작성자, 태그 중 하나라도 일치하면 보여준다!
-                const searchMatch = titleMatch || authorMatch || tagMatch;
-
-                return categoryMatch && searchMatch;
+                // 세 가지 조건이 모두 맞아야 화면에 보여줌!
+                return categoryMatch && textMatch && tagMatch;
               })
               .map((quiz) => (
                 // URL 뒤에 ?id=숫자 형태로 퀴즈 번호를 달아서 넘겨줄 거야 (다음 단계를 위한 빌드업!)
