@@ -38,7 +38,7 @@ export default function LoginPage() {
           password,
         });
         if (error) throw error;
-        alert("ログインしました！ (로그인 성공!)");
+        alert("ログインしました！");
         router.push("/");
       } else {
         // [회원가입 로직]
@@ -75,12 +75,21 @@ export default function LoginPage() {
         });
 
         if (error) throw error;
-        alert("登録が完了しました！ (회원가입 성공!)");
+        alert("登録が完了しました！");
         setIsLogin(true);
       }
     } catch (error: any) {
       console.error("Auth error:", error);
-      alert(error.message || "エラーが発生しました。(에러가 발생했습니다.)");
+
+      // 🚀 핵심: DB에서 닉네임 중복 때문에 튕겨낸 에러를 가로채서 문구 바꾸기!
+      if (error.message?.includes("Database error saving new user")) {
+        alert(
+          "すでに存在するニックネームです。別のニックネームを選択してください。",
+        );
+      } else {
+        // 그 외의 다른 에러들 (비밀번호가 짧다거나, 이메일 형식이 틀렸다거나)
+        alert(error.message || "エラーが発生しました。(에러가 발생했습니다.)");
+      }
     } finally {
       setLoading(false);
     }
@@ -90,7 +99,7 @@ export default function LoginPage() {
     <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6 font-sans">
       <div className="w-full max-w-md bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
         <h1 className="text-2xl font-extrabold text-gray-800 text-center mb-6">
-          {isLogin ? "ログイン (로그인)" : "新規登録 (회원가입)"}
+          {isLogin ? "ログイン" : "新規登録"}
         </h1>
 
         <form onSubmit={handleAuth} className="space-y-4">
@@ -98,7 +107,7 @@ export default function LoginPage() {
           {!isLogin && (
             <div className="p-4 bg-sky-50 rounded-2xl mb-4 border border-sky-100 space-y-4">
               <label className="block text-sm font-bold text-gray-500 mb-1">
-                プロフィール画像 (프로필 사진 - 선택)
+                アイコン
               </label>
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-white border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
@@ -123,13 +132,13 @@ export default function LoginPage() {
 
               <div>
                 <label className="block text-sm font-bold text-gray-500 mb-1">
-                  ニックネーム (닉네임)
+                  ニックネーム
                 </label>
                 <input
                   type="text"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
-                  placeholder="クイズマスター"
+                  placeholder="ニックネームを入力"
                   className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-2 outline-none transition-all"
                 />
               </div>
@@ -138,7 +147,7 @@ export default function LoginPage() {
 
           <div>
             <label className="block text-sm font-bold text-gray-500 mb-1">
-              メールアドレス (이메일)
+              メールアドレス
             </label>
             <input
               type="email"

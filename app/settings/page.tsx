@@ -17,6 +17,25 @@ export default function SettingsPage() {
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
+  //   useEffect(() => {
+  //     const getUser = async () => {
+  //       const {
+  //         data: { session },
+  //       } = await supabase.auth.getSession();
+  //       if (!session) {
+  //         alert("ログインが必要です。(로그인이 필요합니다.)");
+  //         router.push("/login");
+  //         return;
+  //       }
+  //       const currentUser = session.user;
+  //       setUser(currentUser);
+  //       setNickname(currentUser.user_metadata?.nickname || "");
+  //       setAvatarPreview(currentUser.user_metadata?.avatar_url || "");
+  //       setNewEmail(currentUser.email || "");
+  //       setLoading(false);
+  //     };
+  //     getUser();
+  //   }, [router]);
   useEffect(() => {
     const getUser = async () => {
       const {
@@ -27,22 +46,56 @@ export default function SettingsPage() {
         router.push("/login");
         return;
       }
+
       const currentUser = session.user;
       setUser(currentUser);
-      setNickname(currentUser.user_metadata?.nickname || "");
-      setAvatarPreview(currentUser.user_metadata?.avatar_url || "");
       setNewEmail(currentUser.email || "");
+
+      // 🚀 핵심: profiles 테이블에서 내 프로필 정보 가져오기!
+      const { data: profileData, error } = await supabase
+        .from("profiles")
+        .select("nickname, avatar_url")
+        .eq("id", currentUser.id)
+        .single();
+
+      if (profileData) {
+        setNickname(profileData.nickname || "");
+        setAvatarPreview(profileData.avatar_url || "");
+      }
+
       setLoading(false);
     };
     getUser();
   }, [router]);
 
   // 프로필(닉네임, 사진) 업데이트
+  // 프로필(닉네임, 사진) 업데이트
   const updateProfile = async () => {
     try {
+      // 1. 닉네임 중복 검사 (아까 고친 정석 RPC 함수 사용!)
+      // (기존 닉네임이랑 다를 때만 검사)
+      const { data: currentProfile } = await supabase
+        .from("profiles")
+        .select("nickname")
+        .eq("id", user.id)
+        .single();
+
+      if (nickname !== currentProfile?.nickname) {
+        const { data: isDuplicate } = await supabase.rpc(
+          "check_nickname_exists",
+          { checking_nickname: nickname },
+        );
+        if (isDuplicate) {
+          alert(
+            "すでに使用されているニックネームです。(이미 사용 중인 닉네임입니다.)",
+          );
+          return;
+        }
+      }
+
       let avatarUrl = avatarPreview;
 
-      // 새 사진이 선택되었다면 업로드
+      // 2. 새 사진이 선택되었다면 스토리지에 업로드
       if (avatarFile) {
         const fileExt = avatarFile.name.split(".").pop();
         const fileName = `${user.id}_${Date.now()}.${fileExt}`;
@@ -57,14 +110,26 @@ export default function SettingsPage() {
         avatarUrl = data.publicUrl;
       }
 
-      const { error } = await supabase.auth.updateUser({
-        data: { nickname, avatar_url: avatarUrl },
-      });
+      // 🚀 3. 핵심: profiles 테이블을 직접 업데이트!
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          nickname: nickname,
+          avatar_url: avatarUrl,
+        })
+        .eq("id", user.id);
 
       if (error) throw error;
-      alert("프로필이 업데이트되었습니다! ✨");
+
+      alert("プロフィールが更新されました！ ✨ (프로필이 업데이트되었습니다!)");
+
+      // 메인 화면으로 돌아가기 (선택사항)
+      // router.push('/');
     } catch (error: any) {
-      alert("업로드 실패: " + error.message);
+      console.error("업데이트 에러:", error);
+      alert(
+        "エラーが発生しました。(에러가 발생했습니다: " + error.message + ")",
+      );
     }
   };
 
