@@ -8,6 +8,8 @@ import { supabase } from "../../lib/supabase";
 export default function CreateQuizPage() {
   const router = useRouter();
 
+  const TAG_LIST = ["게임", "방송", "만화", "상식", "인물", "스포츠", "병맛"];
+
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
@@ -26,6 +28,15 @@ export default function CreateQuizPage() {
     },
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+
+  const toggleTag = (tag: string) => {
+    if (selectedTags.includes(tag)) {
+      setSelectedTags(selectedTags.filter((t) => t !== tag));
+    } else {
+      setSelectedTags([...selectedTags, tag]);
+    }
+  };
 
   // 화면이 딱 켜지자마자 실행되는 마법의 검문소!
   useEffect(() => {
@@ -181,7 +192,16 @@ export default function CreateQuizPage() {
     try {
       const { data: quizData, error: quizError } = await supabase
         .from("quizzes")
-        .insert([{ title, type, author, user_id: userId, plays: 0 }])
+        .insert([
+          {
+            title,
+            type,
+            author,
+            user_id: userId,
+            tags: selectedTags,
+            plays: 0,
+          },
+        ])
         .select();
 
       if (quizError) throw quizError;
@@ -250,6 +270,27 @@ export default function CreateQuizPage() {
                   placeholder="例：うちの猫当てクイズ！"
                   className="w-full bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none transition-all font-medium"
                 />
+              </div>
+              <div className="mb-6">
+                <label className="block text-sm font-bold text-gray-500 mb-2">
+                  タグ (태그 선택)
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {TAG_LIST.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => toggleTag(tag)}
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all border-2 ${
+                        selectedTags.includes(tag)
+                          ? "bg-sky-500 border-sky-500 text-white"
+                          : "bg-white border-gray-100 text-gray-400 hover:border-gray-200"
+                      }`}
+                    >
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="flex gap-4">
                 <div className="flex-1">
