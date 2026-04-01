@@ -29,6 +29,9 @@ export default function CreateQuizPage() {
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [description, setDescription] = useState("");
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState("");
 
   const toggleTag = (tag: string) => {
     if (selectedTags.includes(tag)) {
@@ -190,6 +193,72 @@ export default function CreateQuizPage() {
     setIsSubmitting(true);
 
     try {
+      //   let thumbnailUrl = "";
+      //   if (thumbnailFile) {
+      //     const fileExt = thumbnailFile.name.split(".").pop();
+      //     const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+
+      //     const { error: uploadError } = await supabase.storage
+      //       .from("quiz-thumbnails")
+      //       .upload(fileName, thumbnailFile);
+
+      //     if (uploadError) throw uploadError;
+
+      //     const { data } = supabase.storage
+      //       .from("quiz-thumbnails")
+      //       .getPublicUrl(fileName);
+      //     thumbnailUrl = data.publicUrl;
+      //   }
+      let finalThumbnailUrl = "";
+
+      // 상황 A: 유저가 썸네일을 직접 올린 경우
+      if (thumbnailFile) {
+        const fileExt = thumbnailFile.name.split(".").pop();
+        const fileName = `thumb_${Date.now()}.${fileExt}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("quiz-thumbnails")
+          .upload(fileName, thumbnailFile);
+
+        if (uploadError) throw uploadError;
+
+        const { data } = supabase.storage
+          .from("quiz-thumbnails")
+          .getPublicUrl(fileName);
+        finalThumbnailUrl = data.publicUrl;
+      }
+      // 상황 B: 직접 올린 건 없지만, 첫 번째 문제에 사진이 있는 경우!
+      else if (questions.length > 0 && questions[0].image_text) {
+        try {
+          const firstImageSource = questions[0].image_text;
+
+          // 💡 핵심: 원본이 어디 있든(URL이든 데이터 문자열이든) 데이터를 긁어와서 Blob으로 변환!
+          const response = await fetch(firstImageSource);
+          const blob = await response.blob();
+
+          // 파일 확장자 추출 (기본값 png)
+          const ext = blob.type.split("/")[1] || "png";
+          const fileName = `auto_thumb_${Date.now()}.${ext}`;
+
+          // 🚀 썸네일 전용 버킷(quiz_thumbnails)에 새 파일로 업로드!
+          const { error: uploadError } = await supabase.storage
+            .from("quiz-thumbnails")
+            .upload(fileName, blob, {
+              contentType: blob.type,
+            });
+
+          if (uploadError) throw uploadError;
+
+          // 새로 업로드된 썸네일의 주소를 가져옴
+          const { data } = supabase.storage
+            .from("quiz-thumbnails")
+            .getPublicUrl(fileName);
+          finalThumbnailUrl = data.publicUrl;
+        } catch (copyError) {
+          console.error("썸네일 자동 생성 중 에러:", copyError);
+          // 에러 시에는 그냥 빈 주소로 둬서 기본 아이콘이 뜨게 함
+        }
+      }
       const { data: quizData, error: quizError } = await supabase
         .from("quizzes")
         .insert([
@@ -200,6 +269,8 @@ export default function CreateQuizPage() {
             user_id: userId,
             tags: selectedTags,
             plays: 0,
+            description: description,
+            thumbnail_url: finalThumbnailUrl,
           },
         ])
         .select();
@@ -269,6 +340,54 @@ export default function CreateQuizPage() {
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="例：うちの猫当てクイズ！"
                   className="w-full bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none transition-all font-medium"
+                />
+              </div>
+              {/* 💡 썸네일 업로드 UI */}
+              <div className="mb-6">
+                <label className="block text-sm font-bold text-gray-500 mb-2">
+                  サムネイル (썸네일 - 선택)
+                </label>
+                <div className="flex items-center gap-4">
+                  <div className="w-32 h-20 rounded-xl bg-gray-50 border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
+                    {thumbnailPreview ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={thumbnailPreview}
+                        alt="thumbnail"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-gray-400 text-xs font-bold">
+                        画像なし
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setThumbnailFile(file);
+                        setThumbnailPreview(URL.createObjectURL(file));
+                      }
+                    }}
+                    className="text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-sky-100 file:text-sky-700 hover:file:bg-sky-200 cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              {/* 💡 퀴즈 설명 입력 UI */}
+              <div className="mb-6">
+                <label className="block text-sm font-bold text-gray-500 mb-2">
+                  説明 (퀴즈 설명 - 선택)
+                </label>
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="このクイズはどんなクイズですか？ (이 퀴즈에 대해 간단히 설명해주세요)"
+                  rows={3}
+                  className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-2xl px-5 py-3 outline-none transition-all shadow-sm resize-none"
                 />
               </div>
               <div className="mb-6">

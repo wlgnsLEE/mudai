@@ -10,8 +10,11 @@ type Quiz = {
   title: string;
   type: string;
   author: string;
+  user_id?: string;
   tags: string[];
   plays: number;
+  description?: string;
+  thumbnail_url?: string;
 };
 
 export default function QuizList() {
@@ -253,15 +256,44 @@ export default function QuizList() {
                   className="group block bg-white rounded-3xl shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1 overflow-hidden border border-gray-100"
                 >
                   <div className="h-32 bg-sky-50 flex items-center justify-center relative">
+                    {quiz.thumbnail_url ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={quiz.thumbnail_url}
+                        alt="thumbnail"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-4xl">🎮</span>
+                    )}
                     <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-sky-600 shadow-sm">
                       {quiz.type}
                     </div>
-                    <span className="text-sky-200 text-5xl">🎮</span>
                   </div>
                   <div className="p-5">
                     <h3 className="text-lg font-bold text-gray-800 mb-2 group-hover:text-sky-500 transition-colors">
                       {quiz.title}
                     </h3>
+
+                    {/* 설명이 있으면 보여주기 (최대 2줄) */}
+                    {quiz.description && (
+                      <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+                        {quiz.description}
+                      </p>
+                    )}
+
+                    {/* 태그 영역 */}
+                    <div className="flex flex-wrap gap-1 mt-auto pt-2">
+                      {quiz.tags?.map((t: string) => (
+                        <span
+                          key={t}
+                          className="text-[10px] text-sky-500 font-bold bg-sky-50 px-2 py-0.5 rounded-full"
+                        >
+                          #{t}
+                        </span>
+                      ))}
+                    </div>
+
                     <div className="flex justify-between items-center text-xs text-gray-400 font-medium mt-4">
                       <span>作成者: {quiz.author}</span>
                       <span className="bg-gray-50 px-2 py-1 rounded-md text-gray-500">
