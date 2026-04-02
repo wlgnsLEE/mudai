@@ -78,15 +78,12 @@ export default function QuizList() {
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight">
             クイズ一覧{" "}
-            <span className="text-sky-500 text-lg ml-2 font-medium">
-              (퀴즈 목록)
-            </span>
           </h1>
           <Link
             href="/"
             className="text-sm font-bold text-gray-400 hover:text-gray-600 transition-colors"
           >
-            ← ホームへ戻る (홈으로)
+            ← ホームへ戻る
           </Link>
         </div>
 
@@ -102,7 +99,7 @@ export default function QuizList() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="タイトル、作成者で検索... (제목, 작성자로 검색...)"
+                placeholder="タイトル、作成者で検索..."
                 className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-2xl px-5 py-3 outline-none transition-all shadow-sm"
               />
               <span className="absolute right-5 top-3.5 text-gray-400">🔍</span>
@@ -121,10 +118,7 @@ export default function QuizList() {
                     : "bg-white border-gray-100 text-gray-500 hover:bg-gray-50"
                 }`}
               >
-                📁{" "}
-                {selectedCategory === "すべて"
-                  ? "タイプ (타입)"
-                  : selectedCategory}
+                📁 {selectedCategory === "すべて" ? "タイプ" : selectedCategory}
               </button>
 
               {/* 카테고리 드롭다운 메뉴 */}
@@ -220,7 +214,7 @@ export default function QuizList() {
         {/* 로딩 중일 때와 로딩이 끝났을 때 화면을 다르게 보여줘 */}
         {isLoading ? (
           <div className="text-center text-gray-500 py-10 font-bold">
-            データを読み込んでいます... (데이터를 불러오는 중...)
+            データを読み込んでいます...
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

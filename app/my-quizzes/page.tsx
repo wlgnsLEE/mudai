@@ -22,7 +22,7 @@ export default function MyQuizzesPage() {
 
     // 로그인 안 한 사람이 들어오면 입구컷!
     if (!session) {
-      alert("ログインが必要です。(로그인이 필요합니다.)");
+      alert("ログインが必要です。");
       router.push("/login");
       return;
     }
@@ -44,9 +44,7 @@ export default function MyQuizzesPage() {
 
   // 🗑️ 퀴즈 삭제 함수
   const handleDelete = async (quizId: number) => {
-    const isConfirm = window.confirm(
-      "本当に削除しますか？ (정말로 삭제하시겠습니까?)",
-    );
+    const isConfirm = window.confirm("本当に削除しますか？");
     if (!isConfirm) return;
 
     try {
@@ -62,18 +60,18 @@ export default function MyQuizzesPage() {
         .eq("id", quizId);
       if (error) throw error;
 
-      alert("削除しました！ (삭제되었습니다!)");
+      alert("削除しました！");
       fetchMyQuizzes(); // 삭제 성공 후 목록 새로고침
     } catch (error) {
       console.error("삭제 에러:", error);
-      alert("削除に失敗しました。(삭제에 실패했습니다.)");
+      alert("削除に失敗しました。");
     }
   };
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center font-bold text-gray-500 bg-gray-50">
-        読み込み中... (로딩 중...)
+        読み込み中...
       </div>
     );
   }
@@ -83,29 +81,26 @@ export default function MyQuizzesPage() {
       <div className="max-w-4xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight">
-            私のクイズ{" "}
-            <span className="text-sky-500 text-lg ml-2 font-medium">
-              (내 퀴즈 관리)
-            </span>
+            マイクイズ{" "}
           </h1>
           <Link
             href="/"
             className="text-sm font-bold text-gray-400 hover:text-gray-600 bg-white px-4 py-2 rounded-full shadow-sm border border-gray-100"
           >
-            ← ホームに戻る (홈으로)
+            ← ホームに戻る
           </Link>
         </div>
 
         {quizzes.length === 0 ? (
           <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
             <p className="text-gray-500 font-bold mb-4">
-              まだ作成したクイズがありません。(아직 만든 퀴즈가 없습니다.)
+              まだ作成したクイズがありません。
             </p>
             <Link
               href="/create"
               className="text-sky-500 font-bold hover:underline"
             >
-              最初のクイズを作ってみましょう！ (첫 퀴즈를 만들어보세요!)
+              最初のクイズを作ってみましょう！
             </Link>
           </div>
         ) : (
@@ -135,14 +130,14 @@ export default function MyQuizzesPage() {
                     href={`/quiz?id=${quiz.id}`}
                     className="bg-sky-50 text-sky-600 hover:bg-sky-100 px-4 py-2 rounded-xl font-bold transition-colors"
                   >
-                    プレイ (플레이)
+                    プレイ
                   </Link>
                   {/* 삭제 버튼 */}
                   <button
                     onClick={() => handleDelete(quiz.id)}
                     className="bg-red-50 text-red-500 hover:bg-red-100 px-4 py-2 rounded-xl font-bold transition-colors"
                   >
-                    削除 (삭제)
+                    削除
                   </button>
                 </div>
               </div>

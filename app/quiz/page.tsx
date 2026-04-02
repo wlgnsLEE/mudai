@@ -32,6 +32,13 @@ function QuizContent() {
   const [feedback, setFeedback] = useState("");
   const [isFinished, setIsFinished] = useState(false);
 
+  const [quiz, setQuiz] = useState<any>(null); // 퀴즈 제목과 설명을 담을 공간
+  const [isReady, setIsReady] = useState(false); // 대기실(false) vs 플레이(true)
+  const [selectedCount, setSelectedCount] = useState<number>(0); // 유저가 고른 풀 문제 수
+  const [timeLimit, setTimeLimit] = useState<number>(0); // 제한 시간 (0은 무제한)
+  const [timeLeft, setTimeLeft] = useState<number>(0);
+  const [activeQuestions, setActiveQuestions] = useState<Question[]>([]); // 섞어서 뽑아낸 '진짜 풀 문제들'
+
   // DB에서 문제 가져오기
   useEffect(() => {
     const fetchQuestions = async () => {
@@ -39,6 +46,13 @@ function QuizContent() {
         setIsLoading(false);
         return;
       }
+
+      const { data: quizData } = await supabase
+        .from("quizzes")
+        .select("*")
+        .eq("id", quizId)
+        .single();
+      if (quizData) setQuiz(quizData);
 
       const { data, error } = await supabase
         .from("questions")
@@ -50,12 +64,56 @@ function QuizContent() {
         console.error("문제 로딩 에러:", error);
       } else if (data) {
         setQuestions(data);
+        setSelectedCount(data.length);
       }
       setIsLoading(false);
     };
 
     fetchQuestions();
   }, [quizId]);
+
+  // 🚀 타이머 카운트다운 & 시간 초과 처리 로직
+  useEffect(() => {
+    // 대기실이거나, 끝났거나, 무제한(0)이거나, 이미 피드백(정답/오답)이 떠있으면 타이머 정지!
+    if (!isReady || isFinished || timeLimit === 0 || feedback !== "") return;
+
+    // 시간이 다 깎여서 0이 되면? -> 시간 초과(오답) 처리!
+    if (timeLeft <= 0) {
+      setFeedback(
+        `時間切れ！正解は「${activeQuestions[currentIndex].answer}」⏳`,
+      );
+      setCombo(0); // 콤보 초기화
+
+      // 1.2초 뒤에 다음 문제로 넘어가기
+      setTimeout(() => {
+        setFeedback("");
+        setUserInput("");
+        if (currentIndex + 1 < activeQuestions.length) {
+          setCurrentIndex(currentIndex + 1);
+          setTimeLeft(timeLimit); // 👈 다음 문제로 넘어갈 때 시간 다시 꽉 채워주기!
+        } else {
+          setIsFinished(true);
+        }
+      }, 1200);
+      return;
+    }
+
+    // 1초마다 남은 시간 1씩 빼기
+    const timerId = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+
+    // 컴포넌트가 꺼지거나 다시 렌더링될 때 기존 타이머 청소 (안 하면 타이머가 여러 개 겹쳐서 미친 듯이 빨리 감)
+    return () => clearInterval(timerId);
+  }, [
+    isReady,
+    isFinished,
+    timeLimit,
+    feedback,
+    timeLeft,
+    currentIndex,
+    activeQuestions,
+  ]);
 
   const toKatakana = (str: string) => {
     return str.replace(/[\u3041-\u3096]/g, (match) =>
@@ -66,7 +124,7 @@ function QuizContent() {
   const checkAnswer = () => {
     if (!userInput) return;
 
-    const currentQuestion = questions[currentIndex];
+    const currentQuestion = activeQuestions[currentIndex];
 
     // 유저가 입력한 값
     const normalizedInput = toKatakana(userInput).trim();
@@ -95,7 +153,7 @@ function QuizContent() {
       setFeedback("");
       setUserInput("");
 
-      if (currentIndex + 1 < questions.length) {
+      if (currentIndex + 1 < activeQuestions.length) {
         setCurrentIndex(currentIndex + 1);
       } else {
         setIsFinished(true);
@@ -103,7 +161,17 @@ function QuizContent() {
     }, 1200);
   };
 
+  const handleStartQuiz = () => {
+    // 문제를 랜덤으로 섞고, 설정한 개수만큼만 딱 자르기!
+    const shuffled = [...questions].sort(() => 0.5 - Math.random());
+    const selected = shuffled.slice(0, selectedCount);
+
+    setActiveQuestions(selected); // 진짜 풀 문제로 저장
+    setIsReady(true); // 플레이 화면으로 전환!
+  };
+
   const restartQuiz = () => {
+    setIsReady(false);
     setCurrentIndex(0);
     setCombo(0);
     setScore(0);
@@ -114,7 +182,7 @@ function QuizContent() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center font-bold text-gray-500">
-        問題を読み込んでいます... (문제 로딩 중...)
+        問題を読み込んでいます....
       </div>
     );
   }
@@ -127,13 +195,71 @@ function QuizContent() {
           <h2 className="text-xl font-bold text-gray-800 mb-4">
             まだ問題がありません🥲
           </h2>
-          <p className="text-gray-500 mb-6">(아직 등록된 문제가 없어요)</p>
+
           <Link
             href="/list"
             className="bg-sky-500 text-white font-bold py-3 px-6 rounded-2xl"
           >
-            一覧に戻る (목록으로)
+            一覧に戻る
           </Link>
+        </div>
+      </div>
+    );
+  }
+  // 대기실 화면
+  if (!isReady && quiz) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
+        <div className="bg-white max-w-md w-full p-8 rounded-3xl shadow-sm">
+          <h1 className="text-2xl font-extrabold text-gray-800 mb-4">
+            {quiz.title}
+          </h1>
+          {quiz.description && (
+            <p className="text-sm text-gray-500 mb-6 bg-gray-50 p-4 rounded-xl">
+              {quiz.description}
+            </p>
+          )}
+
+          <div className="space-y-6">
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-2">
+                出題数 (풀 문제 수):{" "}
+                <span className="text-sky-500">{selectedCount}</span> /{" "}
+                {questions.length} 問
+              </label>
+              <input
+                type="range"
+                min="1"
+                max={questions.length}
+                value={selectedCount}
+                onChange={(e) => setSelectedCount(Number(e.target.value))}
+                className="w-full accent-sky-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-2">
+                制限時間 (문제당 제한 시간)
+              </label>
+              <select
+                value={timeLimit}
+                onChange={(e) => setTimeLimit(Number(e.target.value))}
+                className="w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-4 py-3 outline-none font-bold text-gray-600"
+              >
+                <option value={0}>制限なし (무제한)</option>
+                <option value={5}>5秒 (5초)</option>
+                <option value={10}>10秒 (10초)</option>
+                <option value={30}>30秒 (30초)</option>
+              </select>
+            </div>
+
+            <button
+              onClick={handleStartQuiz}
+              className="w-full bg-sky-500 text-white font-extrabold py-4 rounded-2xl hover:bg-sky-600 transition-all shadow-md mt-4 text-lg"
+            >
+              クイズスタート！ (시작!)
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -146,13 +272,15 @@ function QuizContent() {
         <h2 className="text-3xl font-extrabold text-gray-800 mb-2">
           クイズ終了！
         </h2>
-        <p className="text-gray-500 mb-8">お疲れ様でした (수고하셨습니다)</p>
+        <p className="text-gray-500 mb-8">お疲れ様でした</p>
 
         <div className="bg-sky-50 rounded-2xl p-6 mb-8 border border-sky-100">
           <p className="text-sm text-sky-600 font-bold mb-2">あなたのスコア</p>
           <div className="text-6xl font-black text-sky-500 mb-2">
             {score}{" "}
-            <span className="text-2xl text-sky-300">/ {questions.length}</span>
+            <span className="text-2xl text-sky-300">
+              / {activeQuestions.length}
+            </span>
           </div>
           <p className="text-sm text-gray-600 font-medium">
             最大連続正解: {combo}回
@@ -164,13 +292,13 @@ function QuizContent() {
             onClick={restartQuiz}
             className="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-4 px-4 rounded-2xl transition-all shadow-md"
           >
-            もう一度プレイ (다시 하기)
+            もう一度プレイ
           </button>
           <Link
             href="/list"
             className="block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 px-4 rounded-2xl transition-all"
           >
-            他のクイズを探す (다른 퀴즈 찾기)
+            他のクイズを探す
           </Link>
         </div>
       </div>
@@ -178,7 +306,7 @@ function QuizContent() {
   }
 
   // 플레이 화면
-  const currentQuestion = questions[currentIndex];
+  const currentQuestion = activeQuestions[currentIndex];
 
   return (
     <div className="w-full flex flex-col items-center">
@@ -203,7 +331,7 @@ function QuizContent() {
             QUESTION {currentIndex + 1}
           </h2>
           <span className="text-xs font-bold text-gray-300 bg-gray-50 px-2 py-1 rounded-md">
-            {currentIndex + 1} / {questions.length}
+            {currentIndex + 1} / {activeQuestions.length}
           </span>
         </div>
 

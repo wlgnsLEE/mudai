@@ -42,7 +42,7 @@ export default function SettingsPage() {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) {
-        alert("ログインが必要です。(로그인이 필요합니다.)");
+        alert("ログインが必要です。");
         router.push("/login");
         return;
       }
@@ -86,9 +86,7 @@ export default function SettingsPage() {
           { checking_nickname: nickname },
         );
         if (isDuplicate) {
-          alert(
-            "すでに使用されているニックネームです。(이미 사용 중인 닉네임입니다.)",
-          );
+          alert("すでに使用されているニックネームです。");
           return;
         }
       }
@@ -121,15 +119,13 @@ export default function SettingsPage() {
 
       if (error) throw error;
 
-      alert("プロフィールが更新されました！ ✨ (프로필이 업데이트되었습니다!)");
+      alert("プロフィールが更新されました！");
 
       // 메인 화면으로 돌아가기 (선택사항)
       // router.push('/');
     } catch (error: any) {
       console.error("업데이트 에러:", error);
-      alert(
-        "エラーが発生しました。(에러가 발생했습니다: " + error.message + ")",
-      );
+      alert("エラーが発生しました。(" + error.message + ")");
     }
   };
 
@@ -173,7 +169,7 @@ export default function SettingsPage() {
         {/* 1. 프로필 수정 섹션 */}
         <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
           <h2 className="font-bold text-gray-700 border-b pb-2">
-            プロフィール (프로필)
+            プロフィール
           </h2>
           <div className="flex flex-col items-center gap-4">
             <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-sky-50 shadow-inner bg-gray-100 flex items-center justify-center text-3xl">
@@ -202,7 +198,7 @@ export default function SettingsPage() {
           </div>
           <div>
             <label className="block text-xs font-bold text-gray-500 mb-1">
-              ニックネーム (닉네임)
+              ニックネーム
             </label>
             <input
               type="text"
@@ -215,19 +211,17 @@ export default function SettingsPage() {
             onClick={updateProfile}
             className="w-full bg-sky-500 text-white font-bold py-3 rounded-xl hover:bg-sky-600 transition-all"
           >
-            プロフィール保存 (저장하기)
+            プロフィール保存
           </button>
         </div>
 
         {/* 2. 계정 보안 섹션 */}
         <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
-          <h2 className="font-bold text-gray-700 border-b pb-2">
-            アカウント (계정 보안)
-          </h2>
+          <h2 className="font-bold text-gray-700 border-b pb-2">アカウント</h2>
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-gray-500 mb-1">
-                メールアドレス (이메일)
+                メールアドレス
               </label>
               <div className="flex gap-2">
                 <input
@@ -246,7 +240,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-500 mb-1">
-                新しいパスワード (새 비밀번호)
+                新しいパスワード
               </label>
               <div className="flex gap-2">
                 <input

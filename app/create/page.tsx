@@ -50,9 +50,7 @@ export default function CreateQuizPage() {
 
       if (!session) {
         // 로그인을 안 했다면? 경고창 띄우고 로그인 페이지로 강제 이동!
-        alert(
-          "クイズを作るにはログインが必要です。(퀴즈를 만들려면 로그인이 필요합니다.)",
-        );
+        alert("クイズを作るにはログインが必要です。");
         router.push("/login");
       } else {
         // 로그인 한 사람이면 검문 통과!
@@ -74,7 +72,7 @@ export default function CreateQuizPage() {
   if (isCheckingAuth) {
     return (
       <div className="min-h-screen flex items-center justify-center font-bold text-gray-500 bg-gray-50">
-        認証情報を確認中... (인증 정보 확인 중...)
+        認証情報を確認中...
       </div>
     );
   }
@@ -152,9 +150,7 @@ export default function CreateQuizPage() {
       updateQuestion(index, "image_text", data.publicUrl);
     } catch (error) {
       console.error("업로드 에러:", error);
-      alert(
-        "画像のアップロードに失敗しました。(이미지 업로드에 실패했습니다.)",
-      );
+      alert("画像のアップロードに失敗しました。");
     } finally {
       updateQuestion(index, "isUploading", false);
     }
@@ -186,7 +182,7 @@ export default function CreateQuizPage() {
 
     if (!title || !author || isInvalidQuestion) {
       alert(
-        "タイトル、作成者、問題の内容(画像/URL)と答えはすべて入力してください！(필수 항목을 모두 입력해주세요)",
+        "タイトル、作成者、問題の内容(画像/URL)と答えはすべて入力してください！",
       );
       return;
     }
@@ -296,7 +292,7 @@ export default function CreateQuizPage() {
 
       if (questionsError) throw questionsError;
 
-      alert("クイズが完成しました！🎉 (퀴즈가 완성되었습니다!)");
+      alert("クイズが完成しました！🎉 ");
       router.push("/list");
     } catch (error) {
       console.error("저장 에러:", error);
@@ -312,27 +308,22 @@ export default function CreateQuizPage() {
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight">
             クイズを作る{" "}
-            <span className="text-sky-500 text-lg ml-2 font-medium">
-              (퀴즈 만들기)
-            </span>
           </h1>
           <Link
             href="/"
             className="text-sm font-bold text-gray-400 hover:text-gray-600"
           >
-            ← キャンセル (취소)
+            ← キャンセル
           </Link>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-            <h2 className="text-lg font-bold text-gray-700 mb-4">
-              基本情報 (기본 정보)
-            </h2>
+            <h2 className="text-lg font-bold text-gray-700 mb-4">基本情報</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-bold text-gray-500 mb-1">
-                  タイトル (제목)
+                  タイトル
                 </label>
                 <input
                   type="text"
@@ -345,7 +336,7 @@ export default function CreateQuizPage() {
               {/* 💡 썸네일 업로드 UI */}
               <div className="mb-6">
                 <label className="block text-sm font-bold text-gray-500 mb-2">
-                  サムネイル (썸네일 - 선택)
+                  サムネイル
                 </label>
                 <div className="flex items-center gap-4">
                   <div className="w-32 h-20 rounded-xl bg-gray-50 border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
@@ -380,7 +371,7 @@ export default function CreateQuizPage() {
               {/* 💡 퀴즈 설명 입력 UI */}
               <div className="mb-6">
                 <label className="block text-sm font-bold text-gray-500 mb-2">
-                  説明 (퀴즈 설명 - 선택)
+                  説明
                 </label>
                 <textarea
                   value={description}
@@ -392,7 +383,7 @@ export default function CreateQuizPage() {
               </div>
               <div className="mb-6">
                 <label className="block text-sm font-bold text-gray-500 mb-2">
-                  タグ (태그 선택)
+                  タグ
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {TAG_LIST.map((tag) => (
@@ -414,7 +405,7 @@ export default function CreateQuizPage() {
               <div className="flex gap-4">
                 <div className="flex-1">
                   <label className="block text-sm font-bold text-gray-500 mb-1">
-                    作成者 (작성자)
+                    作成者
                   </label>
                   <input
                     type="text"
@@ -426,7 +417,7 @@ export default function CreateQuizPage() {
                 </div>
                 <div className="flex-1">
                   <label className="block text-sm font-bold text-gray-500 mb-1">
-                    タイプ (유형)
+                    タイプ
                   </label>
                   <select
                     value={type}
@@ -444,9 +435,7 @@ export default function CreateQuizPage() {
           </div>
 
           <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-            <h2 className="text-lg font-bold text-gray-700 mb-4">
-              問題リスト (문제 목록)
-            </h2>
+            <h2 className="text-lg font-bold text-gray-700 mb-4">問題リスト</h2>
 
             <div className="space-y-6">
               {questions.map((q, index) => (
@@ -461,7 +450,7 @@ export default function CreateQuizPage() {
                   {type === "動画" ? (
                     <div className="bg-white p-4 rounded-xl border-2 border-blue-100 mb-4">
                       <label className="block text-xs font-bold text-blue-500 mb-2">
-                        YouTube リンクと再生区間 (유튜브 링크 및 재생 구간)
+                        YouTube リンクと再生区間
                       </label>
                       <input
                         type="text"
@@ -475,7 +464,7 @@ export default function CreateQuizPage() {
                       <div className="flex gap-2">
                         <div className="flex-1 flex items-center gap-2">
                           <span className="text-xs font-bold text-gray-400">
-                            開始(시작)
+                            開始
                           </span>
                           <input
                             type="number"
@@ -491,12 +480,12 @@ export default function CreateQuizPage() {
                             className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-400 rounded-xl px-3 py-2 outline-none text-sm"
                           />
                           <span className="text-xs font-bold text-gray-400">
-                            秒(초)
+                            秒
                           </span>
                         </div>
                         <div className="flex-1 flex items-center gap-2">
                           <span className="text-xs font-bold text-gray-400">
-                            終了(종료)
+                            終了
                           </span>
                           <input
                             type="number"
@@ -508,7 +497,7 @@ export default function CreateQuizPage() {
                             className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-400 rounded-xl px-3 py-2 outline-none text-sm"
                           />
                           <span className="text-xs font-bold text-gray-400">
-                            秒(초)
+                            秒
                           </span>
                         </div>
                       </div>
@@ -517,8 +506,7 @@ export default function CreateQuizPage() {
                     /* 이미지 업로드 & 미리보기 영역 */
                     <div>
                       <label className="block text-xs font-bold text-gray-500 mb-1">
-                        画像アップロード (이미지 업로드) もしくは テキスト (또는
-                        텍스트)
+                        画像アップロードもしくはテキスト
                       </label>
 
                       {/* 💡 핵심: 사진이 업로드된 상태(http로 시작)가 아닐 때만 파일 선택창 보여주기 */}
@@ -539,7 +527,7 @@ export default function CreateQuizPage() {
                         {/* 1단계: 업로드 중이면 로딩 표시 */}
                         {q.isUploading ? (
                           <div className="text-sm text-sky-500 font-bold animate-pulse">
-                            アップロード中... (업로드 중...)
+                            アップロード中...
                           </div>
                         ) : /* 2단계: 업로드가 완료되어 진짜 URL이 생겼다면 사진 표시 */
                         q.image_text.startsWith("http") ? (
@@ -633,7 +621,7 @@ export default function CreateQuizPage() {
               onClick={addQuestion}
               className="mt-4 w-full bg-sky-50 hover:bg-sky-100 text-sky-600 font-bold py-3 rounded-xl transition-all border border-sky-200 border-dashed"
             >
-              + 問題を追加する (문제 추가하기)
+              + 問題を追加する
             </button>
           </div>
 
@@ -642,9 +630,7 @@ export default function CreateQuizPage() {
             disabled={isSubmitting}
             className="w-full bg-sky-500 hover:bg-sky-600 disabled:bg-sky-300 text-white font-bold py-4 px-4 rounded-2xl transition-all shadow-md text-lg"
           >
-            {isSubmitting
-              ? "保存中... (저장 중...)"
-              : "クイズを公開する！ (퀴즈 공개하기!)"}
+            {isSubmitting ? "保存中..." : "クイズを公開する！"}
           </button>
         </form>
       </div>
