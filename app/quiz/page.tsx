@@ -72,13 +72,13 @@ function QuizContent() {
     fetchQuestions();
   }, [quizId]);
 
-  // 🚀 타이머 카운트다운 & 시간 초과 처리 로직
+  // 타이머 카운트다운 & 시간 초과 처리 로직
   useEffect(() => {
     // 대기실이거나, 끝났거나, 무제한(0)이거나, 이미 피드백(정답/오답)이 떠있으면 타이머 정지!
     if (!isReady || isFinished || timeLimit === 0 || feedback !== "") return;
 
     // 시간이 다 깎여서 0이 되면? -> 시간 초과(오답) 처리!
-    if (timeLeft <= 0) {
+    if (timeLeft < 0) {
       setFeedback(
         `時間切れ！正解は「${activeQuestions[currentIndex].answer}」⏳`,
       );
@@ -100,8 +100,8 @@ function QuizContent() {
 
     // 1초마다 남은 시간 1씩 빼기
     const timerId = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
+      setTimeLeft((prev) => prev - 0.1);
+    }, 100);
 
     // 컴포넌트가 꺼지거나 다시 렌더링될 때 기존 타이머 청소 (안 하면 타이머가 여러 개 겹쳐서 미친 듯이 빨리 감)
     return () => clearInterval(timerId);
@@ -155,6 +155,7 @@ function QuizContent() {
 
       if (currentIndex + 1 < activeQuestions.length) {
         setCurrentIndex(currentIndex + 1);
+        setTimeLeft(timeLimit);
       } else {
         setIsFinished(true);
       }
@@ -168,6 +169,7 @@ function QuizContent() {
 
     setActiveQuestions(selected); // 진짜 풀 문제로 저장
     setIsReady(true); // 플레이 화면으로 전환!
+    setTimeLeft(timeLimit); // 시작할 때 타이머 꽉 채우기!
   };
 
   const restartQuiz = () => {
@@ -320,9 +322,6 @@ function QuizContent() {
         <div className="bg-white px-4 py-2 rounded-full shadow-sm text-sm font-bold text-sky-500">
           🔥 連続正解: {combo}
         </div>
-        <div className="w-10 h-10 bg-orange-200 rounded-full flex items-center justify-center text-xl shadow-sm">
-          🐶
-        </div>
       </div>
 
       <div className="max-w-md w-full bg-white rounded-3xl shadow-sm p-8 text-center">
@@ -334,6 +333,28 @@ function QuizContent() {
             {currentIndex + 1} / {activeQuestions.length}
           </span>
         </div>
+
+        {/* 제한 시간이 있을 때만 보여주는 빨간색 타임바! */}
+        {timeLimit > 0 && (
+          <div className="flex items-center gap-3 mb-6">
+            <div className="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden shadow-inner">
+              <div
+                className={`h-full rounded-full transition-all duration-100 ease-linear ${timeLeft <= 3 ? "bg-red-500" : "bg-orange-400"}`}
+                style={{
+                  width: `${(Math.max(0, timeLeft) / timeLimit) * 100}%`,
+                }}
+              ></div>
+            </div>
+
+            <div
+              className={`font-black text-lg tracking-wider w-10 text-right transition-colors ${
+                timeLeft <= 3 ? "text-red-500 animate-pulse" : "text-orange-400"
+              }`}
+            >
+              {Math.ceil(timeLeft)}
+            </div>
+          </div>
+        )}
 
         {/* 1. 유튜브 주소가 있으면 유튜브 플레이어 렌더링! */}
         {currentQuestion.youtube_url ? (
