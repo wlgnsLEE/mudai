@@ -35,6 +35,11 @@ export default function QuizList() {
   const [qsType, setQsType] = useState<string>("intro"); // "intro" | "random"
   const [qsDuration, setQsDuration] = useState<number>(3); // 초 단위
 
+  const [isFetching, setIsFetching] = useState(false);
+  const [qsTracks, setQsTracks] = useState<any[]>([]); // 검색된 곡 리스트
+  const [isReviewOpen, setIsReviewOpen] = useState(false); // 리스트 확인창 열림 여부
+  const [nextPageToken, setNextPageToken] = useState(""); // 추가 검색을 위한 토큰
+
   const filterMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -78,6 +83,53 @@ export default function QuizList() {
 
     fetchQuizzes();
   }, []);
+
+  const fetchYouTubeTracks = async (
+    artist: string,
+    count: number,
+    pageToken: string = "",
+  ) => {
+    setIsFetching(true);
+    try {
+      const API_KEY = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
+      if (!API_KEY) {
+        alert("API 키가 설정되지 않았습니다.");
+        return;
+      }
+
+      // 검색어: 가수명 + 공식(公式) or 뮤비(MV)
+      const query = encodeURIComponent(
+        `${artist} (公式 OR MV OR official audio)`,
+      );
+      // videoCategoryId=10 (음악 카테고리)
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=${count}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}${pageToken ? `&pageToken=${pageToken}` : ""}`;
+
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (data.items) {
+        if (pageToken) {
+          // 추가 검색일 경우 기존 리스트에 합치기 (중복 제거)
+          const newItems = data.items.filter(
+            (newItem: any) =>
+              !qsTracks.some((t) => t.id.videoId === newItem.id.videoId),
+          );
+          setQsTracks((prev) => [...prev, ...newItems]);
+        } else {
+          // 첫 검색일 경우
+          setQsTracks(data.items);
+          setIsQuickStartOpen(false); // 설정창 닫고
+          setIsReviewOpen(true); // 리뷰창 열기!
+        }
+        setNextPageToken(data.nextPageToken || "");
+      }
+    } catch (error) {
+      console.error("유튜브 검색 에러:", error);
+      alert("곡을 검색하는 중 오류가 발생했습니다.");
+    } finally {
+      setIsFetching(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-gray-50 p-6 font-sans">
@@ -317,6 +369,7 @@ export default function QuizList() {
           </div>
         )}
       </div>
+
       {/* 퀵스타트 설정 모달창 */}
       {isQuickStartOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -414,13 +467,112 @@ export default function QuizList() {
                     return;
                   }
                   // 👉 다음 단계: 여기서 유튜브 API를 호출하는 함수 실행!
-                  alert(
-                    `「${qsArtist}」の曲を${qsCount}曲探します！(유튜브 검색 로직 연결 예정)`,
-                  );
+                  fetchYouTubeTracks(qsArtist, qsCount);
                 }}
+                disabled={isFetching}
                 className="w-full bg-gray-800 hover:bg-black text-white font-black text-lg py-4 rounded-xl transition-all shadow-md mt-2"
               >
-                曲を探す (곡 찾기 🔍)
+                {isFetching
+                  ? "🔍 検索中... (검색 중...)"
+                  : "曲を探す (곡 찾기 🔍)"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 검색된 곡 리스트 확인 및 편집 모달창 */}
+      {isReviewOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl relative flex flex-col max-h-[80vh]">
+            <button
+              onClick={() => setIsReviewOpen(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-bold text-xl"
+            >
+              ✕
+            </button>
+
+            <h2 className="text-xl font-black text-gray-800 mb-2">
+              「{qsArtist}」のリスト ({qsTracks.length} / {qsCount}問)
+            </h2>
+            <p className="text-sm text-gray-500 mb-4 font-bold">
+              除外したい曲は「✕」を押してください。 (제외하고 싶은 곡은 X를
+              눌러주세요.)
+            </p>
+
+            {/* 곡 리스트 (스크롤 가능) */}
+            <div className="flex-1 overflow-y-auto space-y-2 mb-4 pr-2">
+              {qsTracks.map((track) => (
+                <div
+                  key={track.id.videoId}
+                  className="flex items-center gap-3 bg-gray-50 p-2 rounded-xl border border-gray-100"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={track.snippet.thumbnails.default.url}
+                    alt="thumb"
+                    className="w-16 h-12 object-cover rounded-md"
+                  />
+                  <div className="flex-1 overflow-hidden">
+                    <p
+                      className="text-sm font-bold text-gray-700 truncate"
+                      dangerouslySetInnerHTML={{ __html: track.snippet.title }}
+                    ></p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      // 🚀 X 버튼 누르면 리스트에서 제거!
+                      setQsTracks(
+                        qsTracks.filter(
+                          (t) => t.id.videoId !== track.id.videoId,
+                        ),
+                      );
+                    }}
+                    className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* 하단 컨트롤 영역 */}
+            <div className="pt-4 border-t border-gray-100 flex flex-col gap-2">
+              {/* 곡이 모자랄 때 추가로 뽑는 버튼 */}
+              {qsTracks.length < qsCount && (
+                <button
+                  onClick={() =>
+                    fetchYouTubeTracks(
+                      qsArtist,
+                      qsCount - qsTracks.length,
+                      nextPageToken,
+                    )
+                  }
+                  disabled={isFetching}
+                  className="w-full py-3 rounded-xl font-bold border-2 border-dashed border-purple-400 text-purple-600 hover:bg-purple-50 transition-all"
+                >
+                  {isFetching
+                    ? "追加検索中... (추가 검색 중...)"
+                    : `足りない ${qsCount - qsTracks.length}曲を追加する (모자란 곡 추가하기)`}
+                </button>
+              )}
+
+              {/* 최종 퀴즈 시작 버튼 (개수가 딱 맞을 때 파란색으로 활성화!) */}
+              <button
+                onClick={() => {
+                  alert("다음 단계: 이 리스트로 실제 퀴즈 화면으로 넘어가기!");
+                  // 👉 다음 단계: 퀴즈 엔진으로 데이터 넘기는 로직 추가 예정
+                }}
+                disabled={qsTracks.length < qsCount}
+                className={`w-full font-black text-lg py-4 rounded-xl transition-all shadow-md mt-2 ${
+                  qsTracks.length >= qsCount
+                    ? "bg-sky-500 hover:bg-sky-600 text-white"
+                    : "bg-gray-200 text-gray-400 cursor-not-allowed"
+                }`}
+              >
+                {qsTracks.length >= qsCount
+                  ? "🎯 このリストでクイズ開始！ (이 리스트로 퀴즈 시작!)"
+                  : "曲数が足りません (곡 수가 모자랍니다)"}
               </button>
             </div>
           </div>
