@@ -28,6 +28,13 @@ export default function QuizList() {
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const [isQuickStartOpen, setIsQuickStartOpen] = useState(false);
+  const [qsArtist, setQsArtist] = useState("");
+  const [qsCount, setQsCount] = useState<number>(10);
+  const [qsType, setQsType] = useState<string>("intro"); // "intro" | "random"
+  const [qsDuration, setQsDuration] = useState<number>(3); // 초 단위
+
   const filterMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -211,6 +218,16 @@ export default function QuizList() {
           </div>
         </div>
 
+        {/* 퀵스타트 버튼 */}
+        <div className="mb-8 flex justify-center">
+          <button
+            onClick={() => setIsQuickStartOpen(true)}
+            className="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-extrabold text-lg px-8 py-4 rounded-full shadow-lg transform transition-all hover:scale-105 flex items-center gap-2"
+          >
+            ⚡ クイックスタート！
+          </button>
+        </div>
+
         {/* 로딩 중일 때와 로딩이 끝났을 때 화면을 다르게 보여줘 */}
         {isLoading ? (
           <div className="text-center text-gray-500 py-10 font-bold">
@@ -300,6 +317,115 @@ export default function QuizList() {
           </div>
         )}
       </div>
+      {/* 퀵스타트 설정 모달창 */}
+      {isQuickStartOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative">
+            <button
+              onClick={() => setIsQuickStartOpen(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-bold text-xl"
+            >
+              ✕
+            </button>
+
+            <h2 className="text-2xl font-black text-gray-800 mb-6 flex items-center gap-2">
+              ⚡ クイックスタート設定
+            </h2>
+
+            <div className="space-y-6">
+              {/* 1. 가수/아티스트 이름 입력 */}
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">
+                  アーティスト名 (아티스트명)
+                </label>
+                <input
+                  type="text"
+                  value={qsArtist}
+                  onChange={(e) => setQsArtist(e.target.value)}
+                  placeholder="例: 米津玄師, YOASOBI..."
+                  className="w-full bg-gray-50 border-2 border-gray-100 focus:border-purple-400 rounded-xl px-4 py-3 outline-none font-bold"
+                />
+              </div>
+
+              {/* 2. 문제 개수 선택 */}
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">
+                  問題数 (문제 수)
+                </label>
+                <div className="flex gap-2">
+                  {[10, 20, 30, 50].map((num) => (
+                    <button
+                      key={num}
+                      onClick={() => setQsCount(num)}
+                      className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsCount === num ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                    >
+                      {num}問
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* 3. 퀴즈 타입 선택 */}
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">
+                  クイズタイプ (퀴즈 타입)
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setQsType("intro")}
+                    className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "intro" ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                  >
+                    🎵 イントロ (인트로)
+                  </button>
+                  <button
+                    onClick={() => setQsType("random")}
+                    className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "random" ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                  >
+                    🎲 ランダム (랜덤 구간)
+                  </button>
+                </div>
+              </div>
+
+              {/* 4. 재생 시간 선택 */}
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">
+                  再生時間 (재생 시간)
+                </label>
+                <div className="flex gap-2">
+                  {[1, 3, 5, 10].map((sec) => (
+                    <button
+                      key={sec}
+                      onClick={() => setQsDuration(sec)}
+                      className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsDuration === sec ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                    >
+                      {sec}秒
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* 곡 탐색 버튼 */}
+              <button
+                onClick={() => {
+                  if (!qsArtist.trim()) {
+                    alert(
+                      "アーティスト名を入力してください！ (아티스트명을 입력해주세요!)",
+                    );
+                    return;
+                  }
+                  // 👉 다음 단계: 여기서 유튜브 API를 호출하는 함수 실행!
+                  alert(
+                    `「${qsArtist}」の曲を${qsCount}曲探します！(유튜브 검색 로직 연결 예정)`,
+                  );
+                }}
+                className="w-full bg-gray-800 hover:bg-black text-white font-black text-lg py-4 rounded-xl transition-all shadow-md mt-2"
+              >
+                曲を探す (곡 찾기 🔍)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
