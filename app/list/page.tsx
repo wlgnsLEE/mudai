@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase"; // 아까 만든 통신병 가져오기
+import { useRouter } from "next/navigation";
 
 // 퀴즈 데이터의 형태를 미리 정의해 두면 에러를 방지할 수 있어
 type Quiz = {
@@ -41,6 +42,7 @@ export default function QuizList() {
   const [nextPageToken, setNextPageToken] = useState(""); // 추가 검색을 위한 토큰
 
   const filterMenuRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     // 마우스를 클릭했을 때 실행될 함수
@@ -129,6 +131,24 @@ export default function QuizList() {
     } finally {
       setIsFetching(false);
     }
+  };
+
+  // 유튜브 제목에서 깔끔하게 곡 이름만(정답용) 뽑아내는 함수
+  const cleanUpTitle = (rawTitle: string) => {
+    // 1. 특수문자 디코딩 (&#39; -> ' 등)
+    let text = rawTitle
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&");
+
+    // 2. 일본 뮤비들은 보통 「 」 안에 곡 제목을 넣음. 이게 있으면 이것만 쏙 빼오기!
+    const match = text.match(/「(.*?)」/);
+    if (match) return match[1];
+
+    // 3. 괄호가 없으면 뒤에 붙은 쓸데없는 말들(Official Video, MV 등) 대충 날리기
+    return text
+      .replace(/【.*?】|\[.*?\]|\(.*?\)|official|music video|mv|audio/gi, "")
+      .trim();
   };
 
   return (
@@ -557,22 +577,74 @@ export default function QuizList() {
                 </button>
               )}
 
-              {/* 최종 퀴즈 시작 버튼 (개수가 딱 맞을 때 파란색으로 활성화!) */}
+              {/* 🚀 최종 퀴즈 시작 버튼 */}
               <button
-                onClick={() => {
-                  alert("다음 단계: 이 리스트로 실제 퀴즈 화면으로 넘어가기!");
-                  // 👉 다음 단계: 퀴즈 엔진으로 데이터 넘기는 로직 추가 예정
+                onClick={async () => {
+                  setIsFetching(true); // 버튼 여러 번 안 눌리게 로딩 처리
+                  try {
+                    // 1. quizzes 테이블에 퀵스타트 전용 퀴즈 만들기
+                    const { data: quizData, error: quizError } = await supabase
+                      .from("quizzes")
+                      .insert([
+                        {
+                          title: `⚡ クイック: ${qsArtist}`, // 예: ⚡ クイック: YOASOBI
+                          type: "music",
+                          author: "QuickStart",
+                          plays: 0,
+                          description: `自動生成 (${qsType === "intro" ? "イントロ" : "ランダム"}, ${qsDuration}秒)`,
+                        },
+                      ])
+                      .select()
+                      .single();
+
+                    if (quizError) throw quizError;
+                    const newQuizId = quizData.id;
+
+                    // 2. 문제들(questions) 데이터 형식에 맞게 조립하기
+                    const questionsToInsert = qsTracks.map((track) => {
+                      // 랜덤 구간일 경우 (유튜브 API로는 곡의 총 길이를 알 수 없어서, 30초~90초 사이 임의의 구간으로 퉁침!)
+                      const startTime =
+                        qsType === "intro"
+                          ? 0
+                          : Math.floor(Math.random() * 60) + 30;
+
+                      return {
+                        quiz_id: newQuizId,
+                        youtube_url:
+                          "https://www.youtube.com/watch?v=" + track.id.videoId,
+                        start_time: startTime,
+                        end_time: startTime + qsDuration, // 선택한 초만큼 재생!
+                        answer: cleanUpTitle(track.snippet.title), // 👈 아까 만든 마법의 함수 사용!
+                        image_text: "🎵 曲のタイトルを当ててください！", // 썸네일 대신 텍스트 띄우기
+                        hint: qsArtist, // 힌트는 가수명!
+                      };
+                    });
+
+                    // 3. questions 테이블에 한 번에 싹 다 밀어 넣기!
+                    const { error: qError } = await supabase
+                      .from("questions")
+                      .insert(questionsToInsert);
+                    if (qError) throw qError;
+
+                    // 4. 완성된 퀴즈 플레이 화면으로 이동! 🚀
+                    router.push(`/quiz?id=${newQuizId}`);
+                  } catch (error) {
+                    console.error("퀴즈 생성 에러:", error);
+                    alert("クイズの作成中にエラーが発生しました。");
+                  } finally {
+                    setIsFetching(false);
+                  }
                 }}
-                disabled={qsTracks.length < qsCount}
+                disabled={qsTracks.length < qsCount || isFetching}
                 className={`w-full font-black text-lg py-4 rounded-xl transition-all shadow-md mt-2 ${
-                  qsTracks.length >= qsCount
-                    ? "bg-sky-500 hover:bg-sky-600 text-white"
+                  qsTracks.length >= qsCount && !isFetching
+                    ? "bg-sky-500 hover:bg-sky-600 text-white transform active:scale-95"
                     : "bg-gray-200 text-gray-400 cursor-not-allowed"
                 }`}
               >
-                {qsTracks.length >= qsCount
-                  ? "🎯 このリストでクイズ開始！ (이 리스트로 퀴즈 시작!)"
-                  : "曲数が足りません (곡 수가 모자랍니다)"}
+                {isFetching
+                  ? "⏳ クイズ作成中... (생성 중...)"
+                  : "🎯 このリストでクイズ開始！ (퀴즈 시작!)"}
               </button>
             </div>
           </div>
