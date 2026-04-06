@@ -39,6 +39,8 @@ function QuizContent() {
   const [selectedCount, setSelectedCount] = useState<number>(0); // 유저가 고른 풀 문제 수
   const [timeLimit, setTimeLimit] = useState<number>(0); // 제한 시간 (0은 무제한)
   const [timeLeft, setTimeLeft] = useState<number>(0);
+  const [audioTimeLeft, setAudioTimeLeft] = useState<number>(0); // 음악 자체의 남은 시간
+  const [replayTrigger, setReplayTrigger] = useState<number>(0); // 다시 듣기 트리거
   const [activeQuestions, setActiveQuestions] = useState<Question[]>([]); // 섞어서 뽑아낸 '진짜 풀 문제들'
 
   // DB에서 문제 가져오기
@@ -160,6 +162,50 @@ function QuizContent() {
     feedback,
     timeLeft,
     currentIndex,
+    activeQuestions,
+  ]);
+
+  // 음악 재생 시간(audioTimeLeft) 전용 카운트다운 로직
+  useEffect(() => {
+    if (!isReady || isFinished || feedback !== "" || countdown !== null) return;
+    if (activeQuestions.length === 0) return;
+
+    const currentQ = activeQuestions[currentIndex];
+    // 음악 길이 계산 (end_time이 없으면 기본 3초)
+    const duration = currentQ.end_time
+      ? currentQ.end_time - currentQ.start_time
+      : 3;
+
+    // 일단 화면에 시작 시간을 꽉 채워서 보여줌
+    setAudioTimeLeft(duration);
+
+    let timerId: NodeJS.Timeout;
+
+    // 💡 핵심: 유튜브 iframe 로딩/버퍼링 시간(약 1초)을 기다려준 뒤에 카운트다운 시작!
+    const delayTimer = setTimeout(() => {
+      timerId = setInterval(() => {
+        setAudioTimeLeft((prev) => {
+          if (prev <= 0.1) {
+            clearInterval(timerId);
+            return 0; // 0이 되면 멈춤!
+          }
+          return prev - 0.1;
+        });
+      }, 100);
+    }, 1000); // 👈 1000ms(1초) 딜레이 (상황에 따라 800 정도로 줄여도 됨)
+
+    // 컴포넌트가 꺼지거나 다음 문제로 넘어갈 때 타이머 청소!
+    return () => {
+      clearTimeout(delayTimer);
+      if (timerId) clearInterval(timerId);
+    };
+  }, [
+    isReady,
+    isFinished,
+    feedback,
+    countdown,
+    currentIndex,
+    replayTrigger,
     activeQuestions,
   ]);
 
@@ -417,15 +463,44 @@ function QuizContent() {
         {/* 1. 유튜브 주소가 있으면 유튜브 플레이어 렌더링! */}
         {currentQuestion.youtube_url ? (
           <div className="w-full h-56 relative rounded-2xl mb-6 overflow-hidden shadow-inner border-2 border-gray-200 bg-black flex items-center justify-center">
+            {/* 🚀 피드백(정답 확인) 전에는 영상을 덮어버리는 가짜 UI */}
+            {!feedback && (
+              <div className="absolute inset-0 bg-gray-900 flex flex-col items-center justify-center z-10 rounded-2xl p-4">
+                <div className="text-5xl mb-2">
+                  {audioTimeLeft <= 0 ? "🔇" : "🎵"}
+                </div>
+                <div className="text-gray-300 font-bold text-sm text-center mb-3">
+                  {audioTimeLeft > 0
+                    ? "再生中... (음원 재생 중)"
+                    : "再生終了 (재생 종료)"}
+                  <br />
+                  <span className="text-sky-400 text-xs mt-1 block">
+                    音楽の残り: {Math.ceil(audioTimeLeft)}秒 (음악 남은 시간)
+                  </span>
+                </div>
+
+                {/* 🚀 새로 추가: 다시 듣기 버튼! */}
+                <button
+                  onClick={() => setReplayTrigger((prev) => prev + 1)}
+                  className="bg-gray-700 hover:bg-gray-600 active:scale-95 text-white font-bold py-2 px-6 rounded-full border border-gray-600 transition-all text-sm flex items-center gap-2 shadow-md"
+                >
+                  🔄 もう一度聴く (다시 듣기)
+                </button>
+              </div>
+            )}
+
+            {/* 실제 영상: 피드백 전에는 투명하게, 정답 나오면 보이게 */}
             <iframe
+              key={`${currentQuestion.id}-${replayTrigger}`} // 🚀 마법의 key: replayTrigger가 바뀔 때마다 iframe이 새로고침됨!
               width="100%"
               height="100%"
-              // URL에서 비디오 ID를 추출하고, 시작/종료 시간 옵션을 붙여서 자동재생!
               src={`https://www.youtube.com/embed/${currentQuestion.youtube_url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/)?.[1]}?start=${currentQuestion.start_time || 0}${currentQuestion.end_time ? `&end=${currentQuestion.end_time}` : ""}&autoplay=1`}
               title="YouTube video player"
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
+              // 💡 pointer-events-none을 넣어서 유저가 투명한 영상을 클릭해 멈추지 못하게 막음!
+              className={`w-full h-full ${!feedback ? "opacity-0 pointer-events-none" : "opacity-100 transition-opacity duration-500"}`}
             ></iframe>
           </div>
         ) : currentQuestion.image_text.startsWith("http") ? (

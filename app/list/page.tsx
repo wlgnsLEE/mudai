@@ -101,9 +101,19 @@ export default function QuizList() {
       }
 
       // 검색어: 가수명 + 공식(公式) or 뮤비(MV)
-      const query = encodeURIComponent(
-        `${artist} (公式 OR MV OR official audio)`,
-      );
+      // const query = encodeURIComponent(
+      //   `${artist} (公式 OR MV OR official audio)`,
+      // );
+
+      // 검색어 쿼리, 추후에 튜닝 필요할 수도 있음
+      let searchKeyword = "";
+      if (qsType === "intro") {
+        searchKeyword = `${artist} "official audio" OR "topic"`; // 인트로 퀴즈용 (음원 위주)
+      } else {
+        searchKeyword = `${artist} (公式 OR MV OR official audio)`; // 랜덤 구간용 (뮤비 섞여도 OK)
+      }
+      const query = encodeURIComponent(searchKeyword);
+
       // videoCategoryId=10 (음악 카테고리)
       const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=${count}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}${pageToken ? `&pageToken=${pageToken}` : ""}`;
 
