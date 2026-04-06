@@ -21,6 +21,7 @@ type Question = {
 function QuizContent() {
   const searchParams = useSearchParams();
   const quizId = searchParams.get("id"); // URL에서 ?id= 숫자를 빼오는 역할!
+  const mode = searchParams.get("mode"); // mode 확인 (Quick-Start or not)
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,6 +43,23 @@ function QuizContent() {
   // DB에서 문제 가져오기
   useEffect(() => {
     const fetchQuestions = async () => {
+      if (mode === "quickstart") {
+        const storedQuiz = sessionStorage.getItem("quickStartQuiz");
+        const storedQuestions = sessionStorage.getItem("quickStartQuestions");
+
+        if (storedQuiz && storedQuestions) {
+          setQuiz(JSON.parse(storedQuiz));
+          const parsedQuestions = JSON.parse(storedQuestions);
+          setQuestions(parsedQuestions);
+          setSelectedCount(parsedQuestions.length); // 전체 개수로 세팅
+        } else {
+          alert(
+            "クイックスタートのデータが見つかりません。 (데이터가 없습니다.)",
+          );
+        }
+        setIsLoading(false);
+        return; // 👉 여기서 함수를 끝내버려서 아래쪽의 DB 조회(supabase)를 안 하게 막음!
+      }
       if (!quizId) {
         setIsLoading(false);
         return;

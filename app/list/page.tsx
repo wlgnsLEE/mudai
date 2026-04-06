@@ -582,52 +582,41 @@ export default function QuizList() {
                 onClick={async () => {
                   setIsFetching(true); // 버튼 여러 번 안 눌리게 로딩 처리
                   try {
-                    // 1. quizzes 테이블에 퀵스타트 전용 퀴즈 만들기
-                    const { data: quizData, error: quizError } = await supabase
-                      .from("quizzes")
-                      .insert([
-                        {
-                          title: `⚡ クイック: ${qsArtist}`, // 예: ⚡ クイック: YOASOBI
-                          type: "music",
-                          author: "QuickStart",
-                          plays: 0,
-                          description: `自動生成 (${qsType === "intro" ? "イントロ" : "ランダム"}, ${qsDuration}秒)`,
-                        },
-                      ])
-                      .select()
-                      .single();
+                    // 🚀 1. DB에 저장하는 대신 프론트엔드 임시 객체로 만들기
+                    const quickQuizData = {
+                      title: `⚡ クイック: ${qsArtist}`,
+                      description: `自動生成 (${qsType === "intro" ? "イントロ" : "ランダム"}, ${qsDuration}秒)`,
+                    };
 
-                    if (quizError) throw quizError;
-                    const newQuizId = quizData.id;
-
-                    // 2. 문제들(questions) 데이터 형식에 맞게 조립하기
-                    const questionsToInsert = qsTracks.map((track) => {
-                      // 랜덤 구간일 경우 (유튜브 API로는 곡의 총 길이를 알 수 없어서, 30초~90초 사이 임의의 구간으로 퉁침!)
+                    const quickQuestions = qsTracks.map((track, index) => {
                       const startTime =
                         qsType === "intro"
                           ? 0
                           : Math.floor(Math.random() * 60) + 30;
-
                       return {
-                        quiz_id: newQuizId,
+                        id: index, // DB 대신 임시 ID 부여
                         youtube_url:
                           "https://www.youtube.com/watch?v=" + track.id.videoId,
                         start_time: startTime,
-                        end_time: startTime + qsDuration, // 선택한 초만큼 재생!
-                        answer: cleanUpTitle(track.snippet.title), // 👈 아까 만든 마법의 함수 사용!
-                        image_text: "🎵 曲のタイトルを当ててください！", // 썸네일 대신 텍스트 띄우기
-                        hint: qsArtist, // 힌트는 가수명!
+                        end_time: startTime + qsDuration,
+                        answer: cleanUpTitle(track.snippet.title),
+                        image_text: "🎵 曲のタイトルを当ててください！",
+                        hint: qsArtist,
                       };
                     });
 
-                    // 3. questions 테이블에 한 번에 싹 다 밀어 넣기!
-                    const { error: qError } = await supabase
-                      .from("questions")
-                      .insert(questionsToInsert);
-                    if (qError) throw qError;
+                    // 🚀 2. 브라우저 세션 스토리지에 임시 저장 (DB 안 거침!)
+                    sessionStorage.setItem(
+                      "quickStartQuiz",
+                      JSON.stringify(quickQuizData),
+                    );
+                    sessionStorage.setItem(
+                      "quickStartQuestions",
+                      JSON.stringify(quickQuestions),
+                    );
 
-                    // 4. 완성된 퀴즈 플레이 화면으로 이동! 🚀
-                    router.push(`/quiz?id=${newQuizId}`);
+                    // 🚀 3. 퀴즈 화면으로 이동하되, URL에 ?mode=quickstart 라고 꼬리표 달아주기
+                    router.push(`/quiz?mode=quickstart`);
                   } catch (error) {
                     console.error("퀴즈 생성 에러:", error);
                     alert("クイズの作成中にエラーが発生しました。");
