@@ -120,14 +120,52 @@ export default function QuizList() {
         } else {
           // 첫 검색일 경우
           setQsTracks(data.items);
-          setIsQuickStartOpen(false); // 설정창 닫고
-          setIsReviewOpen(true); // 리뷰창 열기!
+          // setIsQuickStartOpen(false); // 설정창 닫고
+          // setIsReviewOpen(true); // 리뷰창 열기!
         }
         setNextPageToken(data.nextPageToken || "");
       }
     } catch (error) {
       console.error("유튜브 검색 에러:", error);
       alert("곡을 검색하는 중 오류가 발생했습니다.");
+    } finally {
+      setIsFetching(false);
+    }
+  };
+
+  // 🚀 새로 추가: 퀵스타트 퀴즈 시작 공통 함수
+  const handleStartQuickQuiz = () => {
+    setIsFetching(true);
+    try {
+      const quickQuizData = {
+        title: `⚡ クイック: ${qsArtist}`,
+        description: `自動生成 (${qsType === "intro" ? "イントロ" : "ランダム"}, ${qsDuration}秒)`,
+      };
+
+      const quickQuestions = qsTracks.map((track, index) => {
+        const startTime =
+          qsType === "intro" ? 0 : Math.floor(Math.random() * 60) + 30;
+        return {
+          id: index,
+          youtube_url: "https://www.youtube.com/watch?v=" + track.id.videoId,
+          start_time: startTime,
+          end_time: startTime + qsDuration,
+          answer: cleanUpTitle(track.snippet.title),
+          image_text: "🎵 曲のタイトルを当ててください！",
+          hint: qsArtist,
+        };
+      });
+
+      sessionStorage.setItem("quickStartQuiz", JSON.stringify(quickQuizData));
+      sessionStorage.setItem(
+        "quickStartQuestions",
+        JSON.stringify(quickQuestions),
+      );
+
+      router.push(`/quiz?mode=quickstart`);
+    } catch (error) {
+      console.error("퀴즈 생성 에러:", error);
+      alert("クイズの作成中にエラーが発生しました。");
     } finally {
       setIsFetching(false);
     }
@@ -405,98 +443,136 @@ export default function QuizList() {
               ⚡ クイックスタート設定
             </h2>
 
-            <div className="space-y-6">
-              {/* 1. 가수/아티스트 이름 입력 */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  アーティスト名 (아티스트명)
-                </label>
-                <input
-                  type="text"
-                  value={qsArtist}
-                  onChange={(e) => setQsArtist(e.target.value)}
-                  placeholder="例: 米津玄師, YOASOBI..."
-                  className="w-full bg-gray-50 border-2 border-gray-100 focus:border-purple-400 rounded-xl px-4 py-3 outline-none font-bold"
-                />
-              </div>
+            {qsTracks.length === 0 ? (
+              <div className="space-y-6">
+                {/* 1. 가수/아티스트 이름 입력 */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    アーティスト名 (아티스트명)
+                  </label>
+                  <input
+                    type="text"
+                    value={qsArtist}
+                    onChange={(e) => setQsArtist(e.target.value)}
+                    placeholder="例: 米津玄師, YOASOBI..."
+                    className="w-full bg-gray-50 border-2 border-gray-100 focus:border-purple-400 rounded-xl px-4 py-3 outline-none font-bold"
+                  />
+                </div>
 
-              {/* 2. 문제 개수 선택 */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  問題数 (문제 수)
-                </label>
-                <div className="flex gap-2">
-                  {[10, 20, 30, 50].map((num) => (
+                {/* 2. 문제 개수 선택 */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    問題数 (문제 수)
+                  </label>
+                  <div className="flex gap-2">
+                    {[10, 20, 30, 50].map((num) => (
+                      <button
+                        key={num}
+                        onClick={() => setQsCount(num)}
+                        className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsCount === num ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                      >
+                        {num}問
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3. 퀴즈 타입 선택 */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    クイズタイプ (퀴즈 타입)
+                  </label>
+                  <div className="flex gap-2">
                     <button
-                      key={num}
-                      onClick={() => setQsCount(num)}
-                      className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsCount === num ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                      onClick={() => setQsType("intro")}
+                      className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "intro" ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
                     >
-                      {num}問
+                      🎵 イントロ (인트로)
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* 3. 퀴즈 타입 선택 */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  クイズタイプ (퀴즈 타입)
-                </label>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setQsType("intro")}
-                    className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "intro" ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
-                  >
-                    🎵 イントロ (인트로)
-                  </button>
-                  <button
-                    onClick={() => setQsType("random")}
-                    className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "random" ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
-                  >
-                    🎲 ランダム (랜덤 구간)
-                  </button>
-                </div>
-              </div>
-
-              {/* 4. 재생 시간 선택 */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  再生時間 (재생 시간)
-                </label>
-                <div className="flex gap-2">
-                  {[1, 3, 5, 10].map((sec) => (
                     <button
-                      key={sec}
-                      onClick={() => setQsDuration(sec)}
-                      className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsDuration === sec ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                      onClick={() => setQsType("random")}
+                      className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "random" ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
                     >
-                      {sec}秒
+                      🎲 ランダム (랜덤 구간)
                     </button>
-                  ))}
+                  </div>
                 </div>
-              </div>
 
-              {/* 곡 탐색 버튼 */}
-              <button
-                onClick={() => {
-                  if (!qsArtist.trim()) {
-                    alert(
-                      "アーティスト名を入力してください！ (아티스트명을 입력해주세요!)",
-                    );
-                    return;
-                  }
-                  // 👉 다음 단계: 여기서 유튜브 API를 호출하는 함수 실행!
-                  fetchYouTubeTracks(qsArtist, qsCount);
-                }}
-                disabled={isFetching}
-                className="w-full bg-gray-800 hover:bg-black text-white font-black text-lg py-4 rounded-xl transition-all shadow-md mt-2"
-              >
-                {isFetching
-                  ? "🔍 検索中... (검색 중...)"
-                  : "曲を探す (곡 찾기 🔍)"}
-              </button>
-            </div>
+                {/* 4. 재생 시간 선택 */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    再生時間 (재생 시간)
+                  </label>
+                  <div className="flex gap-2">
+                    {[1, 3, 5, 10].map((sec) => (
+                      <button
+                        key={sec}
+                        onClick={() => setQsDuration(sec)}
+                        className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsDuration === sec ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                      >
+                        {sec}秒
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 곡 탐색 버튼 */}
+                <button
+                  onClick={() => {
+                    if (!qsArtist.trim()) {
+                      alert(
+                        "アーティスト名を入力してください！ (아티스트명을 입력해주세요!)",
+                      );
+                      return;
+                    }
+                    // 👉 다음 단계: 여기서 유튜브 API를 호출하는 함수 실행!
+                    fetchYouTubeTracks(qsArtist, qsCount);
+                  }}
+                  disabled={isFetching}
+                  className="w-full bg-gray-800 hover:bg-black text-white font-black text-lg py-4 rounded-xl transition-all shadow-md mt-2"
+                >
+                  {isFetching
+                    ? "🔍 検索中... (검색 중...)"
+                    : "曲を探す (곡 찾기 🔍)"}
+                </button>
+              </div>
+            ) : (
+              // 곡 검색이 완료되었을 때 뜨는 화면!
+              <div className="space-y-4 text-center py-6">
+                <div className="text-5xl mb-4">🎉</div>
+                <h3 className="text-xl font-black text-gray-800 mb-2">
+                  「{qsArtist}」の曲を{" "}
+                  <span className="text-purple-500">{qsTracks.length}曲</span>{" "}
+                  見つけました！
+                </h3>
+                <p className="text-sm text-gray-500 mb-8 font-bold">
+                  すぐに始めますか？それとも問題を確認しますか？
+                  <br />
+                  (바로 시작할까요? 아니면 문제를 검수할까요?)
+                </p>
+
+                <button
+                  onClick={handleStartQuickQuiz} // 👈 1번에서 만든 함수 바로 실행!
+                  className="w-full bg-sky-500 hover:bg-sky-600 text-white font-black text-lg py-4 rounded-xl transition-all shadow-md"
+                >
+                  🎯 すぐにクイズ開始！ (바로 퀴즈 시작!)
+                </button>
+
+                <button
+                  onClick={() => setIsReviewOpen(true)} // 👈 여기서 검수 모달창 열기!
+                  className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-lg py-4 rounded-xl transition-all"
+                >
+                  👀 問題を確認・編集する (문제 검수하기)
+                </button>
+
+                <button
+                  onClick={() => setQsTracks([])} // 다시 처음으로 돌아가기
+                  className="mt-4 text-sm font-bold text-gray-400 hover:text-gray-600 underline"
+                >
+                  ← 条件を変えてやり直す (다시 검색하기)
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -579,51 +655,7 @@ export default function QuizList() {
 
               {/* 🚀 최종 퀴즈 시작 버튼 */}
               <button
-                onClick={async () => {
-                  setIsFetching(true); // 버튼 여러 번 안 눌리게 로딩 처리
-                  try {
-                    // 🚀 1. DB에 저장하는 대신 프론트엔드 임시 객체로 만들기
-                    const quickQuizData = {
-                      title: `⚡ クイック: ${qsArtist}`,
-                      description: `自動生成 (${qsType === "intro" ? "イントロ" : "ランダム"}, ${qsDuration}秒)`,
-                    };
-
-                    const quickQuestions = qsTracks.map((track, index) => {
-                      const startTime =
-                        qsType === "intro"
-                          ? 0
-                          : Math.floor(Math.random() * 60) + 30;
-                      return {
-                        id: index, // DB 대신 임시 ID 부여
-                        youtube_url:
-                          "https://www.youtube.com/watch?v=" + track.id.videoId,
-                        start_time: startTime,
-                        end_time: startTime + qsDuration,
-                        answer: cleanUpTitle(track.snippet.title),
-                        image_text: "🎵 曲のタイトルを当ててください！",
-                        hint: qsArtist,
-                      };
-                    });
-
-                    // 🚀 2. 브라우저 세션 스토리지에 임시 저장 (DB 안 거침!)
-                    sessionStorage.setItem(
-                      "quickStartQuiz",
-                      JSON.stringify(quickQuizData),
-                    );
-                    sessionStorage.setItem(
-                      "quickStartQuestions",
-                      JSON.stringify(quickQuestions),
-                    );
-
-                    // 🚀 3. 퀴즈 화면으로 이동하되, URL에 ?mode=quickstart 라고 꼬리표 달아주기
-                    router.push(`/quiz?mode=quickstart`);
-                  } catch (error) {
-                    console.error("퀴즈 생성 에러:", error);
-                    alert("クイズの作成中にエラーが発生しました。");
-                  } finally {
-                    setIsFetching(false);
-                  }
-                }}
+                onClick={handleStartQuickQuiz}
                 disabled={qsTracks.length < qsCount || isFetching}
                 className={`w-full font-black text-lg py-4 rounded-xl transition-all shadow-md mt-2 ${
                   qsTracks.length >= qsCount && !isFetching
