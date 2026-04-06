@@ -35,6 +35,7 @@ function QuizContent() {
 
   const [quiz, setQuiz] = useState<any>(null); // 퀴즈 제목과 설명을 담을 공간
   const [isReady, setIsReady] = useState(false); // 대기실(false) vs 플레이(true)
+  const [countdown, setCountdown] = useState<number | null>(null); // 3초 카운트다운 상태
   const [selectedCount, setSelectedCount] = useState<number>(0); // 유저가 고른 풀 문제 수
   const [timeLimit, setTimeLimit] = useState<number>(0); // 제한 시간 (0은 무제한)
   const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -48,10 +49,17 @@ function QuizContent() {
         const storedQuestions = sessionStorage.getItem("quickStartQuestions");
 
         if (storedQuiz && storedQuestions) {
-          setQuiz(JSON.parse(storedQuiz));
+          const parsedQuiz = JSON.parse(storedQuiz);
           const parsedQuestions = JSON.parse(storedQuestions);
+
+          setQuiz(parsedQuiz);
           setQuestions(parsedQuestions);
-          setSelectedCount(parsedQuestions.length); // 전체 개수로 세팅
+
+          // 대기실 건너뛰고 바로 시작
+          setActiveQuestions(parsedQuestions); // 뽑아온 문제 전체를 실제 풀 문제로 등록
+          setTimeLimit(parsedQuiz.timeLimit || 0); // 저장해둔 제한 시간 가져오기
+          setIsReady(true); // 대기실 스킵
+          setCountdown(3); // 3초 카운트다운 시작
         } else {
           alert(
             "クイックスタートのデータが見つかりません。 (데이터가 없습니다.)",
@@ -90,10 +98,32 @@ function QuizContent() {
     fetchQuestions();
   }, [quizId]);
 
+  // 3, 2, 1 카운트다운 로직!
+  useEffect(() => {
+    // 카운트다운이 null이거나 이미 끝났으면 실행 안 함
+    if (countdown === null || countdown <= 0) {
+      if (countdown === 0) {
+        setCountdown(null); // 화면에서 카운트다운 숫자 없애기
+        setTimeLeft(timeLimit); // 실제 문제 타이머 꽉 채워서 시작!
+      }
+      return;
+    }
+    // 1초마다 숫자 1씩 줄이기
+    const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [countdown, timeLimit]);
+
   // 타이머 카운트다운 & 시간 초과 처리 로직
   useEffect(() => {
     // 대기실이거나, 끝났거나, 무제한(0)이거나, 이미 피드백(정답/오답)이 떠있으면 타이머 정지!
-    if (!isReady || isFinished || timeLimit === 0 || feedback !== "") return;
+    if (
+      !isReady ||
+      isFinished ||
+      timeLimit === 0 ||
+      feedback !== "" ||
+      countdown !== null
+    )
+      return;
 
     // 시간이 다 깎여서 0이 되면? -> 시간 초과(오답) 처리!
     if (timeLeft < 0) {
@@ -320,6 +350,16 @@ function QuizContent() {
           >
             他のクイズを探す
           </Link>
+        </div>
+      </div>
+    );
+  }
+  // 카운트다운 렌더링 화면
+  if (countdown !== null && countdown > 0) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-9xl font-black text-sky-500 animate-pulse drop-shadow-lg">
+          {countdown}
         </div>
       </div>
     );

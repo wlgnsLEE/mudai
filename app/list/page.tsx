@@ -35,6 +35,7 @@ export default function QuizList() {
   const [qsCount, setQsCount] = useState<number>(10);
   const [qsType, setQsType] = useState<string>("intro"); // "intro" | "random"
   const [qsDuration, setQsDuration] = useState<number>(3); // 초 단위
+  const [qsTimeLimit, setQsTimeLimit] = useState<number>(0); // 문제당 제한 시간 (0: 무제한)
 
   const [isFetching, setIsFetching] = useState(false);
   const [qsTracks, setQsTracks] = useState<any[]>([]); // 검색된 곡 리스트
@@ -140,6 +141,7 @@ export default function QuizList() {
       const quickQuizData = {
         title: `⚡ クイック: ${qsArtist}`,
         description: `自動生成 (${qsType === "intro" ? "イントロ" : "ランダム"}, ${qsDuration}秒)`,
+        timeLimit: qsTimeLimit,
       };
 
       const quickQuestions = qsTracks.map((track, index) => {
@@ -514,6 +516,23 @@ export default function QuizList() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                {/* 5. 문제당 제한 시간 선택 */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    1問あたりの制限時間 (제한 시간)
+                  </label>
+                  <select
+                    value={qsTimeLimit}
+                    onChange={(e) => setQsTimeLimit(Number(e.target.value))}
+                    className="w-full bg-gray-50 border-2 border-gray-100 focus:border-purple-400 rounded-xl px-4 py-3 outline-none font-bold text-gray-600"
+                  >
+                    <option value={0}>制限なし (무제한)</option>
+                    <option value={5}>5秒 (5초)</option>
+                    <option value={10}>10秒 (10초)</option>
+                    <option value={30}>30秒 (30초)</option>
+                  </select>
                 </div>
 
                 {/* 곡 탐색 버튼 */}
