@@ -57,8 +57,13 @@ function QuizContent() {
           setQuiz(parsedQuiz);
           setQuestions(parsedQuestions);
 
+          // 퀵스타트로 뽑아온 문제들을 랜덤으로 섞기!
+          const shuffledQuestions = [...parsedQuestions].sort(
+            () => 0.5 - Math.random(),
+          );
+
           // 대기실 건너뛰고 바로 시작
-          setActiveQuestions(parsedQuestions); // 뽑아온 문제 전체를 실제 풀 문제로 등록
+          setActiveQuestions(shuffledQuestions); // 뽑아온 문제 전체를 실제 풀 문제로 등록
           setTimeLimit(parsedQuiz.timeLimit || 0); // 저장해둔 제한 시간 가져오기
           setIsReady(true); // 대기실 스킵
           setCountdown(3); // 3초 카운트다운 시작
@@ -134,17 +139,6 @@ function QuizContent() {
       );
       setCombo(0); // 콤보 초기화
 
-      // 1.2초 뒤에 다음 문제로 넘어가기
-      setTimeout(() => {
-        setFeedback("");
-        setUserInput("");
-        if (currentIndex + 1 < activeQuestions.length) {
-          setCurrentIndex(currentIndex + 1);
-          setTimeLeft(timeLimit); // 👈 다음 문제로 넘어갈 때 시간 다시 꽉 채워주기!
-        } else {
-          setIsFinished(true);
-        }
-      }, 1200);
       return;
     }
 
@@ -215,6 +209,19 @@ function QuizContent() {
     );
   };
 
+  // 유저가 원할 때 다음 문제로 넘어가는 함수
+  const goToNextQuestion = () => {
+    setFeedback("");
+    setUserInput("");
+
+    if (currentIndex + 1 < activeQuestions.length) {
+      setCurrentIndex(currentIndex + 1);
+      setTimeLeft(timeLimit); // 타이머 초기화
+    } else {
+      setIsFinished(true); // 끝났으면 결과창으로!
+    }
+  };
+
   const checkAnswer = () => {
     if (!userInput) return;
 
@@ -242,18 +249,6 @@ function QuizContent() {
       setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
       setCombo(0);
     }
-
-    setTimeout(() => {
-      setFeedback("");
-      setUserInput("");
-
-      if (currentIndex + 1 < activeQuestions.length) {
-        setCurrentIndex(currentIndex + 1);
-        setTimeLeft(timeLimit);
-      } else {
-        setIsFinished(true);
-      }
-    }, 1200);
   };
 
   const handleStartQuiz = () => {
@@ -494,7 +489,7 @@ function QuizContent() {
               key={`${currentQuestion.id}-${replayTrigger}`} // 🚀 마법의 key: replayTrigger가 바뀔 때마다 iframe이 새로고침됨!
               width="100%"
               height="100%"
-              src={`https://www.youtube.com/embed/${currentQuestion.youtube_url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/)?.[1]}?start=${currentQuestion.start_time || 0}${currentQuestion.end_time ? `&end=${currentQuestion.end_time}` : ""}&autoplay=1`}
+              src={`https://www.youtube.com/embed/${currentQuestion.youtube_url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/)?.[1]}?start=${currentQuestion.start_time || 0}${!feedback && currentQuestion.end_time ? `&end=${currentQuestion.end_time}` : ""}&autoplay=1`}
               title="YouTube video player"
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -538,13 +533,25 @@ function QuizContent() {
           className="w-full bg-gray-50 border-2 border-gray-100 focus:border-sky-400 focus:bg-white rounded-2xl px-4 py-4 mb-4 outline-none transition-all text-center text-lg font-bold text-gray-700 placeholder-gray-300 disabled:opacity-50"
         />
 
-        <button
-          onClick={checkAnswer}
-          disabled={feedback !== ""}
-          className="w-full bg-sky-500 hover:bg-sky-600 disabled:bg-sky-300 text-white font-bold py-4 px-4 rounded-2xl transition-all shadow-md transform active:scale-95"
-        >
-          解答する
-        </button>
+        {/* 피드백이 있으면 '다음 문제' 버튼을, 없으면 '제출' 버튼을 렌더링! */}
+        {feedback !== "" ? (
+          <button
+            onClick={goToNextQuestion}
+            className="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-4 px-4 rounded-2xl transition-all shadow-md mt-4 animate-bounce"
+          >
+            {currentIndex + 1 < activeQuestions.length
+              ? "次の問題へ (다음 문제로 ➡️)"
+              : "結果を見る (결과 보기 🏆)"}
+          </button>
+        ) : (
+          <button
+            onClick={checkAnswer}
+            disabled={feedback !== ""}
+            className="w-full bg-sky-500 hover:bg-sky-600 disabled:bg-sky-300 text-white font-bold py-4 px-4 rounded-2xl transition-all shadow-md transform active:scale-95"
+          >
+            解答する (답 제출하기)
+          </button>
+        )}
       </div>
     </div>
   );
