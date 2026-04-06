@@ -87,6 +87,63 @@ export default function QuizList() {
     fetchQuizzes();
   }, []);
 
+  // const fetchYouTubeTracks = async (
+  //   artist: string,
+  //   count: number,
+  //   pageToken: string = "",
+  // ) => {
+  //   setIsFetching(true);
+  //   try {
+  //     const API_KEY = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
+  //     if (!API_KEY) {
+  //       alert("API 키가 설정되지 않았습니다.");
+  //       return;
+  //     }
+
+  //     // 검색어: 가수명 + 공식(公式) or 뮤비(MV)
+  //     // const query = encodeURIComponent(
+  //     //   `${artist} (公式 OR MV OR official audio)`,
+  //     // );
+
+  //     // 검색어 쿼리, 추후에 튜닝 필요할 수도 있음
+  //     let searchKeyword = "";
+  //     if (qsType === "intro") {
+  //       searchKeyword = `${artist} "official audio" OR "topic"`; // 인트로 퀴즈용 (음원 위주)
+  //     } else {
+  //       searchKeyword = `${artist} (公式 OR MV OR official audio)`; // 랜덤 구간용 (뮤비 섞여도 OK)
+  //     }
+  //     const query = encodeURIComponent(searchKeyword);
+
+  //     // videoCategoryId=10 (음악 카테고리)
+  //     const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=${count}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}${pageToken ? `&pageToken=${pageToken}` : ""}`;
+
+  //     const response = await fetch(url);
+  //     const data = await response.json();
+
+  //     if (data.items) {
+  //       if (pageToken) {
+  //         // 추가 검색일 경우 기존 리스트에 합치기 (중복 제거)
+  //         const newItems = data.items.filter(
+  //           (newItem: any) =>
+  //             !qsTracks.some((t) => t.id.videoId === newItem.id.videoId),
+  //         );
+  //         setQsTracks((prev) => [...prev, ...newItems]);
+  //       } else {
+  //         // 첫 검색일 경우
+  //         setQsTracks(data.items);
+  //         // setIsQuickStartOpen(false); // 설정창 닫고
+  //         // setIsReviewOpen(true); // 리뷰창 열기!
+  //       }
+  //       setNextPageToken(data.nextPageToken || "");
+  //     }
+  //   } catch (error) {
+  //     console.error("유튜브 검색 에러:", error);
+  //     alert("곡을 검색하는 중 오류가 발생했습니다.");
+  //   } finally {
+  //     setIsFetching(false);
+  //   }
+  // };
+  // 🚀 유튜브에서 곡 검색하는 함수 (길이 필터 & 금지어 필터 추가!)
   const fetchYouTubeTracks = async (
     artist: string,
     count: number,
@@ -100,39 +157,102 @@ export default function QuizList() {
         return;
       }
 
-      // 검색어: 가수명 + 공식(公式) or 뮤비(MV)
-      // const query = encodeURIComponent(
-      //   `${artist} (公式 OR MV OR official audio)`,
-      // );
-
-      // 검색어 쿼리, 추후에 튜닝 필요할 수도 있음
+      // 1. 검색어 최적화
       let searchKeyword = "";
       if (qsType === "intro") {
-        searchKeyword = `${artist} "official audio" OR "topic"`; // 인트로 퀴즈용 (음원 위주)
+        searchKeyword = `${artist} "official audio" OR "topic"`;
       } else {
-        searchKeyword = `${artist} (公式 OR MV OR official audio)`; // 랜덤 구간용 (뮤비 섞여도 OK)
+        searchKeyword = `${artist} (公式 OR MV OR official audio)`;
       }
       const query = encodeURIComponent(searchKeyword);
 
-      // videoCategoryId=10 (음악 카테고리)
-      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=${count}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}${pageToken ? `&pageToken=${pageToken}` : ""}`;
+      // 🚀 수정 1: 깐깐하게 필터링하면 곡이 많이 날아가니까, 일단 유튜브에서 최대치(50개)로 넉넉하게 긁어옴!
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}${pageToken ? `&pageToken=${pageToken}` : ""}`;
 
       const response = await fetch(url);
       const data = await response.json();
 
-      if (data.items) {
+      if (data.items && data.items.length > 0) {
+        // 🚀 수정 2: 검색된 영상들의 ID만 쏙쏙 뽑아서 배열로 만듦
+        const videoIds = data.items
+          .map((item: any) => item.id.videoId)
+          .join(",");
+
+        // 🚀 수정 3: 영상 길이(Duration)를 알아내기 위해 YouTube API 한 번 더 호출!
+        const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=contentDetails,status&id=${videoIds}&key=${API_KEY}`;
+        const detailResponse = await fetch(detailUrl);
+        const detailData = await detailResponse.json();
+
+        // 길이 정보와 재생 허용 여부를 맵(Map) 형태로 저장
+        const durationMap: Record<string, number> = {};
+        const allowedMap: Record<string, boolean> = {}; // 👈 새로 추가: 재생 가능한 영상인지 기록
+
+        detailData.items.forEach((item: any) => {
+          // 1. 길이 계산
+          const match = item.contentDetails.duration.match(
+            /PT(\d+H)?(\d+M)?(\d+S)?/,
+          );
+          const hours = parseInt(match?.[1]) || 0;
+          const minutes = parseInt(match?.[2]) || 0;
+          const seconds = parseInt(match?.[3]) || 0;
+          durationMap[item.id] = hours * 3600 + minutes * 60 + seconds;
+
+          // 🚀 2. 새로 추가: 퍼가기(Embed)가 막혀있거나, 연령 제한(AgeRestricted)이 걸린 영상 필터링!
+          const isEmbeddable = item.status?.embeddable !== false;
+          const isAgeRestricted =
+            item.contentDetails?.contentRating?.ytRating === "ytAgeRestricted";
+
+          allowedMap[item.id] = isEmbeddable && !isAgeRestricted; // 둘 다 통과해야 true!
+        });
+
+        const excludeKeywords = [
+          "teaser",
+          "trailer",
+          "interview",
+          "making",
+          "behind",
+          "vlog",
+          "티저",
+          "트레일러",
+          "인터뷰",
+          "메이킹",
+          "비하인드",
+          "live",
+          "라이브",
+          "reaction",
+          "shorts",
+          "교차편집",
+          "모음",
+        ];
+
+        const validItems = data.items.filter((item: any) => {
+          const videoId = item.id.videoId;
+          const duration = durationMap[videoId] || 0;
+          const isAllowed = allowedMap[videoId]; // 👈 새로 추가: 허용된 영상인지 확인
+          const title = item.snippet.title.toLowerCase();
+
+          const isValidDuration = duration >= 60 && duration <= 360;
+          const hasExcludedKeyword = excludeKeywords.some((kw) =>
+            title.includes(kw),
+          );
+
+          // 🚀 새로 추가: isAllowed 조건이 참(true)일 때만 통과!
+          return isValidDuration && !hasExcludedKeyword && isAllowed;
+        });
+
+        // 필터링을 통과한 '진짜 음악'들만 state에 저장
         if (pageToken) {
-          // 추가 검색일 경우 기존 리스트에 합치기 (중복 제거)
-          const newItems = data.items.filter(
+          const newItems = validItems.filter(
             (newItem: any) =>
               !qsTracks.some((t) => t.id.videoId === newItem.id.videoId),
           );
-          setQsTracks((prev) => [...prev, ...newItems]);
+          // 모자란 개수(count)만큼만 딱 잘라서 추가
+          setQsTracks((prev) =>
+            [...prev, ...newItems].slice(0, prev.length + count),
+          );
         } else {
-          // 첫 검색일 경우
-          setQsTracks(data.items);
-          // setIsQuickStartOpen(false); // 설정창 닫고
-          // setIsReviewOpen(true); // 리뷰창 열기!
+          // 첫 검색일 때는 요구한 개수(count)만큼만 딱 잘라서 세팅
+          setQsTracks(validItems.slice(0, count));
         }
         setNextPageToken(data.nextPageToken || "");
       }
