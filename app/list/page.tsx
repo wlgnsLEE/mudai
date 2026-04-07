@@ -391,6 +391,8 @@ export default function QuizList() {
           "inst.",
           "cover",
           "play back",
+          "Mステ",
+          "映画",
         ];
 
         // 필터링 통과한 진짜 음악들
@@ -768,7 +770,7 @@ export default function QuizList() {
                     問題数 (문제 수)
                   </label>
                   <div className="flex gap-2">
-                    {[10, 20, 30, 50].map((num) => (
+                    {[10, 20, 30].map((num) => (
                       <button
                         key={num}
                         onClick={() => setQsCount(num)}
@@ -824,16 +826,27 @@ export default function QuizList() {
                   <label className="block text-sm font-bold text-gray-700 mb-2">
                     1問あたりの制限時間 (제한 시간)
                   </label>
-                  <select
-                    value={qsTimeLimit}
-                    onChange={(e) => setQsTimeLimit(Number(e.target.value))}
-                    className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-400 rounded-xl px-4 py-3 outline-none font-bold text-gray-600"
-                  >
-                    <option value={0}>制限なし (무제한)</option>
-                    <option value={5}>5秒 (5초)</option>
-                    <option value={10}>10秒 (10초)</option>
-                    <option value={30}>30秒 (30초)</option>
-                  </select>
+                  <div className="flex gap-2">
+                    {/* 옵션 배열: 0은 무제한, 나머지는 초 단위 */}
+                    {[
+                      { value: 0, label: "制限なし" },
+                      { value: 5, label: "5秒" },
+                      { value: 10, label: "10秒" },
+                      { value: 30, label: "30秒" },
+                    ].map((time) => (
+                      <button
+                        key={time.value}
+                        onClick={() => setQsTimeLimit(time.value)}
+                        className={`flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition-all ${
+                          qsTimeLimit === time.value
+                            ? "bg-blue-500 border-blue-500 text-white"
+                            : "bg-white border-gray-200 text-gray-500"
+                        }`}
+                      >
+                        {time.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* 곡 탐색 버튼 */}

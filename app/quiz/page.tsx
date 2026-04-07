@@ -203,10 +203,16 @@ function QuizContent() {
     activeQuestions,
   ]);
 
-  const toKatakana = (str: string) => {
-    return str.replace(/[\u3041-\u3096]/g, (match) =>
+  const normalizeAnswer = (str: string) => {
+    if (!str) return "";
+
+    // 1. 히라가나를 가타카나로 변환
+    const katakanaStr = str.replace(/[\u3041-\u3096]/g, (match) =>
       String.fromCharCode(match.charCodeAt(0) + 0x60),
     );
+
+    // 2. 영어 소문자로 변환 & 양쪽 쓸데없는 띄어쓰기 제거
+    return katakanaStr.toLowerCase().trim();
   };
 
   // 유저가 원할 때 다음 문제로 넘어가는 함수
@@ -227,17 +233,16 @@ function QuizContent() {
 
     const currentQuestion = activeQuestions[currentIndex];
 
-    // 유저가 입력한 값
-    const normalizedInput = toKatakana(userInput).trim();
-    // 메인 정답
-    const normalizedMainAnswer = toKatakana(currentQuestion.answer);
+    // 🚀 수정: 유저 입력값과 정답들 모두 normalizeAnswer를 거치게 해서 완벽하게 같은 조건에서 비교!
+    const normalizedInput = normalizeAnswer(userInput);
+    const normalizedMainAnswer = normalizeAnswer(currentQuestion.answer);
 
-    // 인정 답안이 있으면 쉼표(,) 단위로 쪼개서 배열로 만듦! (없으면 빈 배열)
+    // 인정 답안(alt_answers)도 모두 소문자+가타카나로 통일해서 배열로 만듦!
     const altAnswersArray = currentQuestion.alt_answers
-      ? currentQuestion.alt_answers.split(",").map((a) => toKatakana(a.trim()))
+      ? currentQuestion.alt_answers.split(",").map((a) => normalizeAnswer(a))
       : [];
 
-    // 유저의 입력이 메인 정답이랑 똑같거나(===) 인정 답안 배열 안에 포함되어(includes) 있다면? -> 정답!
+    // 완벽하게 통일된 상태에서 비교! (대소문자 달라도, 히라가나로 써도 다 정답 처리됨)
     if (
       normalizedInput === normalizedMainAnswer ||
       altAnswersArray.includes(normalizedInput)
