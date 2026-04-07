@@ -87,63 +87,7 @@ export default function QuizList() {
     fetchQuizzes();
   }, []);
 
-  // const fetchYouTubeTracks = async (
-  //   artist: string,
-  //   count: number,
-  //   pageToken: string = "",
-  // ) => {
-  //   setIsFetching(true);
-  //   try {
-  //     const API_KEY = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
-  //     if (!API_KEY) {
-  //       alert("API 키가 설정되지 않았습니다.");
-  //       return;
-  //     }
-
-  //     // 검색어: 가수명 + 공식(公式) or 뮤비(MV)
-  //     // const query = encodeURIComponent(
-  //     //   `${artist} (公式 OR MV OR official audio)`,
-  //     // );
-
-  //     // 검색어 쿼리, 추후에 튜닝 필요할 수도 있음
-  //     let searchKeyword = "";
-  //     if (qsType === "intro") {
-  //       searchKeyword = `${artist} "official audio" OR "topic"`; // 인트로 퀴즈용 (음원 위주)
-  //     } else {
-  //       searchKeyword = `${artist} (公式 OR MV OR official audio)`; // 랜덤 구간용 (뮤비 섞여도 OK)
-  //     }
-  //     const query = encodeURIComponent(searchKeyword);
-
-  //     // videoCategoryId=10 (음악 카테고리)
-  //     const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=${count}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}${pageToken ? `&pageToken=${pageToken}` : ""}`;
-
-  //     const response = await fetch(url);
-  //     const data = await response.json();
-
-  //     if (data.items) {
-  //       if (pageToken) {
-  //         // 추가 검색일 경우 기존 리스트에 합치기 (중복 제거)
-  //         const newItems = data.items.filter(
-  //           (newItem: any) =>
-  //             !qsTracks.some((t) => t.id.videoId === newItem.id.videoId),
-  //         );
-  //         setQsTracks((prev) => [...prev, ...newItems]);
-  //       } else {
-  //         // 첫 검색일 경우
-  //         setQsTracks(data.items);
-  //         // setIsQuickStartOpen(false); // 설정창 닫고
-  //         // setIsReviewOpen(true); // 리뷰창 열기!
-  //       }
-  //       setNextPageToken(data.nextPageToken || "");
-  //     }
-  //   } catch (error) {
-  //     console.error("유튜브 검색 에러:", error);
-  //     alert("곡을 검색하는 중 오류가 발생했습니다.");
-  //   } finally {
-  //     setIsFetching(false);
-  //   }
-  // };
-  // 🚀 유튜브에서 곡 검색하는 함수 (길이 필터 & 금지어 필터 추가!)
+  // 🚀 유튜브 검색 엔진 (다양성 확보를 위한 랜덤 정렬 2개 혼합 + 이중 필터링)
   const fetchYouTubeTracks = async (
     artist: string,
     count: number,
@@ -157,7 +101,6 @@ export default function QuizList() {
         return;
       }
 
-      // 1. 검색어 최적화
       let searchKeyword = "";
       if (qsType === "intro") {
         searchKeyword = `${artist} "official audio" OR "topic"`;
@@ -166,29 +109,72 @@ export default function QuizList() {
       }
       const query = encodeURIComponent(searchKeyword);
 
-      // 🚀 수정 1: 깐깐하게 필터링하면 곡이 많이 날아가니까, 일단 유튜브에서 최대치(50개)로 넉넉하게 긁어옴!
-      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}${pageToken ? `&pageToken=${pageToken}` : ""}`;
+      let allItems: any[] = [];
+      let nextToken = "";
 
-      const response = await fetch(url);
-      const data = await response.json();
+      // 💡 1. 추가 검색이 아닐 때: 정렬 기준 5개 중 랜덤으로 2개를 뽑아 100곡을 긁어온다!
+      if (!pageToken) {
+        const orderOptions = [
+          "relevance",
+          "date",
+          "viewCount",
+          "rating",
+          "title",
+        ];
+        // 무작위로 2개 섞어서 뽑기!
+        const selectedOrders = [...orderOptions]
+          .sort(() => 0.5 - Math.random())
+          .slice(0, 2);
 
-      if (data.items && data.items.length > 0) {
-        // 🚀 수정 2: 검색된 영상들의 ID만 쏙쏙 뽑아서 배열로 만듦
-        const videoIds = data.items
+        // 🚀 두 개의 API 요청을 동시에(병렬로) 날려서 속도 향상!
+        const fetchPromises = selectedOrders.map((order) =>
+          fetch(
+            `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&order=${order}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&hl=ja&gl=JP`,
+          ).then((res) => res.json()),
+        );
+
+        const [data1, data2] = await Promise.all(fetchPromises);
+
+        // 두 결과를 하나로 합치기
+        allItems = [...(data1.items || []), ...(data2.items || [])];
+        nextToken = data1.nextPageToken || data2.nextPageToken || "";
+      } else {
+        // 추가 검색일 때는 기존 로직대로 1번만 요청 (관련성 기준 다음 페이지)
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&pageToken=${pageToken}&hl=ja&gl=JP`;
+        const response = await fetch(url);
+        const data = await response.json();
+        allItems = data.items || [];
+        nextToken = data.nextPageToken || "";
+      }
+
+      if (allItems.length > 0) {
+        // 💡 2. 중복 제거 (두 정렬 기준에서 겹치는 곡이 있을 수 있으므로)
+        const uniqueItems: any[] = [];
+        const seenIds = new Set();
+        for (const item of allItems) {
+          if (item.id && item.id.videoId && !seenIds.has(item.id.videoId)) {
+            seenIds.add(item.id.videoId);
+            uniqueItems.push(item);
+          }
+        }
+
+        // 💡 3. API 한도(최대 50개)를 지키기 위해, 합쳐진 100여 곡을 먼저 마구 섞은 뒤 50개만 자르기!
+        const itemsToDetail = uniqueItems
+          .sort(() => 0.5 - Math.random())
+          .slice(0, 50);
+        const videoIds = itemsToDetail
           .map((item: any) => item.id.videoId)
           .join(",");
 
-        // 🚀 수정 3: 영상 길이(Duration)를 알아내기 위해 YouTube API 한 번 더 호출!
+        // 💡 4. 잘라낸 50곡에 대해 디테일 정보(길이, 연령제한) 한 번에 물어보기
         const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=contentDetails,status&id=${videoIds}&key=${API_KEY}`;
         const detailResponse = await fetch(detailUrl);
         const detailData = await detailResponse.json();
 
-        // 길이 정보와 재생 허용 여부를 맵(Map) 형태로 저장
         const durationMap: Record<string, number> = {};
-        const allowedMap: Record<string, boolean> = {}; // 👈 새로 추가: 재생 가능한 영상인지 기록
+        const allowedMap: Record<string, boolean> = {};
 
         detailData.items.forEach((item: any) => {
-          // 1. 길이 계산
           const match = item.contentDetails.duration.match(
             /PT(\d+H)?(\d+M)?(\d+S)?/,
           );
@@ -197,12 +183,10 @@ export default function QuizList() {
           const seconds = parseInt(match?.[3]) || 0;
           durationMap[item.id] = hours * 3600 + minutes * 60 + seconds;
 
-          // 🚀 2. 새로 추가: 퍼가기(Embed)가 막혀있거나, 연령 제한(AgeRestricted)이 걸린 영상 필터링!
           const isEmbeddable = item.status?.embeddable !== false;
           const isAgeRestricted =
             item.contentDetails?.contentRating?.ytRating === "ytAgeRestricted";
-
-          allowedMap[item.id] = isEmbeddable && !isAgeRestricted; // 둘 다 통과해야 true!
+          allowedMap[item.id] = isEmbeddable && !isAgeRestricted;
         });
 
         const excludeKeywords = [
@@ -223,38 +207,40 @@ export default function QuizList() {
           "shorts",
           "교차편집",
           "모음",
+          "instrumental",
+          "inst",
+          "inst.",
+          "cover",
         ];
 
-        const validItems = data.items.filter((item: any) => {
+        // 💡 5. 검사를 통과한 진짜 음악만 남기기
+        const validItems = itemsToDetail.filter((item: any) => {
           const videoId = item.id.videoId;
           const duration = durationMap[videoId] || 0;
-          const isAllowed = allowedMap[videoId]; // 👈 새로 추가: 허용된 영상인지 확인
+          const isAllowed = allowedMap[videoId];
           const title = item.snippet.title.toLowerCase();
 
-          const isValidDuration = duration >= 60 && duration <= 360;
+          const isValidDuration = duration >= 150 && duration <= 330;
           const hasExcludedKeyword = excludeKeywords.some((kw) =>
             title.includes(kw),
           );
 
-          // 🚀 새로 추가: isAllowed 조건이 참(true)일 때만 통과!
           return isValidDuration && !hasExcludedKeyword && isAllowed;
         });
 
-        // 필터링을 통과한 '진짜 음악'들만 state에 저장
+        // 어차피 itemsToDetail을 뽑을 때 이미 섞였으므로, 요구 개수(count)만큼만 딱 잘라서 저장!
         if (pageToken) {
           const newItems = validItems.filter(
             (newItem: any) =>
               !qsTracks.some((t) => t.id.videoId === newItem.id.videoId),
           );
-          // 모자란 개수(count)만큼만 딱 잘라서 추가
           setQsTracks((prev) =>
             [...prev, ...newItems].slice(0, prev.length + count),
           );
         } else {
-          // 첫 검색일 때는 요구한 개수(count)만큼만 딱 잘라서 세팅
           setQsTracks(validItems.slice(0, count));
         }
-        setNextPageToken(data.nextPageToken || "");
+        setNextPageToken(nextToken);
       }
     } catch (error) {
       console.error("유튜브 검색 에러:", error);
@@ -464,7 +450,7 @@ export default function QuizList() {
         <div className="mb-8 flex justify-center">
           <button
             onClick={() => setIsQuickStartOpen(true)}
-            className="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-extrabold text-lg px-8 py-4 rounded-full shadow-lg transform transition-all hover:scale-105 flex items-center gap-2"
+            className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-extrabold text-lg px-8 py-4 rounded-full shadow-lg transform transition-all hover:scale-105 flex items-center gap-2"
           >
             ⚡ クイックスタート！
           </button>
@@ -587,7 +573,7 @@ export default function QuizList() {
                     value={qsArtist}
                     onChange={(e) => setQsArtist(e.target.value)}
                     placeholder="例: 米津玄師, YOASOBI..."
-                    className="w-full bg-gray-50 border-2 border-gray-100 focus:border-purple-400 rounded-xl px-4 py-3 outline-none font-bold"
+                    className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-400 rounded-xl px-4 py-3 outline-none font-bold"
                   />
                 </div>
 
@@ -601,7 +587,7 @@ export default function QuizList() {
                       <button
                         key={num}
                         onClick={() => setQsCount(num)}
-                        className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsCount === num ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                        className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsCount === num ? "bg-blue-500 border-blue-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
                       >
                         {num}問
                       </button>
@@ -617,13 +603,13 @@ export default function QuizList() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => setQsType("intro")}
-                      className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "intro" ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                      className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "intro" ? "bg-blue-500 border-blue-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
                     >
                       🎵 イントロ (인트로)
                     </button>
                     <button
                       onClick={() => setQsType("random")}
-                      className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "random" ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                      className={`flex-1 py-3 rounded-xl font-bold border-2 transition-all ${qsType === "random" ? "bg-blue-500 border-blue-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
                     >
                       🎲 ランダム (랜덤 구간)
                     </button>
@@ -640,7 +626,7 @@ export default function QuizList() {
                       <button
                         key={sec}
                         onClick={() => setQsDuration(sec)}
-                        className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsDuration === sec ? "bg-purple-500 border-purple-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
+                        className={`flex-1 py-2 rounded-xl font-bold border-2 transition-all ${qsDuration === sec ? "bg-blue-500 border-blue-500 text-white" : "bg-white border-gray-200 text-gray-500"}`}
                       >
                         {sec}秒
                       </button>
@@ -656,7 +642,7 @@ export default function QuizList() {
                   <select
                     value={qsTimeLimit}
                     onChange={(e) => setQsTimeLimit(Number(e.target.value))}
-                    className="w-full bg-gray-50 border-2 border-gray-100 focus:border-purple-400 rounded-xl px-4 py-3 outline-none font-bold text-gray-600"
+                    className="w-full bg-gray-50 border-2 border-gray-100 focus:border-blue-400 rounded-xl px-4 py-3 outline-none font-bold text-gray-600"
                   >
                     <option value={0}>制限なし (무제한)</option>
                     <option value={5}>5秒 (5초)</option>
@@ -691,7 +677,7 @@ export default function QuizList() {
                 <div className="text-5xl mb-4">🎉</div>
                 <h3 className="text-xl font-black text-gray-800 mb-2">
                   「{qsArtist}」の曲を{" "}
-                  <span className="text-purple-500">{qsTracks.length}曲</span>{" "}
+                  <span className="text-blue-500">{qsTracks.length}曲</span>{" "}
                   見つけました！
                 </h3>
                 <p className="text-sm text-gray-500 mb-8 font-bold">
@@ -794,7 +780,7 @@ export default function QuizList() {
                     )
                   }
                   disabled={isFetching}
-                  className="w-full py-3 rounded-xl font-bold border-2 border-dashed border-purple-400 text-purple-600 hover:bg-purple-50 transition-all"
+                  className="w-full py-3 rounded-xl font-bold border-2 border-dashed border-blue-400 text-blue-600 hover:bg-blue-50 transition-all"
                 >
                   {isFetching
                     ? "追加検索中... (추가 검색 중...)"
