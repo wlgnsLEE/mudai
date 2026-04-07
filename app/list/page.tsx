@@ -88,10 +88,173 @@ export default function QuizList() {
   }, []);
 
   // 🚀 유튜브 검색 엔진 (다양성 확보를 위한 랜덤 정렬 2개 혼합 + 이중 필터링)
+  // const fetchYouTubeTracks = async (
+  //   artist: string,
+  //   count: number,
+  //   pageToken: string = "",
+  // ) => {
+  //   setIsFetching(true);
+  //   try {
+  //     const API_KEY = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
+  //     if (!API_KEY) {
+  //       alert("API 키가 설정되지 않았습니다.");
+  //       return;
+  //     }
+
+  //     let searchKeyword = "";
+  //     if (qsType === "intro") {
+  //       searchKeyword = `${artist} "official audio" OR "topic"`;
+  //     } else {
+  //       searchKeyword = `${artist} (公式 OR MV OR official audio)`;
+  //     }
+  //     const query = encodeURIComponent(searchKeyword);
+
+  //     let allItems: any[] = [];
+  //     let nextToken = "";
+
+  //     // 💡 1. 추가 검색이 아닐 때: 정렬 기준 5개 중 랜덤으로 2개를 뽑아 100곡을 긁어온다!
+  //     if (!pageToken) {
+  //       const orderOptions = [
+  //         "relevance",
+  //         "date",
+  //         "viewCount",
+  //         "rating",
+  //         "title",
+  //       ];
+  //       // 무작위로 2개 섞어서 뽑기!
+  //       const selectedOrders = [...orderOptions]
+  //         .sort(() => 0.5 - Math.random())
+  //         .slice(0, 2);
+
+  //       // 🚀 두 개의 API 요청을 동시에(병렬로) 날려서 속도 향상!
+  //       const fetchPromises = selectedOrders.map((order) =>
+  //         fetch(
+  //           `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&order=${order}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&hl=ja&gl=JP`,
+  //         ).then((res) => res.json()),
+  //       );
+
+  //       const [data1, data2] = await Promise.all(fetchPromises);
+
+  //       // 두 결과를 하나로 합치기
+  //       allItems = [...(data1.items || []), ...(data2.items || [])];
+  //       nextToken = data1.nextPageToken || data2.nextPageToken || "";
+  //     } else {
+  //       // 추가 검색일 때는 기존 로직대로 1번만 요청 (관련성 기준 다음 페이지)
+  //       const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&pageToken=${pageToken}&hl=ja&gl=JP`;
+  //       const response = await fetch(url);
+  //       const data = await response.json();
+  //       allItems = data.items || [];
+  //       nextToken = data.nextPageToken || "";
+  //     }
+
+  //     if (allItems.length > 0) {
+  //       // 💡 2. 중복 제거 (두 정렬 기준에서 겹치는 곡이 있을 수 있으므로)
+  //       const uniqueItems: any[] = [];
+  //       const seenIds = new Set();
+  //       for (const item of allItems) {
+  //         if (item.id && item.id.videoId && !seenIds.has(item.id.videoId)) {
+  //           seenIds.add(item.id.videoId);
+  //           uniqueItems.push(item);
+  //         }
+  //       }
+
+  //       // 💡 3. API 한도(최대 50개)를 지키기 위해, 합쳐진 100여 곡을 먼저 마구 섞은 뒤 50개만 자르기!
+  //       const itemsToDetail = uniqueItems
+  //         .sort(() => 0.5 - Math.random())
+  //         .slice(0, 50);
+  //       const videoIds = itemsToDetail
+  //         .map((item: any) => item.id.videoId)
+  //         .join(",");
+
+  //       // 💡 4. 잘라낸 50곡에 대해 디테일 정보(길이, 연령제한) 한 번에 물어보기
+  //       const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=contentDetails,status&id=${videoIds}&key=${API_KEY}`;
+  //       const detailResponse = await fetch(detailUrl);
+  //       const detailData = await detailResponse.json();
+
+  //       const durationMap: Record<string, number> = {};
+  //       const allowedMap: Record<string, boolean> = {};
+
+  //       detailData.items.forEach((item: any) => {
+  //         const match = item.contentDetails.duration.match(
+  //           /PT(\d+H)?(\d+M)?(\d+S)?/,
+  //         );
+  //         const hours = parseInt(match?.[1]) || 0;
+  //         const minutes = parseInt(match?.[2]) || 0;
+  //         const seconds = parseInt(match?.[3]) || 0;
+  //         durationMap[item.id] = hours * 3600 + minutes * 60 + seconds;
+
+  //         const isEmbeddable = item.status?.embeddable !== false;
+  //         const isAgeRestricted =
+  //           item.contentDetails?.contentRating?.ytRating === "ytAgeRestricted";
+  //         allowedMap[item.id] = isEmbeddable && !isAgeRestricted;
+  //       });
+
+  //       const excludeKeywords = [
+  //         "teaser",
+  //         "trailer",
+  //         "interview",
+  //         "making",
+  //         "behind",
+  //         "vlog",
+  //         "티저",
+  //         "트레일러",
+  //         "인터뷰",
+  //         "메이킹",
+  //         "비하인드",
+  //         "live",
+  //         "라이브",
+  //         "reaction",
+  //         "shorts",
+  //         "교차편집",
+  //         "모음",
+  //         "instrumental",
+  //         "inst",
+  //         "inst.",
+  //         "cover",
+  //         "play back",
+  //       ];
+
+  //       // 💡 5. 검사를 통과한 진짜 음악만 남기기
+  //       const validItems = itemsToDetail.filter((item: any) => {
+  //         const videoId = item.id.videoId;
+  //         const duration = durationMap[videoId] || 0;
+  //         const isAllowed = allowedMap[videoId];
+  //         const title = item.snippet.title.toLowerCase();
+
+  //         const isValidDuration = duration >= 150 && duration <= 330;
+  //         const hasExcludedKeyword = excludeKeywords.some((kw) =>
+  //           title.includes(kw),
+  //         );
+
+  //         return isValidDuration && !hasExcludedKeyword && isAllowed;
+  //       });
+
+  //       // 어차피 itemsToDetail을 뽑을 때 이미 섞였으므로, 요구 개수(count)만큼만 딱 잘라서 저장!
+  //       if (pageToken) {
+  //         const newItems = validItems.filter(
+  //           (newItem: any) =>
+  //             !qsTracks.some((t) => t.id.videoId === newItem.id.videoId),
+  //         );
+  //         setQsTracks((prev) =>
+  //           [...prev, ...newItems].slice(0, prev.length + count),
+  //         );
+  //       } else {
+  //         setQsTracks(validItems.slice(0, count));
+  //       }
+  //       setNextPageToken(nextToken);
+  //     }
+  //   } catch (error) {
+  //     console.error("유튜브 검색 에러:", error);
+  //     alert("곡을 검색하는 중 오류가 발생했습니다.");
+  //   } finally {
+  //     setIsFetching(false);
+  //   }
+  // };
+  // 🚀 궁극의 유튜브 검색 엔진 (목표 개수를 무조건 꽉 채우는 자동 반복 탑재!)
   const fetchYouTubeTracks = async (
     artist: string,
-    count: number,
-    pageToken: string = "",
+    targetCount: number,
+    initialPageToken: string = "",
   ) => {
     setIsFetching(true);
     try {
@@ -109,48 +272,60 @@ export default function QuizList() {
       }
       const query = encodeURIComponent(searchKeyword);
 
-      let allItems: any[] = [];
-      let nextToken = "";
+      // 💡 무조건 개수를 채우기 위한 상태 변수들
+      let accumulatedValidItems: any[] = [];
+      let currentNextToken = initialPageToken;
+      let attempts = 0;
+      const MAX_ATTEMPTS = 5; // 무한 로딩 방지용 (최대 5번까지만 다음 페이지 탐색)
 
-      // 💡 1. 추가 검색이 아닐 때: 정렬 기준 5개 중 랜덤으로 2개를 뽑아 100곡을 긁어온다!
-      if (!pageToken) {
-        const orderOptions = [
-          "relevance",
-          "date",
-          "viewCount",
-          "rating",
-          "title",
-        ];
-        // 무작위로 2개 섞어서 뽑기!
-        const selectedOrders = [...orderOptions]
-          .sort(() => 0.5 - Math.random())
-          .slice(0, 2);
+      // 첫 검색이면 빈 Set, 추가 검색이면 기존 곡들의 ID를 세팅해서 중복을 완벽 차단!
+      const seenIds = new Set(
+        initialPageToken ? qsTracks.map((t) => t.id.videoId) : [],
+      );
 
-        // 🚀 두 개의 API 요청을 동시에(병렬로) 날려서 속도 향상!
-        const fetchPromises = selectedOrders.map((order) =>
-          fetch(
-            `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&order=${order}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&hl=ja&gl=JP`,
-          ).then((res) => res.json()),
-        );
+      // 🚀 핵심 마법: 수집된 '진짜 음악'의 개수가 목표 개수(targetCount)에 도달할 때까지 멈추지 않는다!
+      while (
+        accumulatedValidItems.length < targetCount &&
+        attempts < MAX_ATTEMPTS
+      ) {
+        attempts++;
+        let allItems: any[] = [];
 
-        const [data1, data2] = await Promise.all(fetchPromises);
+        if (!initialPageToken && attempts === 1) {
+          // 첫 검색의 1회차: 정렬 기준 2개를 무작위로 섞어서 100곡 가져오기
+          const orderOptions = [
+            "relevance",
+            "date",
+            "viewCount",
+            "rating",
+            "title",
+          ];
+          const selectedOrders = [...orderOptions]
+            .sort(() => 0.5 - Math.random())
+            .slice(0, 2);
 
-        // 두 결과를 하나로 합치기
-        allItems = [...(data1.items || []), ...(data2.items || [])];
-        nextToken = data1.nextPageToken || data2.nextPageToken || "";
-      } else {
-        // 추가 검색일 때는 기존 로직대로 1번만 요청 (관련성 기준 다음 페이지)
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&pageToken=${pageToken}&hl=ja&gl=JP`;
-        const response = await fetch(url);
-        const data = await response.json();
-        allItems = data.items || [];
-        nextToken = data.nextPageToken || "";
-      }
+          const fetchPromises = selectedOrders.map((order) =>
+            fetch(
+              `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&order=${order}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&hl=ja&gl=JP`,
+            ).then((res) => res.json()),
+          );
 
-      if (allItems.length > 0) {
-        // 💡 2. 중복 제거 (두 정렬 기준에서 겹치는 곡이 있을 수 있으므로)
+          const [data1, data2] = await Promise.all(fetchPromises);
+          allItems = [...(data1.items || []), ...(data2.items || [])];
+          currentNextToken = data1.nextPageToken || data2.nextPageToken || "";
+        } else {
+          // 개수가 모자라서 반복문이 또 돌거나, 유저가 '추가 검색'을 누른 경우: 다음 페이지 긁어오기
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&pageToken=${currentNextToken}&hl=ja&gl=JP`;
+          const response = await fetch(url);
+          const data = await response.json();
+          allItems = data.items || [];
+          currentNextToken = data.nextPageToken || "";
+        }
+
+        if (allItems.length === 0) break; // 더 이상 유튜브에 긁어올 영상이 없으면 탈출
+
+        // 중복 곡 걸러내기 (while문이 여러 번 돌아도 seenIds가 다 기억하고 있음)
         const uniqueItems: any[] = [];
-        const seenIds = new Set();
         for (const item of allItems) {
           if (item.id && item.id.videoId && !seenIds.has(item.id.videoId)) {
             seenIds.add(item.id.videoId);
@@ -158,7 +333,9 @@ export default function QuizList() {
           }
         }
 
-        // 💡 3. API 한도(최대 50개)를 지키기 위해, 합쳐진 100여 곡을 먼저 마구 섞은 뒤 50개만 자르기!
+        if (uniqueItems.length === 0) continue;
+
+        // 한 번에 최대 50개씩만 상세 정보 검사 (API 에러 방지용)
         const itemsToDetail = uniqueItems
           .sort(() => 0.5 - Math.random())
           .slice(0, 50);
@@ -166,13 +343,13 @@ export default function QuizList() {
           .map((item: any) => item.id.videoId)
           .join(",");
 
-        // 💡 4. 잘라낸 50곡에 대해 디테일 정보(길이, 연령제한) 한 번에 물어보기
-        const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=contentDetails,status&id=${videoIds}&key=${API_KEY}`;
+        const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id=${videoIds}&key=${API_KEY}&hl=ja`;
         const detailResponse = await fetch(detailUrl);
         const detailData = await detailResponse.json();
 
         const durationMap: Record<string, number> = {};
         const allowedMap: Record<string, boolean> = {};
+        const titleMap: Record<string, string> = {};
 
         detailData.items.forEach((item: any) => {
           const match = item.contentDetails.duration.match(
@@ -187,6 +364,8 @@ export default function QuizList() {
           const isAgeRestricted =
             item.contentDetails?.contentRating?.ytRating === "ytAgeRestricted";
           allowedMap[item.id] = isEmbeddable && !isAgeRestricted;
+
+          titleMap[item.id] = item.snippet?.title || "";
         });
 
         const excludeKeywords = [
@@ -211,37 +390,43 @@ export default function QuizList() {
           "inst",
           "inst.",
           "cover",
+          "play back",
         ];
 
-        // 💡 5. 검사를 통과한 진짜 음악만 남기기
+        // 필터링 통과한 진짜 음악들
         const validItems = itemsToDetail.filter((item: any) => {
           const videoId = item.id.videoId;
           const duration = durationMap[videoId] || 0;
           const isAllowed = allowedMap[videoId];
-          const title = item.snippet.title.toLowerCase();
 
-          const isValidDuration = duration >= 150 && duration <= 330;
+          const japanTitle = titleMap[videoId] || item.snippet.title;
+          item.snippet.title = japanTitle;
+
+          const titleLowerCase = japanTitle.toLowerCase();
+
+          const isValidDuration = duration >= 60 && duration <= 360;
           const hasExcludedKeyword = excludeKeywords.some((kw) =>
-            title.includes(kw),
+            titleLowerCase.includes(kw),
           );
 
           return isValidDuration && !hasExcludedKeyword && isAllowed;
         });
 
-        // 어차피 itemsToDetail을 뽑을 때 이미 섞였으므로, 요구 개수(count)만큼만 딱 잘라서 저장!
-        if (pageToken) {
-          const newItems = validItems.filter(
-            (newItem: any) =>
-              !qsTracks.some((t) => t.id.videoId === newItem.id.videoId),
-          );
-          setQsTracks((prev) =>
-            [...prev, ...newItems].slice(0, prev.length + count),
-          );
-        } else {
-          setQsTracks(validItems.slice(0, count));
-        }
-        setNextPageToken(nextToken);
+        // 🚀 통과한 곡들을 누적 배열에 쏙쏙 담기!
+        accumulatedValidItems = [...accumulatedValidItems, ...validItems];
+      } // -- while loop 끝 --
+
+      // 반복문이 끝나면, 유저가 요청한 개수(targetCount)만큼만 예쁘게 딱! 잘라서 저장
+      const finalItems = accumulatedValidItems.slice(0, targetCount);
+
+      if (initialPageToken) {
+        // 기존에 있던 모자란 리스트에 덧붙이기
+        setQsTracks((prev) => [...prev, ...finalItems]);
+      } else {
+        // 새 검색일 경우 바로 세팅하기
+        setQsTracks(finalItems);
       }
+      setNextPageToken(currentNextToken);
     } catch (error) {
       console.error("유튜브 검색 에러:", error);
       alert("곡을 검색하는 중 오류가 발생했습니다.");
