@@ -88,193 +88,6 @@ export default function QuizList() {
     fetchQuizzes();
   }, []);
 
-  // // 유튜브 검색 엔진 -
-  // const fetchYouTubeTracks = async (
-  //   artist: string,
-  //   targetCount: number,
-  //   initialPageToken: string = "",
-  // ) => {
-  //   setIsFetching(true);
-  //   try {
-  //     const API_KEY = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
-  //     if (!API_KEY) {
-  //       alert("API 키가 설정되지 않았습니다.");
-  //       return;
-  //     }
-
-  //     let searchKeyword = "";
-  //     if (qsType === "intro") {
-  //       searchKeyword = `${artist} "official audio" OR "topic"`;
-  //     } else {
-  //       searchKeyword = `${artist} (公式 OR MV OR official audio)`;
-  //     }
-  //     const query = encodeURIComponent(searchKeyword);
-
-  //     // 💡 무조건 개수를 채우기 위한 상태 변수들
-  //     let accumulatedValidItems: any[] = [];
-  //     let currentNextToken = initialPageToken;
-  //     let attempts = 0;
-  //     const MAX_ATTEMPTS = 5; // 무한 로딩 방지용 (최대 5번까지만 다음 페이지 탐색)
-
-  //     // 첫 검색이면 빈 Set, 추가 검색이면 기존 곡들의 ID를 세팅해서 중복을 완벽 차단!
-  //     const seenIds = new Set(
-  //       initialPageToken ? qsTracks.map((t) => t.id.videoId) : [],
-  //     );
-
-  //     // 🚀 핵심 마법: 수집된 '진짜 음악'의 개수가 목표 개수(targetCount)에 도달할 때까지 멈추지 않는다!
-  //     while (
-  //       accumulatedValidItems.length < targetCount &&
-  //       attempts < MAX_ATTEMPTS
-  //     ) {
-  //       attempts++;
-  //       let allItems: any[] = [];
-
-  //       if (!initialPageToken && attempts === 1) {
-  //         // 첫 검색의 1회차: 정렬 기준 2개를 무작위로 섞어서 100곡 가져오기
-  //         const orderOptions = [
-  //           "relevance",
-  //           "date",
-  //           "viewCount",
-  //           "rating",
-  //           "title",
-  //         ];
-  //         const selectedOrders = [...orderOptions]
-  //           .sort(() => 0.5 - Math.random())
-  //           .slice(0, 2);
-
-  //         const fetchPromises = selectedOrders.map((order) =>
-  //           fetch(
-  //             `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&order=${order}&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&hl=ja&gl=JP`,
-  //           ).then((res) => res.json()),
-  //         );
-
-  //         const [data1, data2] = await Promise.all(fetchPromises);
-  //         allItems = [...(data1.items || []), ...(data2.items || [])];
-  //         currentNextToken = data1.nextPageToken || data2.nextPageToken || "";
-  //       } else {
-  //         // 개수가 모자라서 반복문이 또 돌거나, 유저가 '추가 검색'을 누른 경우: 다음 페이지 긁어오기
-  //         const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&q=${query}&type=video&videoCategoryId=10&key=${API_KEY}&pageToken=${currentNextToken}&hl=ja&gl=JP`;
-  //         const response = await fetch(url);
-  //         const data = await response.json();
-  //         allItems = data.items || [];
-  //         currentNextToken = data.nextPageToken || "";
-  //       }
-
-  //       if (allItems.length === 0) break; // 더 이상 유튜브에 긁어올 영상이 없으면 탈출
-
-  //       // 중복 곡 걸러내기 (while문이 여러 번 돌아도 seenIds가 다 기억하고 있음)
-  //       const uniqueItems: any[] = [];
-  //       for (const item of allItems) {
-  //         if (item.id && item.id.videoId && !seenIds.has(item.id.videoId)) {
-  //           seenIds.add(item.id.videoId);
-  //           uniqueItems.push(item);
-  //         }
-  //       }
-
-  //       if (uniqueItems.length === 0) continue;
-
-  //       // 한 번에 최대 50개씩만 상세 정보 검사 (API 에러 방지용)
-  //       const itemsToDetail = uniqueItems
-  //         .sort(() => 0.5 - Math.random())
-  //         .slice(0, 50);
-  //       const videoIds = itemsToDetail
-  //         .map((item: any) => item.id.videoId)
-  //         .join(",");
-
-  //       const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id=${videoIds}&key=${API_KEY}&hl=ja`;
-  //       const detailResponse = await fetch(detailUrl);
-  //       const detailData = await detailResponse.json();
-
-  //       const durationMap: Record<string, number> = {};
-  //       const allowedMap: Record<string, boolean> = {};
-  //       const titleMap: Record<string, string> = {};
-
-  //       detailData.items.forEach((item: any) => {
-  //         const match = item.contentDetails.duration.match(
-  //           /PT(\d+H)?(\d+M)?(\d+S)?/,
-  //         );
-  //         const hours = parseInt(match?.[1]) || 0;
-  //         const minutes = parseInt(match?.[2]) || 0;
-  //         const seconds = parseInt(match?.[3]) || 0;
-  //         durationMap[item.id] = hours * 3600 + minutes * 60 + seconds;
-
-  //         const isEmbeddable = item.status?.embeddable !== false;
-  //         const isAgeRestricted =
-  //           item.contentDetails?.contentRating?.ytRating === "ytAgeRestricted";
-  //         allowedMap[item.id] = isEmbeddable && !isAgeRestricted;
-
-  //         titleMap[item.id] = item.snippet?.title || "";
-  //       });
-
-  //       const excludeKeywords = [
-  //         "teaser",
-  //         "trailer",
-  //         "interview",
-  //         "making",
-  //         "behind",
-  //         "vlog",
-  //         "티저",
-  //         "트레일러",
-  //         "인터뷰",
-  //         "메이킹",
-  //         "비하인드",
-  //         "live",
-  //         "라이브",
-  //         "reaction",
-  //         "shorts",
-  //         "교차편집",
-  //         "모음",
-  //         "instrumental",
-  //         "inst",
-  //         "inst.",
-  //         "cover",
-  //         "play back",
-  //         "Mステ",
-  //         "映画",
-  //       ];
-
-  //       // 필터링 통과한 진짜 음악들
-  //       const validItems = itemsToDetail.filter((item: any) => {
-  //         const videoId = item.id.videoId;
-  //         const duration = durationMap[videoId] || 0;
-  //         const isAllowed = allowedMap[videoId];
-
-  //         const japanTitle = titleMap[videoId] || item.snippet.title;
-  //         item.snippet.title = japanTitle;
-
-  //         const titleLowerCase = japanTitle.toLowerCase();
-
-  //         const isValidDuration = duration >= 60 && duration <= 360;
-  //         const hasExcludedKeyword = excludeKeywords.some((kw) =>
-  //           titleLowerCase.includes(kw),
-  //         );
-
-  //         return isValidDuration && !hasExcludedKeyword && isAllowed;
-  //       });
-
-  //       // 🚀 통과한 곡들을 누적 배열에 쏙쏙 담기!
-  //       accumulatedValidItems = [...accumulatedValidItems, ...validItems];
-  //     } // -- while loop 끝 --
-
-  //     // 반복문이 끝나면, 유저가 요청한 개수(targetCount)만큼만 예쁘게 딱! 잘라서 저장
-  //     const finalItems = accumulatedValidItems.slice(0, targetCount);
-
-  //     if (initialPageToken) {
-  //       // 기존에 있던 모자란 리스트에 덧붙이기
-  //       setQsTracks((prev) => [...prev, ...finalItems]);
-  //     } else {
-  //       // 새 검색일 경우 바로 세팅하기
-  //       setQsTracks(finalItems);
-  //     }
-  //     setNextPageToken(currentNextToken);
-  //   } catch (error) {
-  //     console.error("유튜브 검색 에러:", error);
-  //     alert("곡을 검색하는 중 오류가 발생했습니다.");
-  //   } finally {
-  //     setIsFetching(false);
-  //   }
-  // };
-
   // 파이썬 백엔드를 호출, 검색 엔진
   const fetchYouTubeTracks = async (
     artist: string,
@@ -318,13 +131,27 @@ export default function QuizList() {
             // 🚀 핵심: 화면에 나갈 곡은 무조건 '본 적 있음'으로 메모리에 영구 등록!
             seenIdsRef.current.add(track.videoId);
 
+            let mainTitle = track.title;
+            let altAnswer = "";
+
+            if (track.title.includes(" - ")) {
+              const parts = track.title.split(" - ");
+              mainTitle = parts[0].trim();
+              altAnswer = parts[1].trim(); // kujiranouta 같은 로마자 챙기기
+            } else if (track.title.includes(" (")) {
+              const parts = track.title.split(" (");
+              mainTitle = parts[0].trim();
+              altAnswer = parts[1].replace(")", "").trim(); // 괄호 빼고 영어 챙기기
+            }
+
             return {
               id: { videoId: track.videoId },
               snippet: {
-                title: track.title,
+                title: mainTitle,
                 channelTitle: track.artist,
                 thumbnails: { default: { url: track.thumbnail } },
               },
+              alt_answers: altAnswer,
               _duration_seconds: track.duration_seconds,
             };
           });
@@ -365,6 +192,7 @@ export default function QuizList() {
           start_time: startTime,
           end_time: startTime + qsDuration,
           answer: cleanUpTitle(track.snippet.title),
+          alt_answers: track.alt_answers || "",
           image_text: "🎵 曲のタイトルを当ててください！",
           hint: qsArtist,
         };
