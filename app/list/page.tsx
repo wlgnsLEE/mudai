@@ -103,8 +103,10 @@ export default function QuizList() {
         seenIdsRef.current.clear();
       }
 
-      // 1. 파이썬 서버한테 "우물 파게 넉넉하게 100곡 줘!" 라고 요청
-      const url = `http://localhost:8000/api/search?artist=${encodeURIComponent(artist)}&limit=150`;
+      // 1. 파이썬 서버에 150곡 요청
+      const BACKEND_URL =
+        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+      const url = `${BACKEND_URL}/api/search?artist=${encodeURIComponent(artist)}&limit=150`;
       const response = await fetch(url);
       const data = await response.json();
 
