@@ -104,13 +104,40 @@ export default function QuizList() {
       }
 
       // 1. 파이썬 서버한테 "우물 파게 넉넉하게 100곡 줘!" 라고 요청
-      const url = `http://localhost:8000/api/search?artist=${encodeURIComponent(artist)}&limit=100`;
+      const url = `http://localhost:8000/api/search?artist=${encodeURIComponent(artist)}&limit=150`;
       const response = await fetch(url);
       const data = await response.json();
 
       if (data.status === "success" && data.tracks && data.tracks.length > 0) {
-        // 2. 받아온 100곡을 마구 섞기! (매번 전혀 다른 순서의 리스트가 나오는 마법 🎲)
-        const shuffledTracks = data.tracks.sort(() => 0.5 - Math.random());
+        // 1: 첫 번째(가장 정확한) 검색 결과의 가수 이름을 '공식 기준점'으로 지정
+        const officialArtist = data.tracks[0].artist.split(",")[0].trim();
+
+        // 2: '공식 가수명'이 텍스트에 포함된 진짜 본인 노래만 남기기!
+        const artistFilteredTracks = data.tracks.filter((track: any) => {
+          // 다른 가수의 노래가 섞이는 걸 원천 차단!
+          return track.artist.includes(officialArtist);
+        });
+
+        // 3: 옛날에 썼던 '커버곡/노래방/MR' 차단 블랙리스트 부활! (혹시 모를 짭(?) 차단)
+        const excludeKeywords = [
+          "cover",
+          "カバー",
+          "歌ってみた",
+          "karaoke",
+          "カラオケ",
+          "노래방",
+          "inst",
+          "instrumental",
+          "remix",
+          "리믹스",
+        ];
+        const pureTracks = artistFilteredTracks.filter((track: any) => {
+          const titleLower = track.title.toLowerCase();
+          return !excludeKeywords.some((kw) => titleLower.includes(kw));
+        });
+
+        // 2. 진짜 본인의 순수 음원만 남은 리스트(pureTracks)를 마구 섞기! 🎲
+        const shuffledTracks = pureTracks.sort(() => 0.5 - Math.random());
 
         // 3. 한 번이라도 화면에 나왔거나(seen), 검수에서 지웠던 곡은 가차 없이 버리기 🗑️
         const newUniqueTracks = shuffledTracks.filter((track: any) => {
