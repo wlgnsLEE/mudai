@@ -160,27 +160,14 @@ export default function QuizList() {
             // 🚀 핵심: 화면에 나갈 곡은 무조건 '본 적 있음'으로 메모리에 영구 등록!
             seenIdsRef.current.add(track.videoId);
 
-            let mainTitle = track.title;
-            let altAnswer = "";
-
-            if (track.title.includes(" - ")) {
-              const parts = track.title.split(" - ");
-              mainTitle = parts[0].trim();
-              altAnswer = parts[1].trim(); // kujiranouta 같은 로마자 챙기기
-            } else if (track.title.includes(" (")) {
-              const parts = track.title.split(" (");
-              mainTitle = parts[0].trim();
-              altAnswer = parts[1].replace(")", "").trim(); // 괄호 빼고 영어 챙기기
-            }
-
             return {
               id: { videoId: track.videoId },
               snippet: {
-                title: mainTitle,
+                title: track.title,
                 channelTitle: track.artist,
                 thumbnails: { default: { url: track.thumbnail } },
               },
-              alt_answers: altAnswer,
+              alt_answers: track.alt_answers,
               _duration_seconds: track.duration_seconds,
             };
           });
@@ -202,7 +189,7 @@ export default function QuizList() {
     }
   };
 
-  // 🚀 새로 추가: 퀵스타트 퀴즈 시작 공통 함수
+  // 퀵스타트 퀴즈 시작 공통 함수
   const handleStartQuickQuiz = () => {
     setIsFetching(true);
     try {
@@ -220,7 +207,7 @@ export default function QuizList() {
           youtube_url: "https://www.youtube.com/watch?v=" + track.id.videoId,
           start_time: startTime,
           end_time: startTime + qsDuration,
-          answer: cleanUpTitle(track.snippet.title),
+          answer: track.snippet.title,
           alt_answers: track.alt_answers || "",
           image_text: "🎵 曲のタイトルを当ててください！",
           hint: qsArtist,
@@ -240,24 +227,6 @@ export default function QuizList() {
     } finally {
       setIsFetching(false);
     }
-  };
-
-  // 유튜브 제목에서 깔끔하게 곡 이름만(정답용) 뽑아내는 함수
-  const cleanUpTitle = (rawTitle: string) => {
-    // 1. 특수문자 디코딩 (&#39; -> ' 등)
-    let text = rawTitle
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&amp;/g, "&");
-
-    // 2. 일본 뮤비들은 보통 「 」 안에 곡 제목을 넣음. 이게 있으면 이것만 쏙 빼오기!
-    const match = text.match(/「(.*?)」/);
-    if (match) return match[1];
-
-    // 3. 괄호가 없으면 뒤에 붙은 쓸데없는 말들(Official Video, MV 등) 대충 날리기
-    return text
-      .replace(/【.*?】|\[.*?\]|\(.*?\)|official|music video|mv|audio/gi, "")
-      .trim();
   };
 
   return (
