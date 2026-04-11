@@ -4,6 +4,19 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import Link from "next/link";
+import { motion } from "motion/react";
+import {
+  Home,
+  User,
+  Mail,
+  Lock,
+  Camera,
+  Save,
+  Shield,
+  Edit3,
+  Check,
+  AlertCircle,
+} from "lucide-react";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -17,32 +30,14 @@ export default function SettingsPage() {
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
-  //   useEffect(() => {
-  //     const getUser = async () => {
-  //       const {
-  //         data: { session },
-  //       } = await supabase.auth.getSession();
-  //       if (!session) {
-  //         alert("ログインが必要です。(로그인이 필요합니다.)");
-  //         router.push("/login");
-  //         return;
-  //       }
-  //       const currentUser = session.user;
-  //       setUser(currentUser);
-  //       setNickname(currentUser.user_metadata?.nickname || "");
-  //       setAvatarPreview(currentUser.user_metadata?.avatar_url || "");
-  //       setNewEmail(currentUser.email || "");
-  //       setLoading(false);
-  //     };
-  //     getUser();
-  //   }, [router]);
+  // 🚀 1. 유저 정보 및 프로필 가져오기 (기존 기능 100% 유지)
   useEffect(() => {
     const getUser = async () => {
       const {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) {
-        alert("ログインが必要です。");
+        alert("ログインが必要です。(로그인이 필요합니다.)");
         router.push("/login");
         return;
       }
@@ -51,7 +46,7 @@ export default function SettingsPage() {
       setUser(currentUser);
       setNewEmail(currentUser.email || "");
 
-      // 🚀 핵심: profiles 테이블에서 내 프로필 정보 가져오기!
+      // profiles 테이블에서 내 프로필 정보 가져오기!
       const { data: profileData, error } = await supabase
         .from("profiles")
         .select("nickname, avatar_url")
@@ -68,12 +63,10 @@ export default function SettingsPage() {
     getUser();
   }, [router]);
 
-  // 프로필(닉네임, 사진) 업데이트
-  // 프로필(닉네임, 사진) 업데이트
+  // 🚀 2. 프로필(닉네임, 사진) 업데이트 (중복검사 및 스토리지 업로드 유지)
   const updateProfile = async () => {
     try {
-      // 1. 닉네임 중복 검사 (아까 고친 정석 RPC 함수 사용!)
-      // (기존 닉네임이랑 다를 때만 검사)
+      // 닉네임 중복 검사
       const { data: currentProfile } = await supabase
         .from("profiles")
         .select("nickname")
@@ -86,14 +79,16 @@ export default function SettingsPage() {
           { checking_nickname: nickname },
         );
         if (isDuplicate) {
-          alert("すでに使用されているニックネームです。");
+          alert(
+            "すでに使用されているニックネームです。 (이미 사용중인 닉네임입니다.)",
+          );
           return;
         }
       }
 
       let avatarUrl = avatarPreview;
 
-      // 2. 새 사진이 선택되었다면 스토리지에 업로드
+      // 새 사진 업로드
       if (avatarFile) {
         const fileExt = avatarFile.name.split(".").pop();
         const fileName = `${user.id}_${Date.now()}.${fileExt}`;
@@ -108,7 +103,7 @@ export default function SettingsPage() {
         avatarUrl = data.publicUrl;
       }
 
-      // 🚀 3. 핵심: profiles 테이블을 직접 업데이트!
+      // profiles 테이블 업데이트
       const { error } = await supabase
         .from("profiles")
         .update({
@@ -119,17 +114,14 @@ export default function SettingsPage() {
 
       if (error) throw error;
 
-      alert("プロフィールが更新されました！");
-
-      // 메인 화면으로 돌아가기 (선택사항)
-      // router.push('/');
+      alert("プロフィールが更新されました！ (프로필이 업데이트 되었습니다!)");
     } catch (error: any) {
       console.error("업데이트 에러:", error);
       alert("エラーが発生しました。(" + error.message + ")");
     }
   };
 
-  // 이메일 변경 (Supabase는 보안상 새 이메일로 확인 메일을 보냄)
+  // 🚀 3. 이메일 및 비밀번호 변경 (기존 기능 100% 유지)
   const updateEmail = async () => {
     const { error } = await supabase.auth.updateUser({ email: newEmail });
     if (error) alert(error.message);
@@ -137,7 +129,6 @@ export default function SettingsPage() {
       alert("이메일 변경 확인 메일을 보냈습니다. 새 이메일함을 확인해주세요!");
   };
 
-  // 비밀번호 변경
   const updatePassword = async () => {
     if (newPassword.length < 6)
       return alert("비밀번호는 6자리 이상이어야 합니다.");
@@ -146,121 +137,244 @@ export default function SettingsPage() {
     else alert("비밀번호가 변경되었습니다!");
   };
 
-  if (loading)
+  // 🎨 로딩 화면
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center font-bold text-gray-500">
-        読み込み中...
+      <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex flex-col items-center justify-center font-sans">
+        <motion.div
+          className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+        />
+        <p className="text-white font-bold text-lg">読み込み中... (로딩 중)</p>
       </div>
     );
+  }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 font-sans">
-      <div className="max-w-xl mx-auto space-y-6">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-2xl font-extrabold text-gray-800">設定 (설정)</h1>
-          <Link
-            href="/"
-            className="text-sm font-bold text-gray-400 hover:text-gray-600"
-          >
-            ← 戻る
+    <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 relative overflow-hidden font-sans">
+      {/* Animated Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <motion.div
+          className="absolute top-20 left-10 w-96 h-96 bg-white/10 rounded-full blur-3xl"
+          animate={{ x: [0, 100, 0], y: [0, 50, 0] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute bottom-20 right-10 w-80 h-80 bg-pink-300/10 rounded-full blur-3xl"
+          animate={{ x: [0, -80, 0], y: [0, -60, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
+
+      {/* Header */}
+      <motion.header
+        className="relative z-10 p-6"
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+      >
+        <div className="max-w-3xl mx-auto flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-black text-white mb-1">設定</h1>
+            <p className="text-white/80 text-sm font-medium">
+              プロフィールとアカウントの管理 (설정 및 계정 관리)
+            </p>
+          </div>
+          <Link href="/">
+            <motion.div
+              className="flex items-center gap-2 bg-white/20 backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-white font-bold hover:bg-white/30 transition-all cursor-pointer"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Home className="w-4 h-4" />
+              <span className="hidden sm:inline">ホームへ戻る</span>
+            </motion.div>
           </Link>
         </div>
+      </motion.header>
 
-        {/* 1. 프로필 수정 섹션 */}
-        <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
-          <h2 className="font-bold text-gray-700 border-b pb-2">
-            プロフィール
-          </h2>
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-sky-50 shadow-inner bg-gray-100 flex items-center justify-center text-3xl">
-              {avatarPreview ? (
-                <img
-                  src={avatarPreview}
-                  alt="avatar"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                "👤"
-              )}
-            </div>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  setAvatarFile(file);
-                  setAvatarPreview(URL.createObjectURL(file));
-                }
-              }}
-              className="text-xs file:bg-sky-50 file:border-0 file:rounded-full file:px-4 file:py-2 file:text-sky-600 font-bold cursor-pointer"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-gray-500 mb-1">
-              ニックネーム
-            </label>
-            <input
-              type="text"
-              value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              className="w-full bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-2 outline-none"
-            />
-          </div>
-          <button
-            onClick={updateProfile}
-            className="w-full bg-sky-500 text-white font-bold py-3 rounded-xl hover:bg-sky-600 transition-all"
+      <main className="relative z-10 px-6 pb-20">
+        <div className="max-w-3xl mx-auto space-y-6">
+          {/* Profile Section */}
+          <motion.div
+            className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.1 }}
           >
-            プロフィール保存
-          </button>
-        </div>
+            <div className="flex items-center gap-3 mb-8 border-b border-gray-100 pb-4">
+              <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-3 rounded-2xl">
+                <User className="w-6 h-6 text-white" />
+              </div>
+              <h2 className="text-2xl font-black text-gray-800">
+                プロフィール
+              </h2>
+            </div>
 
-        {/* 2. 계정 보안 섹션 */}
-        <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
-          <h2 className="font-bold text-gray-700 border-b pb-2">アカウント</h2>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-gray-500 mb-1">
-                メールアドレス
+            {/* Avatar Upload */}
+            <div className="flex flex-col items-center mb-8">
+              <div className="relative w-32 h-32 mb-4 group">
+                <div className="w-full h-full rounded-full overflow-hidden border-4 border-white shadow-xl bg-gray-100 flex items-center justify-center text-4xl">
+                  {avatarPreview ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={avatarPreview}
+                      alt="avatar"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-12 h-12 text-gray-400" />
+                  )}
+                </div>
+                <label className="absolute bottom-0 right-0 bg-purple-600 text-white p-3 rounded-full shadow-lg cursor-pointer hover:bg-purple-700 transition-colors group-hover:scale-110">
+                  <Camera className="w-5 h-5" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setAvatarFile(file);
+                        setAvatarPreview(URL.createObjectURL(file));
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+              <p className="text-sm text-gray-500 font-bold">
+                プロフィール画像を変更
+              </p>
+            </div>
+
+            {/* Nickname Input */}
+            <div className="mb-6">
+              <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                <Edit3 className="w-4 h-4" />
+                ニックネーム (닉네임)
               </label>
-              <div className="flex gap-2">
-                <input
-                  type="email"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  className="flex-1 bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-2 outline-none"
-                />
-                <button
-                  onClick={updateEmail}
-                  className="bg-gray-800 text-white px-4 rounded-xl text-sm font-bold"
-                >
-                  変更
-                </button>
+              <input
+                type="text"
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-lg"
+              />
+            </div>
+
+            {/* Save Profile Button */}
+            <motion.button
+              onClick={updateProfile}
+              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center gap-3"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <Save className="w-6 h-6" />
+              プロフィールを保存 (프로필 저장)
+            </motion.button>
+          </motion.div>
+
+          {/* Account Security Section */}
+          <motion.div
+            className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+          >
+            <div className="flex items-center gap-3 mb-8 border-b border-gray-100 pb-4">
+              <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
+                <Shield className="w-6 h-6 text-white" />
+              </div>
+              <h2 className="text-2xl font-black text-gray-800">
+                アカウント・セキュリティ
+              </h2>
+            </div>
+
+            <div className="space-y-6">
+              {/* Email Update */}
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                  <Mail className="w-4 h-4" />
+                  メールアドレス (이메일)
+                </label>
+                <div className="flex gap-3">
+                  <input
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    className="flex-1 bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
+                  />
+                  <motion.button
+                    onClick={updateEmail}
+                    className="bg-gray-800 hover:bg-gray-900 text-white px-6 rounded-2xl font-bold flex items-center gap-2 transition-all whitespace-nowrap"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Check className="w-4 h-4" />
+                    変更
+                  </motion.button>
+                </div>
+              </div>
+
+              {/* Password Update */}
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                  <Lock className="w-4 h-4" />
+                  新しいパスワード (새 비밀번호)
+                </label>
+                <div className="flex gap-3">
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="flex-1 bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
+                  />
+                  <motion.button
+                    onClick={updatePassword}
+                    className="bg-gray-800 hover:bg-gray-900 text-white px-6 rounded-2xl font-bold flex items-center gap-2 transition-all whitespace-nowrap"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Check className="w-4 h-4" />
+                    変更
+                  </motion.button>
+                </div>
+                <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3" />
+                  6文字以上で設定してください (6자리 이상으로 설정)
+                </p>
               </div>
             </div>
-            <div>
-              <label className="block text-xs font-bold text-gray-500 mb-1">
-                新しいパスワード
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="flex-1 bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-2 outline-none"
-                />
-                <button
-                  onClick={updatePassword}
-                  className="bg-gray-800 text-white px-4 rounded-xl text-sm font-bold"
-                >
-                  変更
-                </button>
+          </motion.div>
+
+          {/* Info Card */}
+          <motion.div
+            className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl p-6 border-2 border-blue-200 shadow-sm"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.3 }}
+          >
+            <div className="flex items-start gap-3">
+              <div className="bg-blue-500 p-2 rounded-full mt-1">
+                <AlertCircle className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="font-bold text-blue-900 mb-1">
+                  セキュリティのヒント
+                </h3>
+                <p className="text-sm text-blue-700 leading-relaxed font-medium">
+                  メールアドレスやパスワードを変更した場合は、再度ログインが必要になることがあります。設定した情報は安全に暗号化されて保存されます。
+                  <br />
+                  <span className="text-xs opacity-70">
+                    (이메일이나 비밀번호 변경 시 다시 로그인이 필요할 수
+                    있습니다. 설정 정보는 안전하게 암호화되어 저장됩니다.)
+                  </span>
+                </p>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

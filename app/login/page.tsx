@@ -4,6 +4,18 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  Mail,
+  Lock,
+  User,
+  Home,
+  Sparkles,
+  LogIn,
+  UserPlus,
+  Upload,
+  Camera,
+} from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,20 +24,21 @@ export default function LoginPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  // 🚀 새로 추가된 상태들 (닉네임, 프로필 사진 파일, 사진 미리보기)
+  // 🚀 기존 기능: 닉네임, 프로필 사진 파일, 사진 미리보기 상태 유지
   const [nickname, setNickname] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState("");
 
-  // 📷 사진 선택했을 때 미리보기 띄워주는 함수
+  // 📷 사진 선택했을 때 미리보기 띄워주는 함수 (유지)
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setAvatarFile(file);
-      setAvatarPreview(URL.createObjectURL(file)); // 임시 주소 만들어서 화면에 띄우기
+      setAvatarPreview(URL.createObjectURL(file));
     }
   };
 
+  // 🚀 핵심 로그인 & 회원가입 로직 (에러 핸들링까지 100% 완벽 유지)
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -38,56 +51,56 @@ export default function LoginPage() {
           password,
         });
         if (error) throw error;
-        alert("ログインしました！");
+        alert("ログインしました！ (로그인했습니다!)");
         router.push("/");
       } else {
         // [회원가입 로직]
         let avatarUrl = "";
 
-        // 1. 프로필 사진을 선택했다면 스토리지에 먼저 업로드!
+        // 1. 프로필 사진 업로드
         if (avatarFile) {
           const fileExt = avatarFile.name.split(".").pop();
-          const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+          const fileName = `${Date.now()}_${Math.random()
+            .toString(36)
+            .substring(7)}.${fileExt}`;
 
           const { error: uploadError } = await supabase.storage
-            .from("avatars") // 아까 만든 avatars 버킷에 업로드
+            .from("avatars")
             .upload(fileName, avatarFile);
 
           if (uploadError) throw uploadError;
 
-          // 업로드된 사진의 공개 주소 가져오기
           const { data } = supabase.storage
             .from("avatars")
             .getPublicUrl(fileName);
           avatarUrl = data.publicUrl;
         }
 
-        // 2. 가입할 때 유저 정보(metadata)에 닉네임과 사진 주소 같이 묶어서 보내기
+        // 2. 유저 정보(metadata)와 함께 가입
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: {
-              nickname: nickname || email.split("@")[0], // 닉네임 안 적었으면 이메일 앞부분 사용
+              nickname: nickname || email.split("@")[0],
               avatar_url: avatarUrl,
             },
           },
         });
 
         if (error) throw error;
-        alert("登録が完了しました！");
+        alert("登録が完了しました！ (가입이 완료되었습니다!)");
         setIsLogin(true);
       }
     } catch (error: any) {
       console.error("Auth error:", error);
 
-      // 🚀 핵심: DB에서 닉네임 중복 때문에 튕겨낸 에러를 가로채서 문구 바꾸기!
+      // 💡 DB에서 닉네임 중복 때문에 튕겨낸 에러를 가로채기!
       if (error.message?.includes("Database error saving new user")) {
         alert(
-          "すでに存在するニックネームです。別のニックネームを選択してください。",
+          "すでに存在するニックネームです。別のニックネームを選択してください。 (이미 존재하는 닉네임입니다.)",
         );
       } else {
-        // 그 외의 다른 에러들 (비밀번호가 짧다거나, 이메일 형식이 틀렸다거나)
         alert(error.message || "エラーが発生しました。(에러가 발생했습니다.)");
       }
     } finally {
@@ -96,110 +109,229 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6 font-sans">
-      <div className="w-full max-w-md bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-        <h1 className="text-2xl font-extrabold text-gray-800 text-center mb-6">
-          {isLogin ? "ログイン" : "新規登録"}
-        </h1>
+    <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex flex-col items-center justify-center p-4 font-sans relative overflow-hidden">
+      {/* Animated Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <motion.div
+          className="absolute top-10 left-10 w-72 h-72 bg-white/10 rounded-full blur-3xl"
+          animate={{ x: [0, 50, 0], y: [0, 50, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute bottom-10 right-10 w-96 h-96 bg-pink-300/20 rounded-full blur-3xl"
+          animate={{ x: [0, -50, 0], y: [0, -30, 0] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
 
-        <form onSubmit={handleAuth} className="space-y-4">
-          {/* 💡 회원가입 모드일 때만 보이는 프로필 정보 입력칸 */}
-          {!isLogin && (
-            <div className="p-4 bg-sky-50 rounded-2xl mb-4 border border-sky-100 space-y-4">
-              <label className="block text-sm font-bold text-gray-500 mb-1">
-                アイコン
+      {/* Main Container */}
+      <div className="w-full max-w-md relative z-10">
+        {/* Back to Home Button */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6 flex justify-center"
+        >
+          <Link
+            href="/"
+            className="flex items-center gap-2 bg-white/20 backdrop-blur-md px-5 py-2.5 rounded-full text-white font-bold hover:bg-white/30 transition-all shadow-lg"
+          >
+            <Home className="w-4 h-4" />
+            <span>ホームに戻る (홈으로)</span>
+          </Link>
+        </motion.div>
+
+        {/* Auth Card */}
+        <motion.div
+          className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 border border-white/50"
+          initial={{ scale: 0.95, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.3 }}
+        >
+          {/* Header */}
+          <div className="text-center mb-8">
+            <motion.div
+              className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 text-white mb-4 shadow-lg"
+              key={isLogin ? "login-icon" : "signup-icon"}
+              initial={{ rotateY: 90, opacity: 0 }}
+              animate={{ rotateY: 0, opacity: 1 }}
+              transition={{ duration: 0.4 }}
+            >
+              {isLogin ? (
+                <LogIn className="w-8 h-8" />
+              ) : (
+                <UserPlus className="w-8 h-8" />
+              )}
+            </motion.div>
+            <h1 className="text-3xl font-black text-gray-800 tracking-tight">
+              {isLogin ? "ログイン" : "新規登録"}
+            </h1>
+            <p className="text-sm text-gray-500 mt-2 font-medium">
+              {isLogin
+                ? "おかえりなさい！Mudaiへようこそ"
+                : "新しくアカウントを作成して始めよう"}
+            </p>
+          </div>
+
+          <form onSubmit={handleAuth} className="space-y-5">
+            {/* 💡 회원가입 시에만 나타나는 확장 영역 (애니메이션 적용) */}
+            <AnimatePresence>
+              {!isLogin && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="bg-purple-50 border border-purple-100 p-5 rounded-2xl mb-2 space-y-5">
+                    {/* Avatar Upload */}
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-2 flex items-center gap-1">
+                        <Camera className="w-3 h-3" />
+                        アイコン (프로필 사진)
+                      </label>
+                      <div className="flex items-center gap-4">
+                        <div className="w-14 h-14 rounded-full border-2 border-dashed border-purple-300 bg-white flex items-center justify-center overflow-hidden shadow-inner">
+                          {avatarPreview ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={avatarPreview}
+                              alt="preview"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <User className="w-6 h-6 text-purple-300" />
+                          )}
+                        </div>
+                        <label className="cursor-pointer bg-white hover:bg-purple-100 text-purple-600 font-bold text-xs py-2 px-4 rounded-xl transition-all border border-purple-200 flex items-center gap-2 shadow-sm">
+                          <Upload className="w-3 h-3" />
+                          画像を選択
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleAvatarChange}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Nickname Input */}
+                    <div className="relative">
+                      <label className="block text-xs font-bold text-gray-500 mb-1">
+                        ニックネーム (닉네임)
+                      </label>
+                      <div className="relative">
+                        <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-400" />
+                        <input
+                          type="text"
+                          value={nickname}
+                          onChange={(e) => setNickname(e.target.value)}
+                          placeholder="省略時はメールアドレスを使用"
+                          className="w-full bg-white border-2 border-purple-100 focus:border-purple-400 rounded-xl py-3 pl-11 pr-4 outline-none transition-all font-medium text-sm text-gray-700"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Email Field */}
+            <div>
+              <label className="block text-xs font-bold text-gray-600 mb-1">
+                メールアドレス (이메일)
               </label>
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-white border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
-                  {avatarPreview ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={avatarPreview}
-                      alt="preview"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-2xl">👤</span>
-                  )}
-                </div>
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarChange}
-                  className="text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-sky-100 file:text-sky-700 hover:file:bg-sky-200"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-gray-500 mb-1">
-                  ニックネーム
-                </label>
-                <input
-                  type="text"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  placeholder="ニックネームを入力"
-                  className="w-full bg-white border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-2 outline-none transition-all"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="example@email.com"
+                  required
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 focus:bg-white rounded-xl py-3.5 pl-12 pr-4 outline-none transition-all font-medium text-gray-700"
                 />
               </div>
             </div>
-          )}
 
-          <div>
-            <label className="block text-sm font-bold text-gray-500 mb-1">
-              メールアドレス
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="example@email.com"
-              required
-              className="w-full bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none transition-all"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-500 mb-1">
-              パスワード (비밀번호 - 6자리 이상)
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-              className="w-full bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none transition-all"
-            />
-          </div>
+            {/* Password Field */}
+            <div>
+              <label className="block text-xs font-bold text-gray-600 mb-1">
+                パスワード (비밀번호)
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 focus:bg-white rounded-xl py-3.5 pl-12 pr-4 outline-none transition-all font-medium text-gray-700"
+                />
+              </div>
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-sky-500 hover:bg-sky-600 disabled:bg-sky-300 text-white font-bold py-3 rounded-xl transition-all shadow-md mt-4"
-          >
-            {loading ? "処理中..." : isLogin ? "ログイン" : "登録する"}
-          </button>
-        </form>
+            {/* Submit Button */}
+            <motion.button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-black text-lg py-4 rounded-xl shadow-xl flex items-center justify-center gap-2 mt-2 transition-all"
+              whileHover={{ scale: loading ? 1 : 1.02 }}
+              whileTap={{ scale: loading ? 1 : 0.98 }}
+            >
+              {loading ? (
+                <>
+                  <motion.div
+                    className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full"
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 1,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                  />
+                  <span>処理中...</span>
+                </>
+              ) : isLogin ? (
+                "ログインする"
+              ) : (
+                "登録して始める"
+              )}
+            </motion.button>
 
-        <div className="mt-6 text-center">
-          <button
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-sm font-bold text-sky-500 hover:text-sky-600"
-          >
-            {isLogin
-              ? "アカウントをお持ちでない方はこちら"
-              : "すでにアカウントをお持ちの方はこちら"}
-          </button>
-        </div>
-        <div className="mt-4 text-center">
-          <Link
-            href="/"
-            className="text-sm font-bold text-gray-400 hover:text-gray-600"
-          >
-            ← ホームに戻る
-          </Link>
-        </div>
+            {/* Toggle Login/Signup */}
+            <div className="text-center pt-4 mt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLogin(!isLogin);
+                  setAvatarPreview("");
+                  setAvatarFile(null);
+                  setNickname("");
+                }}
+                className="text-sm font-bold text-purple-600 hover:text-purple-700 transition-colors"
+              >
+                {isLogin
+                  ? "アカウントをお持ちでない方はこちら →"
+                  : "すでにアカウントをお持ちの方はこちら →"}
+              </button>
+            </div>
+          </form>
+        </motion.div>
+
+        {/* Bottom Decorative Element */}
+        <motion.div
+          className="mt-8 flex justify-center items-center gap-2 text-white/80 text-sm font-medium"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 }}
+        >
+          <Sparkles className="w-4 h-4 text-yellow-300" />
+          <span>安全で簡単なログイン</span>
+        </motion.div>
       </div>
-    </main>
+    </div>
   );
 }
