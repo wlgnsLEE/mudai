@@ -199,7 +199,7 @@ export default function QuizList() {
         description: `自動生成 (${
           qsType === "intro" ? "イントロ" : "ランダム"
         }, ${qsDuration}秒)`,
-        timeLimit: qsTimeLimit,
+        timeLimit: 0,
       };
 
       const quickQuestions = qsTracks.map((track, index) => {
@@ -786,36 +786,6 @@ export default function QuizList() {
                           whileTap={{ scale: 0.95 }}
                         >
                           {sec}秒
-                        </motion.button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Time Limit */}
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      制限時間
-                    </label>
-                    <div className="grid grid-cols-4 gap-2">
-                      {[
-                        { value: 0, label: "無制限" },
-                        { value: 5, label: "5秒" },
-                        { value: 10, label: "10秒" },
-                        { value: 30, label: "30秒" },
-                      ].map((time) => (
-                        <motion.button
-                          key={time.value}
-                          onClick={() => setQsTimeLimit(time.value)}
-                          className={`py-3 rounded-xl text-xs font-bold border-2 transition-all ${
-                            qsTimeLimit === time.value
-                              ? "bg-purple-500 border-purple-500 text-white shadow-lg"
-                              : "bg-white border-gray-200 text-gray-600 hover:border-purple-300"
-                          }`}
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                        >
-                          {time.label}
                         </motion.button>
                       ))}
                     </div>

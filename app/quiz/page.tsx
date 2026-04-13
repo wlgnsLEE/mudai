@@ -107,7 +107,13 @@ function QuizContent() {
         .select("*")
         .eq("id", quizId)
         .single();
-      if (quizData) setQuiz(quizData);
+      if (quizData) {
+        setQuiz(quizData);
+        // 動画또는 音楽타입이면 제한 시간을 무조건 0으로 고정
+        if (quizData.type === "動画" || quizData.type === "音楽") {
+          setTimeLimit(0);
+        }
+      }
 
       const { data, error } = await supabase
         .from("questions")
@@ -380,23 +386,25 @@ function QuizContent() {
                   />
                 </div>
               </div>
-
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  制限時間（1問あたり）
-                </label>
-                <select
-                  value={timeLimit}
-                  onChange={(e) => setTimeLimit(Number(e.target.value))}
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none font-bold text-gray-700 cursor-pointer"
-                >
-                  <option value={0}>制限なし</option>
-                  <option value={5}>5秒</option>
-                  <option value={10}>10秒</option>
-                  <option value={30}>30秒</option>
-                </select>
-              </div>
+              {/* 動画 또는 音楽 타입이 아닐 때만 제한 시간 설정 표시 */}
+              {quiz.type !== "動画" && quiz.type !== "音楽" && (
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    制限時間（1問あたり）
+                  </label>
+                  <select
+                    value={timeLimit}
+                    onChange={(e) => setTimeLimit(Number(e.target.value))}
+                    className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none font-bold text-gray-700 cursor-pointer"
+                  >
+                    <option value={0}>制限なし</option>
+                    <option value={5}>5秒</option>
+                    <option value={10}>10秒</option>
+                    <option value={30}>30秒</option>
+                  </select>
+                </div>
+              )}
 
               <motion.button
                 onClick={handleStartQuiz}
