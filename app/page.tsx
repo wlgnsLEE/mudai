@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link"; // Next.js 라우팅을 위해 추가
-import { motion } from "motion/react";
+import React, { useEffect, useState, useRef } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Sparkles,
   Brain,
@@ -11,13 +11,15 @@ import {
   LogOut,
   Settings,
   BookOpen,
+  ChevronDown,
 } from "lucide-react";
-import { supabase } from "../lib/supabase"; // 🚀 진짜 DB 연동
+import { supabase } from "../lib/supabase";
 
 export default function Home() {
   const [user, setUser] = useState<any>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false); // 🚀 메뉴 열림 상태 추가
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  // 🚀 기존에 있던 '진짜' Supabase 로그인 상태 확인 로직
   useEffect(() => {
     const getProfile = async () => {
       const {
@@ -29,7 +31,6 @@ export default function Home() {
           .select("*")
           .eq("id", session.user.id)
           .single();
-
         setUser({ ...session.user, profile });
       }
     };
@@ -41,12 +42,23 @@ export default function Home() {
       setUser(session?.user ?? null);
     });
 
-    return () => subscription.unsubscribe();
+    // 🚀 메뉴 바깥 클릭 시 닫히는 기능 추가
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      subscription.unsubscribe();
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
 
-  // 🚀 진짜 로그아웃 기능
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    setIsMenuOpen(false);
     alert("ログアウトしました！");
   };
 
@@ -56,33 +68,19 @@ export default function Home() {
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
           className="absolute top-20 left-10 w-72 h-72 bg-white/10 rounded-full blur-3xl"
-          animate={{
-            x: [0, 100, 0],
-            y: [0, 50, 0],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+          animate={{ x: [0, 100, 0], y: [0, 50, 0] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
           className="absolute bottom-20 right-10 w-96 h-96 bg-pink-300/20 rounded-full blur-3xl"
-          animate={{
-            x: [0, -80, 0],
-            y: [0, -60, 0],
-          }}
-          transition={{
-            duration: 15,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+          animate={{ x: [0, -80, 0], y: [0, -60, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>
 
       {/* Header Navigation */}
       <motion.header
-        className="relative z-10 p-6"
+        className="relative z-50 p-6"
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6 }}
@@ -105,13 +103,14 @@ export default function Home() {
           </div>
 
           {user ? (
-            <motion.div
-              className="flex items-center gap-4 bg-white/20 backdrop-blur-lg px-5 py-3 rounded-full border border-white/30"
-              initial={{ x: 20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              <div className="flex items-center gap-3">
+            <div className="relative" ref={menuRef}>
+              {/* 🚀 프로필 사진 버튼 (모바일에서는 이것만 보임) */}
+              <motion.div
+                className="flex items-center gap-2 bg-white/20 backdrop-blur-lg p-1.5 sm:px-5 sm:py-3 rounded-full border border-white/30 cursor-pointer"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
                 {user.profile?.avatar_url ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -124,53 +123,60 @@ export default function Home() {
                     <span className="text-xl">👤</span>
                   </div>
                 )}
+
+                {/* 데스크톱에서만 보이는 닉네임과 화살표 */}
                 <span className="font-bold text-white hidden sm:block">
                   {user.profile?.nickname || user.email?.split("@")[0]} 님
                 </span>
-              </div>
+                <ChevronDown
+                  className={`w-4 h-4 text-white transition-transform hidden sm:block ${isMenuOpen ? "rotate-180" : ""}`}
+                />
+              </motion.div>
 
-              <div className="flex items-center gap-2">
-                <Link href="/my-quizzes">
+              {/* 🚀 드롭다운 메뉴 (모바일/데스크톱 공용) */}
+              <AnimatePresence>
+                {isMenuOpen && (
                   <motion.div
-                    className="p-2 hover:bg-white/20 rounded-lg transition-colors cursor-pointer"
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    title="マイクイズ"
+                    className="absolute right-0 mt-3 w-48 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/50 overflow-hidden"
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
                   >
-                    <BookOpen className="w-5 h-5 text-white" />
+                    <div className="p-2 space-y-1">
+                      <Link
+                        href="/my-quizzes"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-purple-50 rounded-xl transition-colors">
+                          <BookOpen className="w-4 h-4 text-gray-500" />
+                          <span>マイクイズ</span>
+                        </div>
+                      </Link>
+                      <Link
+                        href="/settings"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-purple-50 rounded-xl transition-colors">
+                          <Settings className="w-4 h-4 text-gray-500" />
+                          <span>設定</span>
+                        </div>
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-100 rounded-xl transition-colors"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>ログアウト</span>
+                      </button>
+                    </div>
                   </motion.div>
-                </Link>
-                <Link href="/settings">
-                  <motion.div
-                    className="p-2 hover:bg-white/20 rounded-lg transition-colors cursor-pointer"
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    title="設定"
-                  >
-                    <Settings className="w-5 h-5 text-white" />
-                  </motion.div>
-                </Link>
-                <motion.button
-                  onClick={handleLogout}
-                  className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  title="ログアウト"
-                >
-                  <LogOut className="w-5 h-5 text-white" />
-                </motion.button>
-              </div>
-            </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           ) : (
             <Link href="/login">
-              <motion.div
-                className="bg-white text-purple-600 px-6 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg cursor-pointer inline-block"
-                initial={{ x: 20, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
+              <motion.div className="bg-white text-purple-600 px-6 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg">
                 ログイン / 登録
               </motion.div>
             </Link>
@@ -178,7 +184,7 @@ export default function Home() {
         </div>
       </motion.header>
 
-      {/* Main Content */}
+      {/* Main Content (기존과 동일) */}
       <main className="relative z-10 flex items-center justify-center px-4 py-20">
         <div className="max-w-5xl w-full">
           {/* Hero Section */}
@@ -188,26 +194,19 @@ export default function Home() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.8 }}
           >
-            <motion.div
-              className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full mb-6 border border-white/30"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.4 }}
-            >
+            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full mb-6 border border-white/30">
               <Sparkles className="w-4 h-4 text-yellow-300" />
               <span className="text-white text-sm font-semibold">
                 みんなで楽しむクイズプラットフォーム
               </span>
-            </motion.div>
-
-            <h2 className="text-7xl md:text-8xl font-black text-white mb-6 tracking-tight leading-tight">
+            </div>
+            <h2 className="text-6xl md:text-8xl font-black text-white mb-6 tracking-tight leading-tight">
               知識を競い合う
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-pink-200 to-white">
                 新しい体験
               </span>
             </h2>
-
             <p className="text-xl text-white/90 font-medium max-w-2xl mx-auto">
               友達とクイズを作って、解いて、ランキングで競い合おう
             </p>
@@ -215,76 +214,60 @@ export default function Home() {
 
           {/* Action Cards */}
           <div className="grid md:grid-cols-2 gap-6 mb-12">
-            {/* Start Quiz Card */}
             <Link href="/list">
               <motion.div
-                className="group relative bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-300 overflow-hidden cursor-pointer"
+                className="group relative bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl overflow-hidden"
                 initial={{ x: -50, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: 0.5, duration: 0.6 }}
                 whileHover={{ y: -8, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-violet-200 to-purple-200 rounded-full blur-3xl opacity-50 group-hover:opacity-70 transition-opacity" />
-
-                <div className="relative">
-                  <div className="bg-gradient-to-br from-violet-500 to-purple-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
-                    <Trophy className="w-8 h-8 text-white" />
-                  </div>
-
-                  <h3 className="text-3xl font-black text-gray-800 mb-3">
-                    クイズを始める
-                  </h3>
-                  <p className="text-gray-600 font-medium mb-6">
-                    様々なクイズに挑戦してハイスコアを目指そう
-                  </p>
-
-                  <div className="flex items-center text-purple-600 font-bold group-hover:gap-3 gap-2 transition-all">
-                    <span>チャレンジする</span>
-                    <motion.span
-                      animate={{ x: [0, 5, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                    >
-                      →
-                    </motion.span>
-                  </div>
+                <div className="bg-gradient-to-br from-violet-500 to-purple-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
+                  <Trophy className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-3xl font-black text-gray-800 mb-3">
+                  クイズを始める
+                </h3>
+                <p className="text-gray-600 font-medium mb-6">
+                  様々なクイズに挑戦してハイスコアを目指そう
+                </p>
+                <div className="flex items-center text-purple-600 font-bold group-hover:gap-3 gap-2 transition-all">
+                  <span>チャレンジする</span>
+                  <motion.span
+                    animate={{ x: [0, 5, 0] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                  >
+                    →
+                  </motion.span>
                 </div>
               </motion.div>
             </Link>
 
-            {/* Create Quiz Card */}
             <Link href="/create">
               <motion.div
-                className="group relative bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-300 overflow-hidden cursor-pointer"
+                className="group relative bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl overflow-hidden "
                 initial={{ x: 50, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: 0.6, duration: 0.6 }}
                 whileHover={{ y: -8, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-pink-200 to-fuchsia-200 rounded-full blur-3xl opacity-50 group-hover:opacity-70 transition-opacity" />
-
-                <div className="relative">
-                  <div className="bg-gradient-to-br from-pink-500 to-fuchsia-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
-                    <Sparkles className="w-8 h-8 text-white" />
-                  </div>
-
-                  <h3 className="text-3xl font-black text-gray-800 mb-3">
-                    クイズを作る
-                  </h3>
-                  <p className="text-gray-600 font-medium mb-6">
-                    オリジナルクイズを作成してみんなにシェアしよう
-                  </p>
-
-                  <div className="flex items-center text-pink-600 font-bold group-hover:gap-3 gap-2 transition-all">
-                    <span>作成する</span>
-                    <motion.span
-                      animate={{ x: [0, 5, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                    >
-                      →
-                    </motion.span>
-                  </div>
+                <div className="bg-gradient-to-br from-pink-500 to-fuchsia-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
+                  <Sparkles className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-3xl font-black text-gray-800 mb-3">
+                  クイズを作る
+                </h3>
+                <p className="text-gray-600 font-medium mb-6">
+                  オリジナルクイズを作成してみんなにシェアしよう
+                </p>
+                <div className="flex items-center text-pink-600 font-bold group-hover:gap-3 gap-2 transition-all">
+                  <span>作成する</span>
+                  <motion.span
+                    animate={{ x: [0, 5, 0] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                  >
+                    →
+                  </motion.span>
                 </div>
               </motion.div>
             </Link>
@@ -341,7 +324,6 @@ export default function Home() {
           )}
         </div>
       </main>
-
       {/* Footer decorative element */}
       <motion.div
         className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300"
