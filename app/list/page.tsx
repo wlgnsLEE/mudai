@@ -22,6 +22,7 @@ import {
   Eye,
   RefreshCw,
 } from "lucide-react";
+import { CustomAlert } from "../../components/custom_alert";
 
 // 퀴즈 데이터 형태 정의
 type Quiz = {
@@ -61,6 +62,24 @@ export default function QuizList() {
   const filterMenuRef = useRef<HTMLDivElement>(null);
   const seenIdsRef = useRef<Set<string>>(new Set());
   const router = useRouter();
+
+  const [alertConfig, setAlertConfig] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "info" as "success" | "error" | "info",
+  });
+
+  const closeAlert = () => setAlertConfig({ ...alertConfig, isOpen: false });
+
+  // 알림창을 쉽게 띄우기 위한 헬퍼 함수 (선택 사항)
+  const showAlert = (
+    title: string,
+    message: string,
+    type: "success" | "error" | "info" = "info",
+  ) => {
+    setAlertConfig({ isOpen: true, title, message, type });
+  };
 
   // 필터 외부 클릭 감지
   useEffect(() => {
@@ -180,11 +199,15 @@ export default function QuizList() {
           setQsTracks(finalTracks);
         }
       } else {
-        alert("노래を 찾지 못했습니다.");
+        showAlert(
+          "検索結果が見つかりませんでした。",
+          "該当するアーティストの曲が見つかりませんでした。",
+          "error",
+        );
       }
     } catch (error) {
       console.error("백엔드 검색 에러:", error);
-      alert("서버와 통신하는 중 오류가 발생했습니다.");
+      showAlert("エラー", "サーバとの通信中にエラーが発生しました。", "error");
     } finally {
       setIsFetching(false);
     }
@@ -226,7 +249,11 @@ export default function QuizList() {
       router.push(`/quiz?mode=quickstart`);
     } catch (error) {
       console.error("퀴즈 생성 에러:", error);
-      alert("クイズの作成中にエラーが発生しました。");
+      showAlert(
+        "クイズ作成エラー",
+        "クイズの作成中にエラーが発生しました。",
+        "error",
+      );
     } finally {
       setIsFetching(false);
     }
@@ -811,7 +838,11 @@ export default function QuizList() {
                   <motion.button
                     onClick={() => {
                       if (!qsArtist.trim()) {
-                        alert("アーティスト名を入力してください！");
+                        showAlert(
+                          "入力エラー",
+                          "アーティスト名を入力してください！",
+                          "error",
+                        );
                         return;
                       }
                       fetchYouTubeTracks(qsArtist, qsCount);
@@ -974,6 +1005,13 @@ export default function QuizList() {
           </motion.div>
         )}
       </AnimatePresence>
+      <CustomAlert
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+      />
     </div>
   );
 }

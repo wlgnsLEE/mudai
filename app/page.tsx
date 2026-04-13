@@ -337,13 +337,6 @@ export default function Home() {
               </div>
             </motion.div>
           )}
-          <CustomAlert
-            isOpen={alertConfig.isOpen}
-            onClose={closeAlert}
-            title={alertConfig.title}
-            message={alertConfig.message}
-            type={alertConfig.type}
-          />
         </div>
       </main>
       {/* Footer decorative element */}
@@ -352,6 +345,13 @@ export default function Home() {
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ delay: 1.2, duration: 1 }}
+      />
+      <CustomAlert
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
       />
     </div>
   );
