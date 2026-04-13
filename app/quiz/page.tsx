@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { motion, AnimatePresence } from "motion/react";
+import YouTube from "react-youtube"; // 🚀 유튜브 조종용 공식 패키지!
 import {
   Home,
   Play,
+  Pause, // 🚀 Pause 아이콘 추가
   RotateCcw,
   Award,
   Flame,
@@ -25,7 +27,6 @@ import {
   Lightbulb,
 } from "lucide-react";
 
-// 문제 데이터의 형태 정의
 type Question = {
   id: number;
   answer: string;
@@ -39,9 +40,9 @@ type Question = {
 
 function QuizContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const quizId = searchParams.get("id");
   const mode = searchParams.get("mode");
-  const router = useRouter();
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,7 +50,7 @@ function QuizContent() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userInput, setUserInput] = useState("");
   const [combo, setCombo] = useState(0);
-  const [maxCombo, setMaxCombo] = useState(0); // 🚀 결과창 출력을 위한 최고 콤보 기록!
+  const [maxCombo, setMaxCombo] = useState(0);
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [isFinished, setIsFinished] = useState(false);
@@ -61,10 +62,12 @@ function QuizContent() {
   const [timeLimit, setTimeLimit] = useState<number>(0);
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [audioTimeLeft, setAudioTimeLeft] = useState<number>(0);
-  const [replayTrigger, setReplayTrigger] = useState<number>(0);
   const [activeQuestions, setActiveQuestions] = useState<Question[]>([]);
 
-  // 🚀 1. 진짜 DB & 세션스토리지 로딩 로직 (완벽 유지)
+  // 🚀 유튜브 조종을 위한 상태들
+  const [ytPlayer, setYtPlayer] = useState<any>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
   useEffect(() => {
     const fetchQuestions = async () => {
       if (mode === "quickstart") {
@@ -84,11 +87,11 @@ function QuizContent() {
 
           setActiveQuestions(shuffledQuestions);
           setTimeLimit(parsedQuiz.timeLimit || 0);
-          setSelectedCount(shuffledQuestions.length);
           setIsReady(true);
           setCountdown(3);
         } else {
           alert("クイックスタートのデータが見つかりません。");
+          router.push("/list");
         }
         setIsLoading(false);
         return;
@@ -122,9 +125,9 @@ function QuizContent() {
     };
 
     fetchQuestions();
-  }, [quizId, mode]);
+  }, [quizId, mode, router]);
 
-  // 🚀 2. 3,2,1 카운트다운 타이머
+  // 카운트다운 로직
   useEffect(() => {
     if (countdown === null || countdown <= 0) {
       if (countdown === 0) {
@@ -137,7 +140,7 @@ function QuizContent() {
     return () => clearTimeout(timer);
   }, [countdown, timeLimit]);
 
-  // 🚀 3. 문제 풀이 제한 시간(timeLeft) 로직
+  // 전체 타이머 로직
   useEffect(() => {
     if (
       !isReady ||
@@ -171,45 +174,44 @@ function QuizContent() {
     activeQuestions,
   ]);
 
-  // 🚀 4. 유튜브 오디오 재생 시간(audioTimeLeft) 로직
+  // 🚀 [개선됨] 문제 넘어갈 때 음악 타이머 최대치로 리셋
   useEffect(() => {
-    if (!isReady || isFinished || feedback !== "" || countdown !== null) return;
-    if (activeQuestions.length === 0) return;
+    if (activeQuestions.length > 0) {
+      const currentQ = activeQuestions[currentIndex];
+      const duration = currentQ.end_time
+        ? currentQ.end_time - currentQ.start_time
+        : 3;
+      setAudioTimeLeft(duration);
+      setIsPlaying(false);
+      setYtPlayer(null); // 새 플레이어 맞을 준비
+    }
+  }, [currentIndex, activeQuestions]);
 
-    const currentQ = activeQuestions[currentIndex];
-    const duration = currentQ.end_time
-      ? currentQ.end_time - currentQ.start_time
-      : 3;
+  // 🚀 [개선됨] 음악이 '실제로' 재생 중일 때만 타이머가 깎임! (버퍼링 무시)
+  useEffect(() => {
+    if (!isPlaying || feedback !== "" || countdown !== null) return;
 
-    setAudioTimeLeft(duration);
+    const timerId = setInterval(() => {
+      setAudioTimeLeft((prev) => {
+        if (prev <= 0.1) {
+          clearInterval(timerId);
+          ytPlayer?.pauseVideo(); // 시간 다 되면 알아서 정지!
+          setIsPlaying(false);
+          return 0;
+        }
+        return prev - 0.1;
+      });
+    }, 100);
 
-    let timerId: NodeJS.Timeout;
+    return () => clearInterval(timerId);
+  }, [isPlaying, feedback, countdown, ytPlayer]);
 
-    const delayTimer = setTimeout(() => {
-      timerId = setInterval(() => {
-        setAudioTimeLeft((prev) => {
-          if (prev <= 0.1) {
-            clearInterval(timerId);
-            return 0;
-          }
-          return prev - 0.1;
-        });
-      }, 100);
-    }, 1000);
-
-    return () => {
-      clearTimeout(delayTimer);
-      if (timerId) clearInterval(timerId);
-    };
-  }, [
-    isReady,
-    isFinished,
-    feedback,
-    countdown,
-    currentIndex,
-    replayTrigger,
-    activeQuestions,
-  ]);
+  // 🚀 [보너스] 정답 맞히면 음악을 끝까지 이어서 들려주는 기능!
+  useEffect(() => {
+    if (feedback !== "" && ytPlayer) {
+      ytPlayer.playVideo();
+    }
+  }, [feedback, ytPlayer]);
 
   const normalizeAnswer = (str: string) => {
     if (!str) return "";
@@ -222,7 +224,7 @@ function QuizContent() {
   const goToNextQuestion = () => {
     setFeedback("");
     setUserInput("");
-
+    setIsPlaying(false);
     if (currentIndex + 1 < activeQuestions.length) {
       setCurrentIndex(currentIndex + 1);
       setTimeLeft(timeLimit);
@@ -249,7 +251,7 @@ function QuizContent() {
       setFeedback("正解！🎉");
       const newCombo = combo + 1;
       setCombo(newCombo);
-      setMaxCombo(Math.max(maxCombo, newCombo)); // 💡 콤보 갱신!
+      setMaxCombo(Math.max(maxCombo, newCombo));
       setScore(score + 1);
     } else {
       setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
@@ -263,7 +265,7 @@ function QuizContent() {
 
     setActiveQuestions(selected);
     setIsReady(true);
-    setCountdown(3); // 시작 시 카운트다운 3초
+    setCountdown(3);
   };
 
   const restartQuiz = () => {
@@ -277,12 +279,9 @@ function QuizContent() {
     setFeedback("");
   };
 
-  // ================= UI 랜더링 영역 =================
-
-  // 1. 로딩 화면
   if (isLoading) {
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center font-sans">
+      <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center font-sans">
         <motion.div
           className="text-white text-xl font-bold flex flex-col items-center"
           initial={{ opacity: 0 }}
@@ -299,17 +298,16 @@ function QuizContent() {
     );
   }
 
-  // 2. 문제 없음 화면
   if (questions.length === 0) {
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center p-4 font-sans">
+      <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center p-4 font-sans">
         <motion.div
-          className="bg-white/95 backdrop-blur-xl p-10 rounded-3xl shadow-2xl text-center max-w-md w-full"
+          className="bg-white/95 backdrop-blur-xl p-10 rounded-3xl shadow-2xl text-center max-w-md border border-white/50"
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
         >
           <div className="text-6xl mb-4">🥲</div>
-          <h2 className="text-2xl font-black text-gray-800 mb-6">
+          <h2 className="text-2xl font-black text-gray-800 mb-4">
             まだ問題がありません
           </h2>
           <Link
@@ -323,11 +321,9 @@ function QuizContent() {
     );
   }
 
-  // 3. 대기실 화면 (isReady = false)
   if (!isReady && quiz) {
     return (
       <div className="min-h-screen w-full bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 relative overflow-hidden font-sans">
-        {/* Animated Background */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div
             className="absolute top-20 right-20 w-96 h-96 bg-white/10 rounded-full blur-3xl"
@@ -360,11 +356,10 @@ function QuizContent() {
             </div>
 
             <div className="space-y-6">
-              {/* Question Count */}
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
                   <ListMusic className="w-4 h-4" />
-                  出題数
+                  出題数 (풀 문제 수)
                 </label>
                 <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-2xl border-2 border-purple-200">
                   <div className="flex items-center justify-between mb-2">
@@ -386,7 +381,6 @@ function QuizContent() {
                 </div>
               </div>
 
-              {/* Time Limit */}
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
                   <Clock className="w-4 h-4" />
@@ -404,7 +398,6 @@ function QuizContent() {
                 </select>
               </div>
 
-              {/* Start Button */}
               <motion.button
                 onClick={handleStartQuiz}
                 className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-black text-xl py-5 rounded-2xl shadow-2xl flex items-center justify-center gap-3"
@@ -414,13 +407,6 @@ function QuizContent() {
                 <Play className="w-6 h-6" />
                 クイズスタート！
               </motion.button>
-
-              <Link
-                href="/list"
-                className="block text-center mt-4 text-sm font-bold text-gray-400 hover:text-gray-600"
-              >
-                ← キャンセルして戻る
-              </Link>
             </div>
           </motion.div>
         </div>
@@ -428,11 +414,9 @@ function QuizContent() {
     );
   }
 
-  // 4. 카운트다운 화면
   if (countdown !== null && countdown > 0) {
     return (
       <div className="min-h-screen w-full bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center relative overflow-hidden font-sans">
-        {/* Pulsing background circles */}
         <motion.div
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
           initial={{ scale: 0.8, opacity: 0 }}
@@ -457,14 +441,12 @@ function QuizContent() {
     );
   }
 
-  // 5. 결과 화면 (isFinished)
   if (isFinished) {
     const percentage = Math.round((score / activeQuestions.length) * 100);
     const isPerfect = score === activeQuestions.length;
 
     return (
       <div className="min-h-screen w-full bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 relative overflow-hidden font-sans">
-        {/* 퍼펙트 시 애니메이션 */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {isPerfect && (
             <>
@@ -474,18 +456,11 @@ function QuizContent() {
                   className="absolute text-4xl"
                   initial={{
                     y: -100,
-                    x:
-                      Math.random() *
-                      (typeof window !== "undefined"
-                        ? window.innerWidth
-                        : 1000),
+                    x: Math.random() * window.innerWidth,
                     opacity: 0,
                   }}
                   animate={{
-                    y:
-                      (typeof window !== "undefined"
-                        ? window.innerHeight
-                        : 800) + 100,
+                    y: window.innerHeight + 100,
                     opacity: [0, 1, 1, 0],
                   }}
                   transition={{
@@ -537,7 +512,6 @@ function QuizContent() {
                     : "もう一度チャレンジ！"}
             </p>
 
-            {/* Score Display */}
             <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-8 mb-6 border-2 border-purple-200">
               <p className="text-sm text-purple-600 font-bold mb-3">
                 あなたのスコア
@@ -556,7 +530,6 @@ function QuizContent() {
                 </div>
               </div>
 
-              {/* Progress Bar */}
               <div className="bg-white rounded-full h-4 overflow-hidden mb-4 shadow-inner">
                 <motion.div
                   className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
@@ -568,14 +541,14 @@ function QuizContent() {
 
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div className="bg-white rounded-xl p-3 shadow-sm">
-                  <p className="text-gray-500 font-bold mb-1">正解率</p>
+                  <p className="text-gray-500 font-medium mb-1">正解率</p>
                   <p className="text-2xl font-black text-gray-800">
                     {percentage}%
                   </p>
                 </div>
                 <div className="bg-white rounded-xl p-3 shadow-sm">
-                  <div className="flex items-center justify-center gap-1 text-gray-500 font-bold mb-1">
-                    <Flame className="w-4 h-4 text-orange-500" />
+                  <div className="flex items-center justify-center gap-1 text-gray-500 font-medium mb-1">
+                    <Flame className="w-4 h-4" />
                     <span>最大コンボ</span>
                   </div>
                   <p className="text-2xl font-black text-orange-500">
@@ -585,7 +558,6 @@ function QuizContent() {
               </div>
             </div>
 
-            {/* Action Buttons */}
             <div className="space-y-3">
               <motion.button
                 onClick={restartQuiz}
@@ -610,13 +582,16 @@ function QuizContent() {
     );
   }
 
-  // 6. 플레이 화면
   const currentQuestion = activeQuestions[currentIndex];
   const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
 
+  // 유튜브 Video ID 파싱
+  const videoId = currentQuestion.youtube_url?.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/,
+  )?.[1];
+
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 relative overflow-hidden font-sans">
-      {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
           className="absolute top-40 left-20 w-80 h-80 bg-white/10 rounded-full blur-3xl"
@@ -626,7 +601,6 @@ function QuizContent() {
       </div>
 
       <div className="min-h-screen flex flex-col items-center justify-center p-4 relative z-10 w-full">
-        {/* Top Header (Back & Combo) */}
         <motion.div
           className="w-full max-w-2xl flex justify-between items-center mb-6"
           initial={{ y: -20, opacity: 0 }}
@@ -634,10 +608,10 @@ function QuizContent() {
         >
           <Link
             href="/list"
-            className="flex items-center gap-2 bg-white/20 backdrop-blur-lg px-4 py-2 rounded-full text-white font-bold hover:bg-white/30 transition-all shadow-sm"
+            className="flex items-center gap-2 bg-white/20 backdrop-blur-lg px-4 py-2 rounded-full text-white font-bold hover:bg-white/30 transition-all"
           >
             <Home className="w-4 h-4" />
-            <span className="hidden sm:inline">戻る</span>
+            <span className="hidden sm:inline">戻る (뒤로가기)</span>
           </Link>
 
           {combo > 0 && (
@@ -653,17 +627,15 @@ function QuizContent() {
           )}
         </motion.div>
 
-        {/* Main Quiz Card */}
         <motion.div
           className="max-w-2xl w-full bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/50"
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           layout
         >
-          {/* Top Progress Bar */}
           <div className="bg-gradient-to-r from-purple-500 to-pink-500 h-2">
             <motion.div
-              className="bg-white h-full"
+              className="bg-white h-full shadow-md"
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.3 }}
@@ -671,24 +643,22 @@ function QuizContent() {
           </div>
 
           <div className="p-8">
-            {/* Question Header (Q Number & Score) */}
             <div className="flex justify-between items-center mb-6">
               <div className="flex items-center gap-3">
                 <div className="bg-gradient-to-br from-purple-500 to-pink-500 text-white px-4 py-2 rounded-full font-black shadow-md">
                   Q{currentIndex + 1}
                 </div>
-                <span className="text-gray-400 text-sm font-bold">
+                <span className="text-gray-400 text-sm font-medium">
                   {currentIndex + 1} / {activeQuestions.length}
                 </span>
               </div>
 
-              <div className="text-gray-500 font-bold text-sm flex items-center gap-2">
+              <div className="text-gray-500 font-bold text-sm flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-full">
                 <Award className="w-4 h-4" />
                 {score} 正解
               </div>
             </div>
 
-            {/* Timer Bar */}
             {timeLimit > 0 && (
               <motion.div
                 className="mb-6"
@@ -699,7 +669,7 @@ function QuizContent() {
                   <Clock className="w-5 h-5 text-gray-400" />
                   <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden shadow-inner">
                     <motion.div
-                      className={`h-full rounded-full transition-all duration-100 ease-linear ${
+                      className={`h-full rounded-full transition-colors ${
                         timeLeft <= 3
                           ? "bg-gradient-to-r from-red-500 to-orange-500"
                           : "bg-gradient-to-r from-blue-500 to-cyan-500"
@@ -710,9 +680,7 @@ function QuizContent() {
                     />
                   </div>
                   <motion.div
-                    className={`font-black text-xl w-12 text-right ${
-                      timeLeft <= 3 ? "text-red-500" : "text-blue-500"
-                    }`}
+                    className={`font-black text-xl w-12 text-right ${timeLeft <= 3 ? "text-red-500" : "text-blue-500"}`}
                     animate={timeLeft <= 3 ? { scale: [1, 1.2, 1] } : {}}
                     transition={{ duration: 0.5, repeat: Infinity }}
                   >
@@ -722,11 +690,10 @@ function QuizContent() {
               </motion.div>
             )}
 
-            {/* 🚀 Question Content (YouTube / Image / Text) */}
             <div className="mb-6">
-              {currentQuestion.youtube_url ? (
+              {currentQuestion.youtube_url && videoId ? (
                 <div className="relative w-full h-72 rounded-2xl overflow-hidden bg-black shadow-xl">
-                  {/* 정답 전에는 가짜 UI 오버레이! */}
+                  {/* 🚀 새로운 모바일 친화적 블라인드 UI */}
                   {!feedback && (
                     <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black flex flex-col items-center justify-center z-10 p-6">
                       <motion.div
@@ -735,57 +702,103 @@ function QuizContent() {
                         transition={{ duration: 1, repeat: Infinity }}
                       >
                         {audioTimeLeft <= 0 ? (
-                          <VolumeX className="w-16 h-16 text-gray-400" />
+                          <VolumeX className="w-16 h-16 text-gray-500" />
+                        ) : isPlaying ? (
+                          <Volume2 className="w-16 h-16 text-sky-400" />
                         ) : (
-                          <Volume2 className="w-16 h-16 text-white" />
+                          <VolumeX className="w-16 h-16 text-gray-300" />
                         )}
                       </motion.div>
                       <p className="text-white font-bold text-lg mb-2">
-                        {audioTimeLeft > 0 ? "再生中..." : "再生終了"}
+                        {audioTimeLeft <= 0
+                          ? "再生終了"
+                          : isPlaying
+                            ? "再生中..."
+                            : "待機中"}
                       </p>
-                      <div className="flex items-center gap-2 text-cyan-400 text-sm mb-4 font-bold">
+                      <div className="flex items-center gap-2 text-cyan-400 text-sm mb-6">
                         <Music className="w-4 h-4" />
-                        <span>残り: {Math.ceil(audioTimeLeft)}秒</span>
+                        <span>残り : {Math.ceil(audioTimeLeft)}秒</span>
                       </div>
+
+                      {/* 🚀 이 버튼을 눌러야만 모바일에서 음악이 켜짐! */}
                       <motion.button
-                        onClick={() => setReplayTrigger((prev) => prev + 1)}
-                        className="bg-white/10 backdrop-blur-sm hover:bg-white/20 border border-white/30 text-white font-bold py-3 px-6 rounded-full transition-all flex items-center gap-2 shadow-lg"
+                        onClick={() => {
+                          if (audioTimeLeft <= 0) {
+                            ytPlayer?.seekTo(currentQuestion.start_time || 0);
+                            setAudioTimeLeft(
+                              currentQuestion.end_time
+                                ? currentQuestion.end_time -
+                                    currentQuestion.start_time
+                                : 3,
+                            );
+                            ytPlayer?.playVideo();
+                          } else {
+                            if (isPlaying) ytPlayer?.pauseVideo();
+                            else ytPlayer?.playVideo();
+                          }
+                        }}
+                        className={`bg-white/10 backdrop-blur-sm border-2 text-white font-bold py-3 px-8 rounded-full transition-all flex items-center gap-2 shadow-lg ${
+                          !isPlaying && audioTimeLeft > 0
+                            ? "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40"
+                            : "border-white/30 hover:bg-white/20"
+                        }`}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
-                        <RotateCcw className="w-4 h-4" />
-                        もう一度聴く
+                        {audioTimeLeft <= 0 ? (
+                          <>
+                            <RotateCcw className="w-5 h-5" />
+                            もう一度聴く
+                          </>
+                        ) : isPlaying ? (
+                          <>
+                            <Pause className="w-5 h-5" />
+                            一時停止
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-5 h-5 fill-current" />
+                            再生する
+                          </>
+                        )}
                       </motion.button>
                     </div>
                   )}
-                  {/* 실제 유튜브 플레이어 iframe (정답 맞히면 나타남) */}
-                  <iframe
-                    key={`${currentQuestion.id}-${replayTrigger}`}
-                    width="100%"
-                    height="100%"
-                    src={`https://www.youtube.com/embed/${
-                      currentQuestion.youtube_url.match(
-                        /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/,
-                      )?.[1]
-                    }?start=${currentQuestion.start_time || 0}${
-                      !feedback && currentQuestion.end_time
-                        ? `&end=${currentQuestion.end_time}`
-                        : ""
-                    }&autoplay=1`}
-                    title="YouTube video player"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className={`w-full h-full ${
+
+                  {/* 🚀 react-youtube 플레이어 */}
+                  <YouTube
+                    key={currentQuestion.id}
+                    videoId={videoId}
+                    opts={{
+                      playerVars: {
+                        start: currentQuestion.start_time || 0,
+                        autoplay: 1, // 데스크톱용 자동재생
+                        controls: 0,
+                        disablekb: 1,
+                        rel: 0,
+                        playsinline: 1, // 모바일 전체화면 방지 필수!
+                      },
+                    }}
+                    onReady={(e) => {
+                      setYtPlayer(e.target);
+                      e.target.playVideo(); // 데스크톱은 여기서 바로 켜짐
+                    }}
+                    onStateChange={(e) => {
+                      if (e.data === 1) setIsPlaying(true);
+                      else setIsPlaying(false);
+                    }}
+                    className={`absolute inset-0 w-full h-full ${
                       !feedback
                         ? "opacity-0 pointer-events-none"
                         : "opacity-100 transition-opacity duration-500"
                     }`}
+                    iframeClassName="w-full h-full"
                   />
                 </div>
               ) : currentQuestion.image_text.startsWith("http") ? (
                 <motion.div
-                  className="w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white border-2 border-purple-100"
+                  className="w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white border-2 border-gray-100"
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                 >
@@ -808,7 +821,6 @@ function QuizContent() {
               )}
             </div>
 
-            {/* Feedback Alert */}
             <AnimatePresence mode="wait">
               {feedback && (
                 <motion.div
@@ -831,7 +843,6 @@ function QuizContent() {
               )}
             </AnimatePresence>
 
-            {/* User Input */}
             <input
               type="text"
               value={userInput}
@@ -842,15 +853,15 @@ function QuizContent() {
               className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 focus:bg-white rounded-2xl px-6 py-5 mb-4 outline-none transition-all text-center text-xl font-bold text-gray-700 placeholder-gray-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
             />
 
-            {/* Hint Display */}
             {currentQuestion.hint && (
-              <div className="mb-4 flex items-center justify-center gap-2 text-sm text-gray-500 font-bold">
+              <div className="mb-4 flex items-center justify-center gap-2 text-sm text-gray-500 bg-yellow-50 py-2 rounded-xl border border-yellow-100">
                 <Lightbulb className="w-4 h-4 text-yellow-500" />
-                <span>ヒント: {currentQuestion.hint}</span>
+                <span className="font-medium">
+                  ヒント : {currentQuestion.hint}
+                </span>
               </div>
             )}
 
-            {/* Action Buttons */}
             {feedback !== "" ? (
               <motion.button
                 onClick={goToNextQuestion}
@@ -862,13 +873,13 @@ function QuizContent() {
               >
                 {currentIndex + 1 < activeQuestions.length ? (
                   <>
-                    次の問題へ
                     <ArrowRight className="w-6 h-6" />
+                    次の問題へ
                   </>
                 ) : (
                   <>
-                    結果を見る
                     <Trophy className="w-6 h-6" />
+                    結果を見る
                   </>
                 )}
               </motion.button>
@@ -891,19 +902,16 @@ function QuizContent() {
   );
 }
 
-// 메인 페이지 (Suspense 필수)
 export default function QuizPage() {
   return (
-    <main className="w-full">
-      <Suspense
-        fallback={
-          <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center text-white font-bold text-xl">
-            Loading...
-          </div>
-        }
-      >
-        <QuizContent />
-      </Suspense>
-    </main>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center text-white font-bold">
+          Loading...
+        </div>
+      }
+    >
+      <QuizContent />
+    </Suspense>
   );
 }
