@@ -325,7 +325,7 @@ export default function QuizList() {
         <div className="max-w-7xl mx-auto">
           {/* Search & Filters */}
           <motion.div
-            className="mb-8"
+            className="mb-8 relative z-50"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1 }}
@@ -347,153 +347,169 @@ export default function QuizList() {
                   />
                 </div>
 
-                {/* Category Filter */}
-                <div className="relative">
-                  <motion.button
-                    onClick={() => {
-                      setIsCategoryMenuOpen(!isCategoryMenuOpen);
-                      setIsTagMenuOpen(false);
-                    }}
-                    className={`flex items-center gap-3 px-6 py-4 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
-                      selectedCategory !== "すべて"
-                        ? "bg-purple-50 border-purple-300 text-purple-700"
-                        : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
-                    }`}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <Filter className="w-5 h-5" />
-                    <span>
-                      {selectedCategory === "すべて"
-                        ? "タイプ"
-                        : selectedCategory}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform ${
-                        isCategoryMenuOpen ? "rotate-180" : ""
+                {/* 🚀 타입 버튼과 태그 버튼을 가로로 묶어주는 래퍼 추가 */}
+                <div className="flex gap-3 sm:gap-4 w-full lg:w-auto">
+                  {/* Category Filter */}
+                  <div className="relative flex-1 lg:flex-none">
+                    <motion.button
+                      onClick={() => {
+                        setIsCategoryMenuOpen(!isCategoryMenuOpen);
+                        setIsTagMenuOpen(false);
+                      }}
+                      // 🚀 w-full과 justify-between을 추가해서 모바일에서 버튼이 꽉 차고 화살표가 우측에 붙게 만듦!
+                      className={`flex items-center justify-between w-full lg:w-auto gap-2 px-4 sm:px-6 py-4 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
+                        selectedCategory !== "すべて"
+                          ? "bg-purple-50 border-purple-300 text-purple-700"
+                          : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
                       }`}
-                    />
-                  </motion.button>
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Filter className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <span className="text-sm sm:text-base">
+                          {selectedCategory === "すべて"
+                            ? "タイプ"
+                            : selectedCategory}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${
+                          isCategoryMenuOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </motion.button>
 
-                  <AnimatePresence>
-                    {isCategoryMenuOpen && (
-                      <motion.div
-                        className="absolute top-full mt-2 left-0 z-20 bg-white rounded-2xl shadow-2xl p-2 w-56 border border-gray-100"
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        {[
-                          { label: "すべて", value: "すべて", icon: "📋" },
-                          { label: "画像", value: "画像", icon: "🖼️" },
-                          { label: "一部表示", value: "一部表示", icon: "🔍" },
-                          { label: "音楽", value: "音楽", icon: "🎵" },
-                          { label: "動画", value: "動画", icon: "🎬" },
-                        ].map((cat) => (
-                          <motion.button
-                            key={cat.value}
-                            onClick={() => {
-                              setSelectedCategory(cat.value);
-                              setIsCategoryMenuOpen(false);
-                            }}
-                            className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl transition-all ${
-                              selectedCategory === cat.value
-                                ? "bg-purple-500 text-white"
-                                : "text-gray-700 hover:bg-gray-50"
-                            }`}
-                            whileHover={{ x: 4 }}
-                          >
-                            <span className="text-lg">{cat.icon}</span>
-                            <span>{cat.label}</span>
-                          </motion.button>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* Tag Filter */}
-                <div className="relative">
-                  <motion.button
-                    onClick={() => {
-                      setIsTagMenuOpen(!isTagMenuOpen);
-                      setIsCategoryMenuOpen(false);
-                    }}
-                    className={`flex items-center gap-3 px-6 py-4 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
-                      selectedFilterTags.length > 0
-                        ? "bg-pink-50 border-pink-300 text-pink-700"
-                        : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
-                    }`}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <Tag className="w-5 h-5" />
-                    <span>タグ</span>
-                    {selectedFilterTags.length > 0 && (
-                      <span className="bg-pink-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">
-                        {selectedFilterTags.length}
-                      </span>
-                    )}
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform ${
-                        isTagMenuOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </motion.button>
-
-                  <AnimatePresence>
-                    {isTagMenuOpen && (
-                      <motion.div
-                        className="absolute top-full mt-2 right-0 z-20 bg-white rounded-2xl shadow-2xl p-4 w-80 border border-gray-100"
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <div className="flex flex-wrap gap-2">
-                          <motion.button
-                            onClick={() => setSelectedFilterTags([])}
-                            className={`px-4 py-2 rounded-full text-sm font-bold border-2 ${
-                              selectedFilterTags.length === 0
-                                ? "bg-gray-800 border-gray-800 text-white"
-                                : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
-                            }`}
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                          >
-                            すべて
-                          </motion.button>
-                          {TAG_LIST.map((tag) => (
+                    <AnimatePresence>
+                      {isCategoryMenuOpen && (
+                        <motion.div
+                          className="absolute top-full mt-2 left-0 z-20 bg-white rounded-2xl shadow-2xl p-2 w-56 border border-gray-100"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          {[
+                            { label: "すべて", value: "すべて", icon: "📋" },
+                            { label: "画像", value: "画像", icon: "🖼️" },
+                            {
+                              label: "一部表示",
+                              value: "一部表示",
+                              icon: "🔍",
+                            },
+                            { label: "音楽", value: "音楽", icon: "🎵" },
+                            { label: "動画", value: "動画", icon: "🎬" },
+                          ].map((cat) => (
                             <motion.button
-                              key={tag}
+                              key={cat.value}
                               onClick={() => {
-                                if (selectedFilterTags.includes(tag)) {
-                                  setSelectedFilterTags(
-                                    selectedFilterTags.filter((t) => t !== tag),
-                                  );
-                                } else {
-                                  setSelectedFilterTags([
-                                    ...selectedFilterTags,
-                                    tag,
-                                  ]);
-                                }
+                                setSelectedCategory(cat.value);
+                                setIsCategoryMenuOpen(false);
                               }}
+                              className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl transition-all ${
+                                selectedCategory === cat.value
+                                  ? "bg-purple-500 text-white"
+                                  : "text-gray-700 hover:bg-gray-50"
+                              }`}
+                              whileHover={{ x: 4 }}
+                            >
+                              <span className="text-lg">{cat.icon}</span>
+                              <span>{cat.label}</span>
+                            </motion.button>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Tag Filter */}
+                  <div className="relative flex-1 lg:flex-none">
+                    <motion.button
+                      onClick={() => {
+                        setIsTagMenuOpen(!isTagMenuOpen);
+                        setIsCategoryMenuOpen(false);
+                      }}
+                      // 🚀 여기도 똑같이 w-full과 justify-between 적용!
+                      className={`flex items-center justify-between w-full lg:w-auto gap-2 px-4 sm:px-6 py-4 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
+                        selectedFilterTags.length > 0
+                          ? "bg-pink-50 border-pink-300 text-pink-700"
+                          : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
+                      }`}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Tag className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <span className="text-sm sm:text-base">タグ</span>
+                        {selectedFilterTags.length > 0 && (
+                          <span className="bg-pink-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">
+                            {selectedFilterTags.length}
+                          </span>
+                        )}
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${
+                          isTagMenuOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </motion.button>
+
+                    <AnimatePresence>
+                      {isTagMenuOpen && (
+                        <motion.div
+                          // 아까 수정했던 반응형 드롭다운 위치 유지!
+                          className="absolute top-full mt-2 left-0 md:left-auto md:right-0 max-w-[90vw] z-20 bg-white rounded-2xl shadow-2xl p-4 w-80 border border-gray-100"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="flex flex-wrap gap-2">
+                            <motion.button
+                              onClick={() => setSelectedFilterTags([])}
                               className={`px-4 py-2 rounded-full text-sm font-bold border-2 ${
-                                selectedFilterTags.includes(tag)
-                                  ? "bg-pink-500 border-pink-500 text-white"
+                                selectedFilterTags.length === 0
+                                  ? "bg-gray-800 border-gray-800 text-white"
                                   : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
                               }`}
                               whileHover={{ scale: 1.05 }}
                               whileTap={{ scale: 0.95 }}
                             >
-                              #{tag}
+                              すべて
                             </motion.button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                            {TAG_LIST.map((tag) => (
+                              <motion.button
+                                key={tag}
+                                onClick={() => {
+                                  if (selectedFilterTags.includes(tag)) {
+                                    setSelectedFilterTags(
+                                      selectedFilterTags.filter(
+                                        (t) => t !== tag,
+                                      ),
+                                    );
+                                  } else {
+                                    setSelectedFilterTags([
+                                      ...selectedFilterTags,
+                                      tag,
+                                    ]);
+                                  }
+                                }}
+                                className={`px-4 py-2 rounded-full text-sm font-bold border-2 ${
+                                  selectedFilterTags.includes(tag)
+                                    ? "bg-pink-500 border-pink-500 text-white"
+                                    : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                                }`}
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                              >
+                                #{tag}
+                              </motion.button>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
               </div>
             </div>
