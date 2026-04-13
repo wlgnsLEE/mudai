@@ -458,7 +458,7 @@ export default function QuizList() {
                       {isTagMenuOpen && (
                         <motion.div
                           // 아까 수정했던 반응형 드롭다운 위치 유지!
-                          className="absolute top-full mt-2 left-0 md:left-auto md:right-0 max-w-[90vw] z-20 bg-white rounded-2xl shadow-2xl p-4 w-80 border border-gray-100"
+                          className="absolute top-full mt-2 right-0 z-20 bg-white rounded-2xl shadow-2xl p-4 w-80 border border-gray-100"
                           initial={{ opacity: 0, y: -10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
