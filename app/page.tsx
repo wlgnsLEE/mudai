@@ -14,11 +14,21 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { CustomAlert } from "../components/custom_alert";
 
 export default function Home() {
   const [user, setUser] = useState<any>(null);
-  const [isMenuOpen, setIsMenuOpen] = useState(false); // 🚀 메뉴 열림 상태 추가
+  const [isMenuOpen, setIsMenuOpen] = useState(false); // 메뉴 열림 상태 추가
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const [alertConfig, setAlertConfig] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "success" as "success" | "error" | "info",
+  });
+
+  const closeAlert = () => setAlertConfig({ ...alertConfig, isOpen: false });
 
   useEffect(() => {
     const getProfile = async () => {
@@ -59,7 +69,12 @@ export default function Home() {
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setIsMenuOpen(false);
-    alert("ログアウトしました！");
+    setAlertConfig({
+      isOpen: true,
+      title: "ログアウト完了",
+      message: "ログアウトしました！ (로그아웃 되었습니다!)",
+      type: "success",
+    });
   };
 
   return (
@@ -322,6 +337,13 @@ export default function Home() {
               </div>
             </motion.div>
           )}
+          <CustomAlert
+            isOpen={alertConfig.isOpen}
+            onClose={closeAlert}
+            title={alertConfig.title}
+            message={alertConfig.message}
+            type={alertConfig.type}
+          />
         </div>
       </main>
       {/* Footer decorative element */}
