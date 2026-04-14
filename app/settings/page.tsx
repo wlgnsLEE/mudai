@@ -17,6 +17,7 @@ import {
   Check,
   AlertCircle,
 } from "lucide-react";
+import { CustomAlert } from "../../components/custom_alert";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -30,6 +31,33 @@ export default function SettingsPage() {
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
+  const [alertConfig, setAlertConfig] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "info" as "success" | "error" | "info",
+    onConfirm: () => {},
+  });
+
+  const closeAlert = () =>
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+
+  // 알림창을 편리하게 띄우기 위한 함수
+  const showAlert = (options: {
+    title: string;
+    message: string;
+    type?: "success" | "error" | "info";
+    onConfirm?: () => void;
+  }) => {
+    setAlertConfig({
+      isOpen: true,
+      title: options.title,
+      message: options.message,
+      type: options.type || "info",
+      onConfirm: options.onConfirm || closeAlert,
+    });
+  };
+
   // 🚀 1. 유저 정보 및 프로필 가져오기 (기존 기능 100% 유지)
   useEffect(() => {
     const getUser = async () => {
@@ -37,8 +65,15 @@ export default function SettingsPage() {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) {
-        alert("ログインが必要です。(로그인이 필요합니다.)");
-        router.push("/login");
+        showAlert({
+          title: "ログインが必要",
+          message: "ログインが必要です。",
+          type: "info",
+          onConfirm: () => {
+            closeAlert();
+            router.push("/login"); // 확인을 누르면 로그인 페이지로 이동
+          },
+        });
         return;
       }
 
@@ -79,9 +114,11 @@ export default function SettingsPage() {
           { checking_nickname: nickname },
         );
         if (isDuplicate) {
-          alert(
-            "すでに使用されているニックネームです。 (이미 사용중인 닉네임입니다.)",
-          );
+          showAlert({
+            title: "注意",
+            message: "すでに使用されているニックネームです。",
+            type: "info",
+          });
           return;
         }
       }
@@ -114,40 +151,85 @@ export default function SettingsPage() {
 
       if (error) throw error;
 
-      alert("プロフィールが更新されました！ (프로필이 업데이트 되었습니다!)");
+      showAlert({
+        title: "更新完了",
+        message: "プロフィールが更新されました！",
+        type: "success",
+      });
     } catch (error: any) {
       console.error("업데이트 에러:", error);
-      alert("エラーが発生しました。(" + error.message + ")");
+      showAlert({
+        title: "エラー",
+        message: "エラーが発生しました。(" + error.message + ")",
+        type: "error",
+      });
     }
   };
 
   // 🚀 3. 이메일 및 비밀번호 변경 (기존 기능 100% 유지)
   const updateEmail = async () => {
     const { error } = await supabase.auth.updateUser({ email: newEmail });
-    if (error) alert(error.message);
+    if (error)
+      showAlert({
+        title: "エラー",
+        message: "エラーが発生しました。(" + error.message + ")",
+        type: "error",
+      });
     else
-      alert("이메일 변경 확인 메일을 보냈습니다. 새 이메일함을 확인해주세요!");
+      showAlert({
+        title: "Info",
+        message:
+          "이메일 변경 확인 메일을 보냈습니다. 새 이메일함을 확인해주세요!",
+        type: "info",
+      });
   };
 
   const updatePassword = async () => {
     if (newPassword.length < 6)
-      return alert("비밀번호는 6자리 이상이어야 합니다.");
+      return showAlert({
+        title: "Info",
+        message: "비밀번호는 6자리 이상이어야 합니다.",
+        type: "info",
+      });
     const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) alert(error.message);
-    else alert("비밀번호가 변경되었습니다!");
+    if (error)
+      showAlert({
+        title: "エラー",
+        message: "エラーが発生しました。(" + error.message + ")",
+        type: "error",
+      });
+    else
+      showAlert({
+        title: "成功",
+        message: "비밀번호가 변경되었습니다!",
+        type: "success",
+      });
   };
 
   // 🎨 로딩 화면
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex flex-col items-center justify-center font-sans">
-        <motion.div
-          className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+      <>
+        <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex flex-col items-center justify-center font-sans">
+          <motion.div
+            className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          />
+          <p className="text-white font-bold text-lg">
+            読み込み中... (로딩 중)
+          </p>
+        </div>
+
+        <CustomAlert
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.type}
+          onConfirm={alertConfig.onConfirm}
         />
-        <p className="text-white font-bold text-lg">読み込み中... (로딩 중)</p>
-      </div>
+      </>
     );
   }
 
@@ -375,6 +457,14 @@ export default function SettingsPage() {
           </motion.div>
         </div>
       </main>
+      <CustomAlert
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onConfirm={alertConfig.onConfirm}
+      />
     </div>
   );
 }
