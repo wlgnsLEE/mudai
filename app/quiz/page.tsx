@@ -26,6 +26,7 @@ import {
   ListMusic,
   Lightbulb,
 } from "lucide-react";
+import { CustomAlert } from "../../components/custom_alert";
 
 type Question = {
   id: number;
@@ -68,6 +69,34 @@ function QuizContent() {
   const [ytPlayer, setYtPlayer] = useState<any>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
+  const [alertConfig, setAlertConfig] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "info" as "success" | "error" | "info",
+    showCancel: false,
+    onConfirm: () => {},
+  });
+
+  const closeAlert = () =>
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+
+  const showAlert = (options: {
+    title: string;
+    message: string;
+    type?: "success" | "error" | "info";
+    showCancel?: boolean;
+    onConfirm?: () => void;
+  }) => {
+    setAlertConfig({
+      isOpen: true,
+      title: options.title,
+      message: options.message,
+      type: options.type || "info",
+      showCancel: options.showCancel || false,
+      onConfirm: options.onConfirm || closeAlert,
+    });
+  };
   useEffect(() => {
     const fetchQuestions = async () => {
       if (mode === "quickstart") {
@@ -90,8 +119,15 @@ function QuizContent() {
           setIsReady(true);
           setCountdown(3);
         } else {
-          alert("クイックスタートのデータが見つかりません。");
-          router.push("/list");
+          //alert("クイックスタートのデータが見つかりません。");
+          showAlert({
+            title: "エラー",
+            message: "クイックスタートのデータが見つかりません。",
+            type: "error",
+            showCancel: false,
+            onConfirm: () => router.push("/list"),
+          });
+          //router.push("/list");
         }
         setIsLoading(false);
         return;
@@ -99,6 +135,12 @@ function QuizContent() {
 
       if (!quizId) {
         setIsLoading(false);
+        showAlert({
+          title: "エラー",
+          message: "クイズIDが見つかりません。",
+          type: "error",
+          onConfirm: () => router.push("/list"),
+        });
         return;
       }
 
@@ -123,6 +165,12 @@ function QuizContent() {
 
       if (error) {
         console.error("문제 로딩 에러:", error);
+        showAlert({
+          title: "エラー",
+          message: "クイズを読み込めませんでした。",
+          type: "error",
+          onConfirm: () => router.push("/list"),
+        });
       } else if (data) {
         setQuestions(data);
         setSelectedCount(data.length);
@@ -153,7 +201,8 @@ function QuizContent() {
       isFinished ||
       timeLimit === 0 ||
       feedback !== "" ||
-      countdown !== null
+      countdown !== null ||
+      alertConfig.isOpen
     )
       return;
 
@@ -178,6 +227,7 @@ function QuizContent() {
     timeLeft,
     currentIndex,
     activeQuestions,
+    alertConfig.isOpen,
   ]);
 
   // 🚀 [개선됨] 문제 넘어갈 때 음악 타이머 최대치로 리셋
@@ -195,7 +245,13 @@ function QuizContent() {
 
   // 🚀 [개선됨] 음악이 '실제로' 재생 중일 때만 타이머가 깎임! (버퍼링 무시)
   useEffect(() => {
-    if (!isPlaying || feedback !== "" || countdown !== null) return;
+    if (
+      !isPlaying ||
+      feedback !== "" ||
+      countdown !== null ||
+      alertConfig.isOpen
+    )
+      return;
 
     const timerId = setInterval(() => {
       setAudioTimeLeft((prev) => {
@@ -210,7 +266,13 @@ function QuizContent() {
     }, 100);
 
     return () => clearInterval(timerId);
-  }, [isPlaying, feedback, countdown, ytPlayer]);
+  }, [isPlaying, feedback, countdown, ytPlayer, alertConfig.isOpen]);
+
+  useEffect(() => {
+    if (alertConfig.isOpen && isPlaying && ytPlayer) {
+      ytPlayer.pauseVideo();
+    }
+  }, [alertConfig.isOpen, isPlaying, ytPlayer]);
 
   // 🚀 [보너스] 정답 맞히면 음악을 끝까지 이어서 들려주는 기능!
   useEffect(() => {
@@ -614,13 +676,24 @@ function QuizContent() {
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
-          <Link
-            href="/list"
-            className="flex items-center gap-2 bg-white/20 backdrop-blur-lg px-4 py-2 rounded-full text-white font-bold hover:bg-white/30 transition-all"
+          <button
+            onClick={() => {
+              showAlert({
+                title: "クイズの中断",
+                message: "クイズを中断して一覧に戻りますか？",
+                type: "info",
+                showCancel: true, // 👈 취소 버튼 나오게 설정!
+                onConfirm: () => {
+                  closeAlert();
+                  router.push("/list"); // 확인 누르면 진짜 이동
+                },
+              });
+            }}
+            className="flex items-center gap-2 bg-white/20 backdrop-blur-lg px-4 py-2 rounded-full border border-white/30 text-white font-bold hover:bg-white/30 transition-all cursor-pointer"
           >
             <Home className="w-4 h-4" />
-            <span className="hidden sm:inline">戻る (뒤로가기)</span>
-          </Link>
+            <span className="hidden sm:inline">戻る</span>
+          </button>
 
           {combo > 0 && (
             <motion.div
@@ -682,8 +755,13 @@ function QuizContent() {
                           ? "bg-gradient-to-r from-red-500 to-orange-500"
                           : "bg-gradient-to-r from-blue-500 to-cyan-500"
                       }`}
-                      style={{
+                      // 1. style 대신 animate 사용
+                      animate={{
                         width: `${(Math.max(0, timeLeft) / timeLimit) * 100}%`,
+                      }}
+                      // 2. 0.1초의 틈을 일정한 속도(linear)로 아주 부드럽게 이어줌
+                      transition={{
+                        width: { duration: 0.1, ease: "linear" },
                       }}
                     />
                   </div>
@@ -906,6 +984,15 @@ function QuizContent() {
           </div>
         </motion.div>
       </div>
+      <CustomAlert
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        showCancel={alertConfig.showCancel}
+        onConfirm={alertConfig.onConfirm}
+      />
     </div>
   );
 }
