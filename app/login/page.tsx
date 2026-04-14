@@ -16,6 +16,7 @@ import {
   Upload,
   Camera,
 } from "lucide-react";
+import { CustomAlert } from "../../components/custom_alert";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,6 +29,32 @@ export default function LoginPage() {
   const [nickname, setNickname] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState("");
+
+  const [alertConfig, setAlertConfig] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "info" as "success" | "error" | "info",
+    onConfirm: () => {},
+  });
+
+  const closeAlert = () =>
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+
+  const showAlert = (options: {
+    title: string;
+    message: string;
+    type?: "success" | "error" | "info";
+    onConfirm?: () => void;
+  }) => {
+    setAlertConfig({
+      isOpen: true,
+      title: options.title,
+      message: options.message,
+      type: options.type || "info",
+      onConfirm: options.onConfirm || closeAlert,
+    });
+  };
 
   // 📷 사진 선택했을 때 미리보기 띄워주는 함수 (유지)
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -51,8 +78,15 @@ export default function LoginPage() {
           password,
         });
         if (error) throw error;
-        alert("ログインしました！ (로그인했습니다!)");
-        router.push("/");
+        showAlert({
+          title: "ログイン成功",
+          message: "ログインしました！",
+          type: "success",
+          onConfirm: () => {
+            closeAlert();
+            router.push("/"); // 확인 누르면 홈으로 이동
+          },
+        });
       } else {
         // [회원가입 로직]
         let avatarUrl = "";
@@ -89,19 +123,33 @@ export default function LoginPage() {
         });
 
         if (error) throw error;
-        alert("登録が完了しました！ (가입이 완료되었습니다!)");
-        setIsLogin(true);
+        showAlert({
+          title: "登録完了",
+          message: "登録が完了しました！",
+          type: "success",
+          onConfirm: () => {
+            closeAlert();
+            setIsLogin(true); // 확인 누르면 로그인 폼으로 변경
+          },
+        });
       }
     } catch (error: any) {
       console.error("Auth error:", error);
 
       // 💡 DB에서 닉네임 중복 때문에 튕겨낸 에러를 가로채기!
       if (error.message?.includes("Database error saving new user")) {
-        alert(
-          "すでに存在するニックネームです。別のニックネームを選択してください。 (이미 존재하는 닉네임입니다.)",
-        );
+        showAlert({
+          title: "注意",
+          message:
+            "すでに存在するニックネームです。別のニックネームを選択してください。",
+          type: "error",
+        });
       } else {
-        alert(error.message || "エラーが発生しました。(에러가 발생했습니다.)");
+        showAlert({
+          title: "エラー",
+          message: error.message || "エラーが発生しました。",
+          type: "error",
+        });
       }
     } finally {
       setLoading(false);
@@ -332,6 +380,14 @@ export default function LoginPage() {
           <span>安全で簡単なログイン</span>
         </motion.div>
       </div>
+      <CustomAlert
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onConfirm={alertConfig.onConfirm}
+      />
     </div>
   );
 }
