@@ -23,6 +23,7 @@ import {
   CheckCircle,
   Trash2,
 } from "lucide-react";
+import { CustomAlert } from "../../components/custom_alert";
 
 export default function CreateQuizPage() {
   const router = useRouter();
@@ -58,6 +59,26 @@ export default function CreateQuizPage() {
   const [description, setDescription] = useState("");
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState("");
+  const [alertConfig, setAlertConfig] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "info" as "success" | "error" | "info",
+    onConfirm: () => {}, // 확인 버튼 클릭 시 실행할 함수
+  });
+
+  const closeAlert = () =>
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+
+  // 알림창을 쉽게 띄우기 위한 헬퍼 함수
+  const showAlert = (
+    title: string,
+    message: string,
+    type: "success" | "error" | "info",
+    onConfirm = closeAlert,
+  ) => {
+    setAlertConfig({ isOpen: true, title, message, type, onConfirm });
+  };
 
   const toggleTag = (tag: string) => {
     if (selectedTags.includes(tag)) {
@@ -75,8 +96,17 @@ export default function CreateQuizPage() {
       } = await supabase.auth.getSession();
 
       if (!session) {
-        alert("クイズを作るにはログインが必要です。");
-        router.push("/login");
+        //alert("クイズを作るにはログインが必要です。");
+        //router.push("/login");
+        showAlert(
+          "ログインが必要",
+          "クイズを作るにはログインが必要です。",
+          "info",
+          () => {
+            closeAlert();
+            router.push("/login");
+          },
+        );
       } else {
         const userEmail = session.user.email || "";
         const defaultNickname = userEmail.split("@")[0];
@@ -91,24 +121,34 @@ export default function CreateQuizPage() {
   }, [router]);
 
   // 로딩 화면 (디자인 적용)
-  if (isCheckingAuth) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 font-sans">
-        <motion.div
-          className="text-white text-xl font-bold flex flex-col items-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <motion.div
-            className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          />
-          <p>認証情報を確認中...</p>
-        </motion.div>
-      </div>
-    );
-  }
+  // if (isCheckingAuth) {
+  //   return (
+  //     <>
+  //       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 font-sans">
+  //         <motion.div
+  //           className="text-white text-xl font-bold flex flex-col items-center"
+  //           initial={{ opacity: 0 }}
+  //           animate={{ opacity: 1 }}
+  //         >
+  //           <motion.div
+  //             className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
+  //             animate={{ rotate: 360 }}
+  //             transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+  //           />
+  //           <p>認証情報を確認中...</p>
+  //         </motion.div>
+  //       </div>
+  //       <CustomAlert
+  //         isOpen={alertConfig.isOpen}
+  //         onClose={closeAlert}
+  //         title={alertConfig.title}
+  //         message={alertConfig.message}
+  //         type={alertConfig.type}
+  //         onConfirm={alertConfig.onConfirm}
+  //       />
+  //     </>
+  //   );
+  // }
 
   const addQuestion = () => {
     setQuestions([
@@ -128,7 +168,8 @@ export default function CreateQuizPage() {
 
   const removeQuestion = (index: number) => {
     if (questions.length === 1) {
-      alert("最低1つの問題が必要です！");
+      // alert("最低1つの問題が必要です！");
+      showAlert("注意", "最低1つの問題が必要です！", "error");
       return;
     }
     setQuestions(questions.filter((_, i) => i !== index));
@@ -174,7 +215,12 @@ export default function CreateQuizPage() {
       updateQuestion(index, "image_text", data.publicUrl);
     } catch (error) {
       console.error("업로드 에러:", error);
-      alert("画像のアップロードに失敗しました。");
+      //alert("画像のアップロードに失敗しました。");
+      showAlert(
+        "アップロード失敗",
+        "画像のアップロード中にエラーが発生しました。",
+        "error",
+      );
     } finally {
       updateQuestion(index, "isUploading", false);
     }
@@ -195,8 +241,10 @@ export default function CreateQuizPage() {
     });
 
     if (!title || !author || isInvalidQuestion) {
-      alert(
-        "タイトル、作成者、問題の内容(画像/URL)と答えはすべて入力してください！",
+      showAlert(
+        "入力確認",
+        "タイトル、作成者、問題の内容(画像/URL)と答えをすべて入力してください。",
+        "error",
       );
       return;
     }
@@ -290,11 +338,18 @@ export default function CreateQuizPage() {
 
       if (questionsError) throw questionsError;
 
-      alert("クイズが完成しました！🎉 ");
-      router.push("/list");
+      showAlert("作成完了", "クイズが完成しました！ 🎉", "success", () => {
+        closeAlert();
+        router.push("/my-quizzes");
+      });
     } catch (error) {
       console.error("저장 에러:", error);
-      alert("エラーが発生しました。もう一度お試しください。");
+      //alert("エラーが発生しました。もう一度お試しください。");
+      showAlert(
+        "エラー",
+        "エラーが発生しました。もう一度お試しください。",
+        "error",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -852,6 +907,14 @@ export default function CreateQuizPage() {
           </motion.button>
         </motion.form>
       </main>
+      <CustomAlert
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onConfirm={alertConfig.onConfirm}
+      />
     </div>
   );
 }
