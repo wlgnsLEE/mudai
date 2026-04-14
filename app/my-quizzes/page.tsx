@@ -15,11 +15,42 @@ import {
   Eye,
   Tag,
 } from "lucide-react";
+import { CustomAlert } from "../../components/custom_alert";
 
 export default function MyQuizzesPage() {
   const router = useRouter();
   const [quizzes, setQuizzes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const [alertConfig, setAlertConfig] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "info" as "success" | "error" | "info",
+    showCancel: false,
+    onConfirm: () => {},
+  });
+
+  const closeAlert = () =>
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+
+  // 알림창 호출 헬퍼 함수
+  const showAlert = (options: {
+    title?: string;
+    message: string;
+    type?: "success" | "error" | "info";
+    showCancel?: boolean;
+    onConfirm?: () => void;
+  }) => {
+    setAlertConfig({
+      isOpen: true,
+      title: options.title || "",
+      message: options.message,
+      type: options.type || "info",
+      showCancel: options.showCancel || false,
+      onConfirm: options.onConfirm || closeAlert,
+    });
+  };
 
   // 🚀 화면이 켜지면 내 퀴즈 목록 불러오기 (기존 로직 완벽 유지)
   useEffect(() => {
@@ -33,8 +64,15 @@ export default function MyQuizzesPage() {
 
     // 로그인 안 한 사람이 들어오면 입구컷!
     if (!session) {
-      alert("ログインが必要です。(로그인이 필요합니다.)");
-      router.push("/login");
+      showAlert({
+        title: "ログインが必要",
+        message: "ログインが必要です。",
+        type: "info",
+        onConfirm: () => {
+          closeAlert();
+          router.push("/login");
+        },
+      });
       return;
     }
 
@@ -53,31 +91,40 @@ export default function MyQuizzesPage() {
     setLoading(false);
   };
 
-  // 🚀 🗑️ 퀴즈 삭제 함수 (문제부터 먼저 지우는 폭포수 삭제 로직 완벽 유지)
-  const handleDelete = async (quizId: number) => {
-    const isConfirm = window.confirm(
-      "本当に削除しますか？ (정말 삭제하시겠습니까?)",
-    );
-    if (!isConfirm) return;
-
+  const executeDelete = async (quizId: number) => {
+    closeAlert();
     try {
-      // 💡 진짜 중요한 로직!
-      // 퀴즈 본체를 지우기 전에, 그 퀴즈에 딸린 '문제(questions)'들부터 먼저 싹 지워야 함!
       await supabase.from("questions").delete().eq("quiz_id", quizId);
-
-      // 문제들을 다 지웠으니 이제 퀴즈 본체를 안전하게 삭제!
       const { error } = await supabase
         .from("quizzes")
         .delete()
         .eq("id", quizId);
       if (error) throw error;
 
-      alert("削除しました！ (삭제되었습니다!)");
-      fetchMyQuizzes(); // 삭제 성공 후 목록 새로고침
+      showAlert({
+        title: "削除完了",
+        message: "削除しました！",
+        type: "success",
+      });
+      fetchMyQuizzes();
     } catch (error) {
-      console.error("삭제 에러:", error);
-      alert("削除に失敗しました。 (삭제에 실패했습니다.)");
+      showAlert({
+        title: "エラー",
+        message: "削除に失敗しました。",
+        type: "error",
+      });
     }
+  };
+
+  // 🚀 🗑️ 퀴즈 삭제 함수 (문제부터 먼저 지우는 폭포수 삭제 로직 완벽 유지)
+  const handleDelete = async (quizId: number) => {
+    showAlert({
+      title: "クイズの削除",
+      message: "本当に削除しますか？",
+      type: "error",
+      showCancel: true, // 취소 버튼 표시
+      onConfirm: () => executeDelete(quizId), // 확인 시 진짜 삭제 실행
+    });
   };
 
   const typeIcons: Record<string, string> = {
@@ -97,22 +144,34 @@ export default function MyQuizzesPage() {
   // 🎨 로딩 화면
   if (loading) {
     return (
-      <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center font-sans">
-        <motion.div
-          className="text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
+      <>
+        <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center font-sans">
           <motion.div
-            className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          />
-          <p className="text-white font-bold text-lg">
-            読み込み中... (로딩 중)
-          </p>
-        </motion.div>
-      </div>
+            className="text-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <motion.div
+              className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+            />
+            <p className="text-white font-bold text-lg">
+              読み込み中... (로딩 중)
+            </p>
+          </motion.div>
+        </div>
+
+        <CustomAlert
+          isOpen={alertConfig.isOpen}
+          onClose={closeAlert}
+          title={alertConfig.title}
+          message={alertConfig.message}
+          type={alertConfig.type}
+          showCancel={alertConfig.showCancel}
+          onConfirm={alertConfig.onConfirm}
+        />
+      </>
     );
   }
 
@@ -384,6 +443,16 @@ export default function MyQuizzesPage() {
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ delay: 0.8, duration: 1 }}
+      />
+
+      <CustomAlert
+        isOpen={alertConfig.isOpen}
+        onClose={closeAlert}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        showCancel={alertConfig.showCancel}
+        onConfirm={alertConfig.onConfirm}
       />
     </div>
   );

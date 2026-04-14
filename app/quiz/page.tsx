@@ -25,6 +25,7 @@ import {
   Zap,
   ListMusic,
   Lightbulb,
+  ArrowLeft,
 } from "lucide-react";
 import { CustomAlert } from "../../components/custom_alert";
 
@@ -392,6 +393,20 @@ function QuizContent() {
   if (!isReady && quiz) {
     return (
       <div className="min-h-screen w-full bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 relative overflow-hidden font-sans">
+        <motion.div
+          className="absolute top-6 left-6 sm:top-8 sm:left-8 z-50"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <button
+            onClick={() => router.push("/list")}
+            className="flex items-center gap-2 bg-white/20 backdrop-blur-md border border-white/30 text-white font-bold px-5 py-2.5 rounded-full hover:bg-white/30 transition-all shadow-lg"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="hidden sm:inline">一覧に戻る</span>
+          </button>
+        </motion.div>
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div
             className="absolute top-20 right-20 w-96 h-96 bg-white/10 rounded-full blur-3xl"
