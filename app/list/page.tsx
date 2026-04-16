@@ -140,58 +140,19 @@ export default function QuizList() {
       const response = await fetch(url);
       const data = await response.json();
 
-      if (data.status === "success" && data.tracks && data.tracks.length > 0) {
-        const officialArtist = data.tracks[0].artist.split(",")[0].trim();
-
-        const artistFilteredTracks = data.tracks.filter((track: any) => {
-          return track.artist.includes(officialArtist);
-        });
-
-        const excludeKeywords = [
-          "cover",
-          "カバー",
-          "歌ってみた",
-          "karaoke",
-          "カラオケ",
-          "노래방",
-          "inst",
-          "instrumental",
-          "remix",
-          "리믹스",
-        ];
-        const pureTracks = artistFilteredTracks.filter((track: any) => {
-          const titleLower = track.title.toLowerCase();
-          return !excludeKeywords.some((kw) => titleLower.includes(kw));
-        });
-
-        const shuffledTracks = pureTracks.sort(() => 0.5 - Math.random());
-
-        const newUniqueTracks = shuffledTracks.filter((track: any) => {
+      if (data.status === "success" && data.tracks) {
+        const newUniqueTracks = data.tracks.filter((track: any) => {
           if (seenIdsRef.current.has(track.videoId)) {
             return false;
           }
+          seenIdsRef.current.add(track.id.videoId);
           return true;
         });
 
         const neededCount = isRefillMode
           ? targetCount - qsTracks.length
           : targetCount;
-        const finalTracks = newUniqueTracks
-          .slice(0, neededCount)
-          .map((track: any) => {
-            seenIdsRef.current.add(track.videoId);
-
-            return {
-              id: { videoId: track.videoId },
-              snippet: {
-                title: track.title,
-                channelTitle: track.artist,
-                thumbnails: { default: { url: track.thumbnail } },
-              },
-              alt_answers: track.alt_answers,
-              _duration_seconds: track.duration_seconds,
-            };
-          });
+        const finalTracks = newUniqueTracks.slice(0, neededCount);
 
         if (isRefillMode) {
           setQsTracks((prev) => [...prev, ...finalTracks]);
