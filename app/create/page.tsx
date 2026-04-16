@@ -187,7 +187,7 @@ export default function CreateQuizPage() {
     });
   };
 
-  // 🚀 2. 진짜 Supabase 이미지 업로드 로직
+  // 2. 이미지 업로드 로직
   const handleImageUpload = async (
     index: number,
     e: React.ChangeEvent<HTMLInputElement>,
@@ -226,7 +226,7 @@ export default function CreateQuizPage() {
     }
   };
 
-  // 🚀 3. 진짜 제출 및 썸네일 자동생성 로직
+  // 3. 제출 및 썸네일 자동생성 로직
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -299,52 +299,56 @@ export default function CreateQuizPage() {
         }
       }
 
-      // DB Insert: 퀴즈
-      const { data: quizData, error: quizError } = await supabase
-        .from("quizzes")
-        .insert([
-          {
-            title,
-            type,
-            author,
-            user_id: userId,
-            tags: selectedTags,
-            plays: 0,
-            description: description,
-            thumbnail_url: finalThumbnailUrl,
-          },
-        ])
-        .select();
+      const quizPayload = {
+        title,
+        type,
+        author,
+        user_id: userId,
+        tags: selectedTags,
+        description: description,
+        thumbnail_url: finalThumbnailUrl,
+        questions: questions.map((q) => ({
+          image_text: q.image_text,
+          answer: q.answer,
+          alt_answers: q.alt_answers,
+          hint: q.hint,
+          youtube_url: q.youtube_url,
+          start_time: Number(q.start_time),
+          end_time: Number(q.end_time),
+        })),
+      };
 
-      if (quizError) throw quizError;
+      // 🚀 백엔드 API 호출 (3-Tier)
+      const BACKEND_URL =
+        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 
-      const newQuizId = quizData[0].id;
+      // 1. 현재 로그인된 유저의 세션(토큰) 가져오기
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const token = session?.access_token; // 입장권!
 
-      // DB Insert: 문제 리스트
-      const questionsToInsert = questions.map((q) => ({
-        quiz_id: newQuizId,
-        image_text: q.image_text,
-        answer: q.answer,
-        alt_answers: q.alt_answers,
-        hint: q.hint,
-        youtube_url: q.youtube_url,
-        start_time: Number(q.start_time),
-        end_time: Number(q.end_time),
-      }));
-
-      const { error: questionsError } = await supabase
-        .from("questions")
-        .insert(questionsToInsert);
-
-      if (questionsError) throw questionsError;
-
-      showAlert("作成完了", "クイズが完成しました！ 🎉", "success", () => {
-        closeAlert();
-        router.push("/my-quizzes");
+      const response = await fetch(`${BACKEND_URL}/api/quizzes`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`, // 2. 헤더에 입장권 꽂아주기!
+        },
+        body: JSON.stringify(quizPayload),
       });
+
+      const result = await response.json();
+
+      if (result.status === "success") {
+        showAlert("作成完了", "クイズが完成しました！ 🎉", "success", () => {
+          closeAlert();
+          router.push("/my-quizzes");
+        });
+      } else {
+        throw new Error(result.message);
+      }
     } catch (error) {
       console.error("저장 에러:", error);
-      //alert("エラーが発生しました。もう一度お試しください。");
       showAlert(
         "エラー",
         "エラーが発生しました。もう一度お試しください。",

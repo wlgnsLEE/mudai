@@ -3,7 +3,6 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase";
 import { motion, AnimatePresence } from "motion/react";
 import YouTube from "react-youtube"; // 🚀 유튜브 조종용 공식 패키지!
 import {
@@ -120,7 +119,6 @@ function QuizContent() {
           setIsReady(true);
           setCountdown(3);
         } else {
-          //alert("クイックスタートのデータが見つかりません。");
           showAlert({
             title: "エラー",
             message: "クイックスタートのデータが見つかりません。",
@@ -128,7 +126,6 @@ function QuizContent() {
             showCancel: false,
             onConfirm: () => router.push("/list"),
           });
-          //router.push("/list");
         }
         setIsLoading(false);
         return;
@@ -145,26 +142,28 @@ function QuizContent() {
         return;
       }
 
-      const { data: quizData } = await supabase
-        .from("quizzes")
-        .select("*")
-        .eq("id", quizId)
-        .single();
-      if (quizData) {
-        setQuiz(quizData);
-        // 動画또는 音楽타입이면 제한 시간을 무조건 0으로 고정
-        if (quizData.type === "動画" || quizData.type === "音楽") {
-          setTimeLimit(0);
+      try {
+        const BACKEND_URL =
+          process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+        const response = await fetch(`${BACKEND_URL}/api/quizzes/${quizId}`);
+        const result = await response.json();
+
+        if (result.status === "success") {
+          const { quiz: quizData, questions: questionsData } = result;
+
+          // 1. 퀴즈 정보 설정
+          setQuiz(quizData);
+          if (quizData.type === "動画" || quizData.type === "音楽") {
+            setTimeLimit(0);
+          }
+
+          // 2. 문제 정보 설정
+          setQuestions(questionsData);
+          setSelectedCount(questionsData.length);
+        } else {
+          throw new Error(result.message);
         }
-      }
-
-      const { data, error } = await supabase
-        .from("questions")
-        .select("*")
-        .eq("quiz_id", quizId)
-        .order("id", { ascending: true });
-
-      if (error) {
+      } catch (error) {
         console.error("문제 로딩 에러:", error);
         showAlert({
           title: "エラー",
@@ -172,11 +171,9 @@ function QuizContent() {
           type: "error",
           onConfirm: () => router.push("/list"),
         });
-      } else if (data) {
-        setQuestions(data);
-        setSelectedCount(data.length);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
     fetchQuestions();

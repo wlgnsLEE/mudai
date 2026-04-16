@@ -3,7 +3,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase"; // 🚀 진짜 DB 연동
 import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
@@ -99,20 +98,34 @@ export default function QuizList() {
     };
   }, []);
 
-  // 🚀 1. 진짜 Supabase에서 데이터 가져오기
+  // 1. 백엔드 서버와 통신하여 데이터 가져오기
   useEffect(() => {
     const fetchQuizzes = async () => {
-      const { data, error } = await supabase
-        .from("quizzes")
-        .select("*")
-        .order("id", { ascending: false });
+      try {
+        const BACKEND_URL =
+          process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 
-      if (error) {
-        console.error("데이터 로딩 에러:", error);
-      } else if (data) {
-        setQuizzes(data);
+        // 우리가 파이썬에 만든 /api/quizzes 엔드포인트를 찔러!
+        const response = await fetch(`${BACKEND_URL}/api/quizzes`);
+        const result = await response.json();
+
+        if (result.status === "success") {
+          // 파이썬 백엔드가 다듬어서 보내준 데이터를 상태에 저장
+          setQuizzes(result.data);
+        } else {
+          console.error("백엔드 에러:", result.message);
+          showAlert("エラー", "クイズ一覧を取得できませんでした。", "error");
+        }
+      } catch (error) {
+        console.error("서버 통신 에러:", error);
+        showAlert(
+          "エラー",
+          "サーバとの通信中にエラーが発生しました。",
+          "error",
+        );
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
     fetchQuizzes();

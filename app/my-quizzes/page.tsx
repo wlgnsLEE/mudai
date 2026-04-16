@@ -76,37 +76,51 @@ export default function MyQuizzesPage() {
       return;
     }
 
-    // 🚀 핵심: quizzes 테이블에서 'user_id'가 '내 ID'랑 똑같은 것만 골라오기!
-    const { data, error } = await supabase
-      .from("quizzes")
-      .select("*")
-      .eq("user_id", session.user.id)
-      .order("id", { ascending: false }); // 최신순 정렬
+    try {
+      const BACKEND_URL =
+        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+      const response = await fetch(`${BACKEND_URL}/api/my-quizzes`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const result = await response.json();
 
-    if (error) {
+      if (result.status === "success") {
+        setQuizzes(result.data);
+      }
+    } catch (error) {
       console.error("퀴즈 불러오기 에러:", error);
-    } else {
-      setQuizzes(data || []);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const executeDelete = async (quizId: number) => {
     closeAlert();
     try {
-      await supabase.from("questions").delete().eq("quiz_id", quizId);
-      const { error } = await supabase
-        .from("quizzes")
-        .delete()
-        .eq("id", quizId);
-      if (error) throw error;
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const token = session?.access_token;
 
-      showAlert({
-        title: "削除完了",
-        message: "削除しました！",
-        type: "success",
+      const BACKEND_URL =
+        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+      const response = await fetch(`${BACKEND_URL}/api/quizzes/${quizId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
       });
-      fetchMyQuizzes();
+
+      const result = await response.json();
+
+      if (result.status === "success") {
+        showAlert({
+          title: "削除完了",
+          message: "削除しました！",
+          type: "success",
+        });
+        fetchMyQuizzes(); // 목록 새로고침
+      } else {
+        throw new Error(result.message);
+      }
     } catch (error) {
       showAlert({
         title: "エラー",
