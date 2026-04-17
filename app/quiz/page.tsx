@@ -404,13 +404,6 @@ function QuizContent() {
             <span className="hidden sm:inline">一覧に戻る</span>
           </button>
         </motion.div>
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <motion.div
-            className="absolute top-20 right-20 w-96 h-96 bg-white/10 rounded-full blur-3xl"
-            animate={{ x: [0, -100, 0], y: [0, 100, 0] }}
-            transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </div>
 
         <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
           <motion.div
@@ -674,14 +667,6 @@ function QuizContent() {
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 relative overflow-hidden font-sans">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          className="absolute top-40 left-20 w-80 h-80 bg-white/10 rounded-full blur-3xl"
-          animate={{ x: [0, 100, 0], y: [0, -80, 0] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </div>
-
       <div className="min-h-screen flex flex-col items-center justify-center p-4 relative z-10 w-full">
         <motion.div
           className="w-full max-w-2xl flex justify-between items-center mb-6"
