@@ -150,29 +150,27 @@ export default function MyQuizzesPage() {
 
   const typeColors: Record<string, string> = {
     画像: "from-blue-500 to-cyan-500",
-    一部表示: "from-purple-500 to-pink-500",
-    音楽: "from-green-500 to-emerald-500",
-    動画: "from-orange-500 to-red-500",
+    一部表示: "from-cyan-500 to-sky-500",
+    音楽: "from-teal-500 to-cyan-500",
+    動画: "from-blue-400 to-indigo-500",
   };
 
   // 🎨 로딩 화면
   if (loading) {
     return (
       <>
-        <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center font-sans">
+        <div className="min-h-screen relative overflow-hidden bg-slate-50 flex items-center justify-center">
           <motion.div
             className="text-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
             <motion.div
-              className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
+              className="inline-block w-16 h-16 border-4 border-slate-700 border-t-slate-50 rounded-full mb-4"
               animate={{ rotate: 360 }}
               transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
             />
-            <p className="text-white font-bold text-lg">
-              読み込み中... (로딩 중)
-            </p>
+            <p className="text-slate-700 font-bold text-lg">読み込み中...</p>
           </motion.div>
         </div>
 
@@ -190,7 +188,7 @@ export default function MyQuizzesPage() {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 font-sans">
+    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-50 via-sky-50/20 to-slate-50">
       {/* Header */}
       <motion.header
         className="relative z-10 p-6"
@@ -206,19 +204,19 @@ export default function MyQuizzesPage() {
               transition={{ delay: 0.1 }}
             >
               <div className="bg-white/20 backdrop-blur-md p-2 rounded-2xl">
-                <BookOpen className="w-6 h-6 text-white" />
+                <BookOpen className="w-6 h-6 text-slate-700" />
               </div>
-              <h1 className="text-4xl font-black text-white">マイクイズ</h1>
+              <h1 className="text-4xl font-black text-slate-700">マイクイズ</h1>
             </motion.div>
-            <p className="text-white/80 text-sm font-medium ml-14">
-              あなたが作成したクイズ一覧 (내가 만든 퀴즈 목록)
+            <p className="text-slate-700 text-sm font-medium ml-14">
+              あなたが作成したクイズ一覧
             </p>
           </div>
 
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Link
               href="/"
-              className="flex items-center gap-2 bg-white/20 backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-white font-bold hover:bg-white/30 transition-all"
+              className="flex items-center gap-2 bg-slate-100 backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all"
             >
               <Home className="w-4 h-4" />
               <span className="hidden sm:inline">ホームへ戻る</span>
@@ -239,12 +237,12 @@ export default function MyQuizzesPage() {
               transition={{ delay: 0.2 }}
             >
               <motion.div
-                className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full mb-6"
+                className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-cyan-100 to-sky-100 rounded-full mb-6"
                 initial={{ scale: 0.8 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.3, type: "spring" }}
               >
-                <BookOpen className="w-12 h-12 text-purple-500" />
+                <BookOpen className="w-12 h-12 text-sky-500" />
               </motion.div>
               <h2 className="text-2xl font-black text-gray-800 mb-3">
                 まだ作成したクイズがありません
@@ -259,7 +257,7 @@ export default function MyQuizzesPage() {
               >
                 <Link
                   href="/create"
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-black px-8 py-4 rounded-xl transition-all shadow-lg"
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-black px-8 py-4 rounded-xl transition-all shadow-lg"
                 >
                   <Plus className="w-5 h-5" />
                   <span>最初のクイズを作る (첫 퀴즈 만들기)</span>
@@ -276,36 +274,36 @@ export default function MyQuizzesPage() {
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.2 }}
               >
-                <div className="bg-white/20 backdrop-blur-md rounded-2xl p-5 border border-white/30">
+                <div className="bg-slate-100 backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
                   <div className="flex items-center gap-3 mb-2">
-                    <BookOpen className="w-5 h-5 text-white" />
-                    <span className="text-white/80 text-sm font-medium">
-                      総クイズ数 (총 퀴즈)
+                    <BookOpen className="w-5 h-5 text-slate-700" />
+                    <span className="text-slate-700 text-sm font-medium">
+                      総クイズ数
                     </span>
                   </div>
-                  <p className="text-3xl font-black text-white">
+                  <p className="text-3xl font-black text-slate-700">
                     {quizzes.length}
                   </p>
                 </div>
-                <div className="bg-white/20 backdrop-blur-md rounded-2xl p-5 border border-white/30">
+                <div className="bg-slate-100 backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
                   <div className="flex items-center gap-3 mb-2">
-                    <Play className="w-5 h-5 text-white" />
-                    <span className="text-white/80 text-sm font-medium">
-                      総プレイ回数 (총 플레이)
+                    <Play className="w-5 h-5 text-slate-700" />
+                    <span className="text-slate-700 text-sm font-medium">
+                      総プレイ回数
                     </span>
                   </div>
-                  <p className="text-3xl font-black text-white">
+                  <p className="text-3xl font-black text-slate-700">
                     {quizzes.reduce((acc, q) => acc + (q.plays || 0), 0)}
                   </p>
                 </div>
-                <div className="bg-white/20 backdrop-blur-md rounded-2xl p-5 border border-white/30">
+                <div className="bg-slate-100 backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
                   <div className="flex items-center gap-3 mb-2">
-                    <Sparkles className="w-5 h-5 text-white" />
-                    <span className="text-white/80 text-sm font-medium">
-                      平均プレイ回数 (평균)
+                    <Sparkles className="w-5 h-5 text-slate-700" />
+                    <span className="text-slate-700 text-sm font-medium">
+                      平均プレイ回数
                     </span>
                   </div>
-                  <p className="text-3xl font-black text-white">
+                  <p className="text-3xl font-black text-slate-700">
                     {Math.round(
                       quizzes.reduce((acc, q) => acc + (q.plays || 0), 0) /
                         quizzes.length,
@@ -325,7 +323,7 @@ export default function MyQuizzesPage() {
                   {quizzes.map((quiz, index) => (
                     <motion.div
                       key={quiz.id}
-                      className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all border border-white/50 overflow-hidden"
+                      className="bg-slate-100 backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all border border-white/50 overflow-hidden"
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 20 }}
@@ -352,7 +350,7 @@ export default function MyQuizzesPage() {
                                 {quiz.title}
                               </h2>
                               <div className="flex flex-wrap items-center gap-3">
-                                <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 px-3 py-1 rounded-full text-xs font-bold">
+                                <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-cyan-100 to-sky-100 text-cyan-700 px-3 py-1 rounded-full text-xs font-bold">
                                   <Tag className="w-3 h-3" />
                                   {quiz.type}
                                 </span>
@@ -388,7 +386,7 @@ export default function MyQuizzesPage() {
                           >
                             <Link
                               href={`/quiz?id=${quiz.id}`}
-                              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md"
+                              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md"
                             >
                               <Play className="w-4 h-4" />
                               <span>プレイ</span>
@@ -397,7 +395,7 @@ export default function MyQuizzesPage() {
 
                           <motion.button
                             onClick={() => handleDelete(quiz.id)}
-                            className="inline-flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-bold px-5 py-3 rounded-xl transition-all border-2 border-red-200"
+                            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold px-5 py-3 rounded-xl transition-all border-2 border-red-200"
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                           >
@@ -425,7 +423,7 @@ export default function MyQuizzesPage() {
                 >
                   <Link
                     href="/create"
-                    className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md border border-white/30 text-white font-bold px-8 py-4 rounded-full hover:bg-white/30 transition-all"
+                    className="inline-flex items-center gap-2 bg-slate-100 backdrop-blur-md border border-white/30 text-slate-700 font-bold px-8 py-4 rounded-full hover:bg-white/30 shadow-lg transition-all"
                   >
                     <Plus className="w-5 h-5" />
                     <span>新しいクイズを作成</span>
@@ -439,7 +437,7 @@ export default function MyQuizzesPage() {
 
       {/* Bottom Decorative Gradient */}
       <motion.div
-        className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300"
+        className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-cyan-300 via-blue-300 to-indigo-300"
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ delay: 0.8, duration: 1 }}
