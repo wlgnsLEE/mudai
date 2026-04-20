@@ -78,7 +78,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 font-sans">
+    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500">
       {/* Header Navigation */}
       <motion.header
         className="relative z-50 p-6"
@@ -149,7 +149,7 @@ export default function Home() {
                         href="/my-quizzes"
                         onClick={() => setIsMenuOpen(false)}
                       >
-                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-purple-50 rounded-xl transition-colors">
+                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-cyan-200 rounded-xl transition-colors">
                           <BookOpen className="w-4 h-4 text-gray-500" />
                           <span>マイクイズ</span>
                         </div>
@@ -158,14 +158,14 @@ export default function Home() {
                         href="/settings"
                         onClick={() => setIsMenuOpen(false)}
                       >
-                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-purple-50 rounded-xl transition-colors">
+                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-cyan-200 rounded-xl transition-colors">
                           <Settings className="w-4 h-4 text-gray-500" />
                           <span>設定</span>
                         </div>
                       </Link>
                       <button
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-100 rounded-xl transition-colors"
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-200 rounded-xl transition-colors"
                       >
                         <LogOut className="w-4 h-4" />
                         <span>ログアウト</span>
@@ -177,7 +177,7 @@ export default function Home() {
             </div>
           ) : (
             <Link href="/login">
-              <motion.div className="bg-white text-purple-600 px-6 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg">
+              <motion.div className="bg-white text-cyan-600 px-6 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg">
                 ログイン / 登録
               </motion.div>
             </Link>
@@ -204,7 +204,7 @@ export default function Home() {
             <h2 className="text-6xl md:text-8xl font-black text-white mb-6 tracking-tight leading-tight">
               知識を競い合う
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-pink-200 to-white">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-sky-200 to-white">
                 新しい体験
               </span>
             </h2>
@@ -223,7 +223,7 @@ export default function Home() {
                 whileHover={{ y: -8, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <div className="bg-gradient-to-br from-violet-500 to-purple-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
+                <div className="bg-gradient-to-br from-blue-500 to-cyan-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
                   <Trophy className="w-8 h-8 text-white" />
                 </div>
                 <h3 className="text-3xl font-black text-gray-800 mb-3">
@@ -232,7 +232,7 @@ export default function Home() {
                 <p className="text-gray-600 font-medium mb-6">
                   様々なクイズに挑戦してハイスコアを目指そう
                 </p>
-                <div className="flex items-center text-purple-600 font-bold group-hover:gap-3 gap-2 transition-all">
+                <div className="flex items-center text-cyan-600 font-bold group-hover:gap-3 gap-2 transition-all">
                   <span>チャレンジする</span>
                   <motion.span
                     animate={{ x: [0, 5, 0] }}
@@ -252,7 +252,7 @@ export default function Home() {
                 whileHover={{ y: -8, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <div className="bg-gradient-to-br from-pink-500 to-fuchsia-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
+                <div className="bg-gradient-to-br from-sky-500 to-indigo-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
                   <Sparkles className="w-8 h-8 text-white" />
                 </div>
                 <h3 className="text-3xl font-black text-gray-800 mb-3">
@@ -261,7 +261,7 @@ export default function Home() {
                 <p className="text-gray-600 font-medium mb-6">
                   オリジナルクイズを作成してみんなにシェアしよう
                 </p>
-                <div className="flex items-center text-pink-600 font-bold group-hover:gap-3 gap-2 transition-all">
+                <div className="flex items-center text-sky-600 font-bold group-hover:gap-3 gap-2 transition-all">
                   <span>作成する</span>
                   <motion.span
                     animate={{ x: [0, 5, 0] }}
@@ -288,7 +288,7 @@ export default function Home() {
             ].map((stat, index) => (
               <motion.div
                 key={stat.label}
-                className="bg-white/20 backdrop-blur-md rounded-2xl p-6 text-center border border-white/30"
+                className="bg-white/20 backdrop-blur-md rounded-2xl p-6 text-center border border-white/30 hidden sm:block"
                 whileHover={{ scale: 1.05 }}
                 transition={{ delay: 0.9 + index * 0.1 }}
               >
@@ -316,7 +316,7 @@ export default function Home() {
                   ログインして記録を保存しよう
                 </p>
                 <Link href="/login">
-                  <span className="inline-block bg-white text-purple-600 px-8 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg cursor-pointer">
+                  <span className="inline-block bg-white text-cyan-600 px-8 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg cursor-pointer">
                     ログイン / 新規登録
                   </span>
                 </Link>
@@ -326,12 +326,12 @@ export default function Home() {
         </div>
       </main>
       {/* Footer decorative element */}
-      <motion.div
-        className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300"
+      {/* <motion.div
+        className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r rom-cyan-300 via-blue-300 to-indigo-300"
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ delay: 1.2, duration: 1 }}
-      />
+      /> */}
       <CustomAlert
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}

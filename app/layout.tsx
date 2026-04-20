@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { M_PLUS_Rounded_1c, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// M PLUS Rounded 1c 설정
+const mPlusRounded = M_PLUS_Rounded_1c({
+  weight: ["400", "500", "700", "800", "900"],
+  variable: "--font-rounded", // CSS 변수 이름 지정
+  display: "swap",
+  preload: false,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Noto Sans JP 설정
+const notoSansJp = Noto_Sans_JP({
+  weight: ["400", "500", "700", "900"],
+  variable: "--font-noto", // CSS 변수 이름 지정
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -24,10 +30,10 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="ja"
+      className={`${mPlusRounded.variable} ${notoSansJp.variable}`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col antialiased">{children}</body>
     </html>
   );
 }

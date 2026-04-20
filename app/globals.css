@@ -1,1 +1,220 @@
+/* 1. Tailwind v4 최신 호출 방식 */
 @import "tailwindcss";
+
+/* 2. Next.js에서 넘겨받은 폰트 변수 등록 */
+@theme {
+  --font-rounded: var(--font-rounded);
+  --font-noto: var(--font-noto);
+
+  --color-background: #ffffff;
+  --color-foreground: oklch(0.145 0 0);
+  --color-primary: #030213;
+  --color-secondary: oklch(0.95 0.0058 264.53);
+  --color-muted: #ececf0;
+  --color-accent: #e9ebef;
+  --color-destructive: #d4183d;
+  --color-border: rgba(0, 0, 0, 0.1);
+}
+
+@layer base {
+  /* 🎨 피그마 디자인 컬러 시스템 유지 */
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 186.2 100% 42%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 186.2 100% 42%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    @apply antialiased;
+
+    font-family: var(--font-rounded), var(--font-noto), sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-black,
+  .font-extrabold,
+  .font-bold {
+    font-family: var(--font-noto), var(--font-rounded), sans-serif;
+  }
+}
+
+@layer utilities {
+  /* 🎨 피그마 커스텀 그라디언트 유지 */
+  .bg-gradient-blue-cyan {
+    background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 50%, #0ea5e9 100%);
+  }
+
+  .bg-gradient-cyan-sky {
+    background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%);
+  }
+
+  .bg-gradient-sky-blue {
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+  }
+
+  .text-gradient-blue {
+    @apply bg-gradient-to-r from-blue-500 via-cyan-500 to-sky-500 bg-clip-text text-transparent;
+  }
+
+  .text-gradient-cyan {
+    @apply bg-gradient-to-r from-cyan-400 to-sky-400 bg-clip-text text-transparent;
+  }
+
+  /* 🎨 피그마 글래스모피즘(유리 질감) 효과 유지 */
+  .glass {
+    @apply bg-white/20 backdrop-blur-lg border border-white/30;
+  }
+
+  .glass-card {
+    @apply bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50;
+  }
+
+  /* 🎨 피그마 호버(Hover) 효과 유지 */
+  .hover-lift {
+    @apply transition-transform duration-300 hover:-translate-y-1;
+  }
+
+  .hover-glow {
+    @apply transition-shadow duration-300 hover:shadow-2xl hover:shadow-cyan-500/50;
+  }
+}
+
+/* 🎨 피그마 애니메이션 효과 유지 */
+@keyframes blob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(-80px, 80px) scale(1.1);
+  }
+  50% {
+    transform: translate(80px, -80px) scale(0.9);
+  }
+  75% {
+    transform: translate(-60px, -60px) scale(1.05);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+/* 🎨 피그마 커스텀 스크롤바 유지 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.5);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #3b82f6, #06b6d4);
+  border-radius: 10px;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+}
+
+/* 🎨 피그마 Selection(드래그 시 색상) 유지 */
+::selection {
+  background-color: rgba(6, 182, 212, 0.3);
+  color: inherit;
+}
+::-moz-selection {
+  background-color: rgba(6, 182, 212, 0.3);
+  color: inherit;
+}
+
+/* 🎨 피그마 기타 UI 효과 유지 */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* 입력 필드 자동완성 배경색(노란색) 제거 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px rgba(255, 255, 255, 0.95) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px rgba(30, 41, 59, 0.95) inset;
+  -webkit-text-fill-color: #f1f5f9;
+}
