@@ -334,7 +334,7 @@ export default function QuizList() {
                       // 🚀 w-full과 justify-between을 추가해서 모바일에서 버튼이 꽉 차고 화살표가 우측에 붙게 만듦!
                       className={`flex items-center justify-between w-full lg:w-auto gap-2 px-4 sm:px-6 py-4 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
                         selectedCategory !== "すべて"
-                          ? "bg-cyan-50 border-cyan-300 text-cyan-700"
+                          ? "bg-sky-50 border-sky-300 text-sky-700"
                           : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
                       }`}
                       whileHover={{ scale: 1.02 }}
@@ -383,7 +383,7 @@ export default function QuizList() {
                               }}
                               className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl transition-all ${
                                 selectedCategory === cat.value
-                                  ? "bg-cyan-500 text-white"
+                                  ? "bg-sky-500 text-white"
                                   : "text-gray-700 hover:bg-gray-50"
                               }`}
                               whileHover={{ x: 4 }}

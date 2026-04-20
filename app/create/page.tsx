@@ -389,7 +389,7 @@ export default function CreateQuizPage() {
   const selectedTypeOption = typeOptions.find((opt) => opt.value === type);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 relative overflow-hidden font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 relative overflow-hidden">
       {/* Header */}
       <motion.header
         className="relative z-10 p-6"
@@ -407,7 +407,7 @@ export default function CreateQuizPage() {
           </div>
           <Link href="/">
             <motion.div
-              className="flex items-center gap-2 bg-white/20 backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-white font-bold hover:bg-white/30 transition-all cursor-pointer"
+              className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all cursor-pointer"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -435,7 +435,7 @@ export default function CreateQuizPage() {
             transition={{ delay: 0.2 }}
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-3 rounded-2xl">
+              <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
                 <FileText className="w-6 h-6 text-white" />
               </div>
               <h2 className="text-2xl font-black text-gray-800">基本情報</h2>
@@ -452,7 +452,7 @@ export default function CreateQuizPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="例：うちの猫当てクイズ！"
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-lg"
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-lg"
                 />
               </div>
 
@@ -466,7 +466,7 @@ export default function CreateQuizPage() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="このクイズはどんなクイズですか？"
                   rows={3}
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium"
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium"
                 />
               </div>
 
@@ -479,7 +479,6 @@ export default function CreateQuizPage() {
                   <div className="w-40 h-28 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden relative group">
                     {thumbnailPreview ? (
                       <>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={thumbnailPreview}
                           alt="thumbnail"
@@ -506,13 +505,13 @@ export default function CreateQuizPage() {
                     )}
                   </div>
                   <label className="flex-1 cursor-pointer">
-                    <div className="bg-purple-50 border-2 border-purple-200 rounded-2xl px-6 py-4 hover:bg-purple-100 transition-all flex items-center gap-3">
-                      <Upload className="w-5 h-5 text-purple-600" />
+                    <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl px-6 py-4 hover:bg-sky-100 transition-all flex items-center gap-3">
+                      <Upload className="w-5 h-5 text-sky-600" />
                       <div>
-                        <p className="font-bold text-purple-700 text-sm">
+                        <p className="font-bold text-sky-700 text-sm">
                           サムネイルをアップロード
                         </p>
-                        <p className="text-xs text-purple-500">
+                        <p className="text-xs text-sky-500">
                           推奨サイズ: 1200 x 630px
                         </p>
                       </div>
@@ -547,8 +546,8 @@ export default function CreateQuizPage() {
                       onClick={() => toggleTag(tag)}
                       className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all border-2 ${
                         selectedTags.includes(tag)
-                          ? "bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white shadow-lg"
-                          : "bg-white border-gray-200 text-gray-600 hover:border-purple-300"
+                          ? "bg-gradient-to-r from-cyan-500 to-sky-500 border-cyan-500 text-white shadow-lg"
+                          : "bg-white border-gray-200 text-gray-600 hover:border-cyan-300"
                       }`}
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
@@ -571,7 +570,7 @@ export default function CreateQuizPage() {
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
                     placeholder="ニックネーム"
-                    className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
+                    className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
                   />
                 </div>
                 <div>
@@ -582,7 +581,7 @@ export default function CreateQuizPage() {
                     <select
                       value={type}
                       onChange={(e) => setType(e.target.value)}
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium appearance-none cursor-pointer"
+                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium appearance-none cursor-pointer"
                     >
                       {typeOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -615,7 +614,7 @@ export default function CreateQuizPage() {
                 </div>
                 <h2 className="text-2xl font-black text-gray-800">
                   問題リスト
-                  <span className="text-lg text-purple-500 ml-2">
+                  <span className="text-lg text-sky-500 ml-2">
                     ({questions.length}問)
                   </span>
                 </h2>
@@ -634,7 +633,7 @@ export default function CreateQuizPage() {
                     transition={{ delay: index * 0.05 }}
                   >
                     {/* Question Number Badge */}
-                    <div className="absolute -top-3 -left-3 bg-gradient-to-br from-purple-500 to-pink-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-black shadow-lg">
+                    <div className="absolute -top-3 -left-3 bg-gradient-to-br from-blue-500 to-cyan-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-black shadow-lg">
                       Q{index + 1}
                     </div>
 
@@ -723,12 +722,12 @@ export default function CreateQuizPage() {
 
                           {!q.image_text.startsWith("http") && (
                             <label className="block mb-4 cursor-pointer">
-                              <div className="bg-purple-50 border-2 border-purple-200 border-dashed rounded-2xl px-6 py-8 hover:bg-purple-100 transition-all text-center">
-                                <Upload className="w-8 h-8 text-purple-500 mx-auto mb-2" />
-                                <p className="font-bold text-purple-700 text-sm">
+                              <div className="bg-sky-50 border-2 border-sky-200 border-dashed rounded-2xl px-6 py-8 hover:bg-sky-100 transition-all text-center">
+                                <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2" />
+                                <p className="font-bold text-sky-700 text-sm">
                                   クリックして画像をアップロード
                                 </p>
-                                <p className="text-xs text-purple-500 mt-1">
+                                <p className="text-xs text-sky-500 mt-1">
                                   または下にテキスト/絵文字を入力
                                 </p>
                               </div>
@@ -746,7 +745,7 @@ export default function CreateQuizPage() {
                             {q.isUploading ? (
                               <div className="text-center">
                                 <motion.div
-                                  className="inline-block w-12 h-12 border-4 border-purple-200 border-t-purple-600 rounded-full mb-3"
+                                  className="inline-block w-12 h-12 border-4 border-cyan-200 border-t-cyan-600 rounded-full mb-3"
                                   animate={{ rotate: 360 }}
                                   transition={{
                                     duration: 1,
@@ -754,17 +753,16 @@ export default function CreateQuizPage() {
                                     ease: "linear",
                                   }}
                                 />
-                                <p className="text-sm text-purple-600 font-bold">
+                                <p className="text-sm text-cyan-600 font-bold">
                                   アップロード中...
                                 </p>
                               </div>
                             ) : q.image_text.startsWith("http") ? (
                               <div className="relative group">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={q.image_text}
                                   alt="preview"
-                                  className="max-w-xs max-h-48 rounded-2xl shadow-lg border-2 border-purple-200"
+                                  className="max-w-xs max-h-48 rounded-2xl shadow-lg border-2 border-cyan-200"
                                 />
                                 <button
                                   type="button"
@@ -787,8 +785,8 @@ export default function CreateQuizPage() {
                                     e.target.value,
                                   )
                                 }
-                                placeholder="🍎 絵文字またはテキストを入力"
-                                className="w-full bg-white border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none transition-all text-3xl text-center"
+                                placeholder="問題を入力"
+                                className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all text-3xl text-center"
                               />
                             )}
                           </div>
@@ -807,8 +805,8 @@ export default function CreateQuizPage() {
                             onChange={(e) =>
                               updateQuestion(index, "answer", e.target.value)
                             }
-                            placeholder="リンゴ"
-                            className="w-full bg-white border-2 border-gray-200 focus:border-green-400 rounded-xl px-4 py-3 outline-none transition-all font-bold"
+                            placeholder="答えを入力"
+                            className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold"
                           />
                         </div>
                         <div>
@@ -825,8 +823,8 @@ export default function CreateQuizPage() {
                                 e.target.value,
                               )
                             }
-                            placeholder="アップル, apple"
-                            className="w-full bg-white border-2 border-gray-200 focus:border-yellow-400 rounded-xl px-4 py-3 outline-none transition-all"
+                            placeholder="別解１、別解２、。。。"
+                            className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all"
                           />
                         </div>
                         <div>
@@ -840,8 +838,8 @@ export default function CreateQuizPage() {
                             onChange={(e) =>
                               updateQuestion(index, "hint", e.target.value)
                             }
-                            placeholder="赤い果物"
-                            className="w-full bg-white border-2 border-gray-200 focus:border-orange-400 rounded-xl px-4 py-3 outline-none transition-all"
+                            placeholder="ヒントを入力"
+                            className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all"
                           />
                         </div>
                       </div>
@@ -855,7 +853,7 @@ export default function CreateQuizPage() {
             <motion.button
               type="button"
               onClick={addQuestion}
-              className="mt-6 w-full bg-gradient-to-r from-purple-50 to-pink-50 hover:from-purple-100 hover:to-pink-100 border-2 border-dashed border-purple-300 text-purple-700 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2"
+              className="mt-6 w-full bg-sky-50 hover:bg-sky-100 border-2 border-dashed border-sky-200 text-sky-700 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
@@ -868,7 +866,7 @@ export default function CreateQuizPage() {
           <motion.button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-black text-xl py-5 rounded-2xl transition-all shadow-2xl flex items-center justify-center gap-3 disabled:cursor-not-allowed"
+            className="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-black text-xl py-5 rounded-2xl transition-all shadow-2xl flex items-center justify-center gap-3 disabled:cursor-not-allowed"
             whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
             whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
             initial={{ y: 20, opacity: 0 }}
