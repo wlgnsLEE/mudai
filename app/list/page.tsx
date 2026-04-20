@@ -275,14 +275,16 @@ export default function QuizList() {
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-black text-white mb-1">クイズ一覧</h1>
-            <p className="text-white/80 text-sm font-medium">
+            <h1 className="text-4xl font-black text-slate-700 mb-1">
+              クイズ一覧
+            </h1>
+            <p className="text-slate-700 text-sm font-medium">
               お好きなクイズを選んでチャレンジ！
             </p>
           </div>
           <Link href="/">
             <motion.div
-              className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-5 py-3 rounded-full border border-slate-200 text-slate-700 font-bold hover:bg-white/30 transition-all"
+              className="flex items-center gap-2 bg-slate-100 px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >

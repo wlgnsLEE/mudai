@@ -30,13 +30,13 @@ export function CustomAlert({
   const icons = {
     success: <CheckCircle className="w-12 h-12 text-green-500" />,
     error: <AlertCircle className="w-12 h-12 text-red-500" />,
-    info: <Info className="w-12 h-12 text-purple-500" />,
+    info: <Info className="w-12 h-12 text-blue-500" />,
   };
 
   const gradients = {
     success: "from-green-500 to-emerald-500",
     error: "from-red-500 to-pink-500",
-    info: "from-violet-500 to-fuchsia-500",
+    info: "from-blue-500 to-sky-500",
   };
 
   // 🚀 3. 확인 버튼을 눌렀을 때의 동작 정의
