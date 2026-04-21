@@ -149,7 +149,7 @@ export default function Home() {
                         href="/my-quizzes"
                         onClick={() => setIsMenuOpen(false)}
                       >
-                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-cyan-200 rounded-xl transition-colors">
+                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-slate-300 rounded-xl transition-colors">
                           <BookOpen className="w-4 h-4 text-gray-500" />
                           <span>マイクイズ</span>
                         </div>
@@ -158,14 +158,14 @@ export default function Home() {
                         href="/settings"
                         onClick={() => setIsMenuOpen(false)}
                       >
-                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-cyan-200 rounded-xl transition-colors">
+                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-slate-300 rounded-xl transition-colors">
                           <Settings className="w-4 h-4 text-gray-500" />
                           <span>設定</span>
                         </div>
                       </Link>
                       <button
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-200 rounded-xl transition-colors"
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-200 rounded-xl transition-colors cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         <span>ログアウト</span>

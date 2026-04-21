@@ -15,6 +15,9 @@ import {
   UserPlus,
   Upload,
   Camera,
+  SquarePen,
+  ChevronsRight,
+  ChevronRight,
 } from "lucide-react";
 import { CustomAlert } from "../../components/custom_alert";
 
@@ -157,7 +160,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex flex-col items-center justify-center p-4 font-sans relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 flex flex-col items-center justify-center p-4 relative overflow-hidden">
       {/* Main Container */}
       <div className="w-full max-w-md relative z-10">
         {/* Back to Home Button */}
@@ -168,46 +171,46 @@ export default function LoginPage() {
         >
           <Link
             href="/"
-            className="flex items-center gap-2 bg-white/20 backdrop-blur-md px-5 py-2.5 rounded-full text-white font-bold hover:bg-white/30 transition-all shadow-lg"
+            className="flex items-center gap-2 bg-slate-100 backdrop-blur-md px-5 py-2.5 rounded-full text-slate-700 font-bold hover:bg-white/30 transition-all shadow-lg"
           >
             <Home className="w-4 h-4" />
-            <span>ホームに戻る (홈으로)</span>
+            <span>ホームに戻る</span>
           </Link>
         </motion.div>
 
         {/* Auth Card */}
         <motion.div
-          className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 border border-white/50"
-          initial={{ scale: 0.95, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.3 }}
+          className="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden"
+          initial={{ scale: 0.95, y: 30, opacity: 0 }}
+          animate={{ scale: 1, y: 0, opacity: 1 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
         >
           {/* Header */}
-          <div className="text-center mb-8">
+          <div className="relative bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 p-8 text-center">
             <motion.div
-              className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 text-white mb-4 shadow-lg"
+              className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-md rounded-full mb-4 border-4 border-white/50"
               key={isLogin ? "login-icon" : "signup-icon"}
               initial={{ rotateY: 90, opacity: 0 }}
               animate={{ rotateY: 0, opacity: 1 }}
               transition={{ duration: 0.4 }}
             >
               {isLogin ? (
-                <LogIn className="w-8 h-8" />
+                <LogIn className="w-10 h-10 text-white" />
               ) : (
-                <UserPlus className="w-8 h-8" />
+                <UserPlus className="w-10 h-10 text-white" />
               )}
             </motion.div>
-            <h1 className="text-3xl font-black text-gray-800 tracking-tight">
+            <h1 className="text-3xl font-black text-white mb-2 tracking-tight">
               {isLogin ? "ログイン" : "新規登録"}
             </h1>
-            <p className="text-sm text-gray-500 mt-2 font-medium">
+            <p className="text-sm text-white/90 font-medium">
               {isLogin
                 ? "おかえりなさい！Mudaiへようこそ"
                 : "新しくアカウントを作成して始めよう"}
             </p>
           </div>
 
-          <form onSubmit={handleAuth} className="space-y-5">
+          <form onSubmit={handleAuth} className="p-8 space-y-5">
             {/* 💡 회원가입 시에만 나타나는 확장 영역 (애니메이션 적용) */}
             <AnimatePresence>
               {!isLogin && (
@@ -217,27 +220,26 @@ export default function LoginPage() {
                   exit={{ height: 0, opacity: 0 }}
                   className="overflow-hidden"
                 >
-                  <div className="bg-purple-50 border border-purple-100 p-5 rounded-2xl mb-2 space-y-5">
+                  <div className="bg-gradient-to-br from-cyan-50 to-sky-50 border-2 border-sky-100 p-5 rounded-2xl mb-2 space-y-5">
                     {/* Avatar Upload */}
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-2 flex items-center gap-1">
+                      <label className="block text-xs font-bold text-sky-700 mb-2 flex items-center gap-2">
                         <Camera className="w-3 h-3" />
-                        アイコン (프로필 사진)
+                        アイコン
                       </label>
-                      <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-full border-2 border-dashed border-purple-300 bg-white flex items-center justify-center overflow-hidden shadow-inner">
+                      <div className="flex items-center gap-5">
+                        <div className="w-20 h-20 rounded-full border-2 border-dashed border-sky-500 bg-white flex items-center justify-center overflow-hidden shadow-inner">
                           {avatarPreview ? (
-                            /* eslint-disable-next-line @next/next/no-img-element */
                             <img
                               src={avatarPreview}
                               alt="preview"
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <User className="w-6 h-6 text-purple-300" />
+                            <User className="w-6 h-6 text-sky-500" />
                           )}
                         </div>
-                        <label className="cursor-pointer bg-white hover:bg-purple-100 text-purple-600 font-bold text-xs py-2 px-4 rounded-xl transition-all border border-purple-200 flex items-center gap-2 shadow-sm">
+                        <label className="cursor-pointer bg-white hover:bg-sky-100 text-gray-600 font-bold text-xs py-2 px-4 rounded-xl transition-all border border-sky-200 flex items-center gap-2 shadow-sm">
                           <Upload className="w-3 h-3" />
                           画像を選択
                           <input
@@ -252,17 +254,18 @@ export default function LoginPage() {
 
                     {/* Nickname Input */}
                     <div className="relative">
-                      <label className="block text-xs font-bold text-gray-500 mb-1">
-                        ニックネーム (닉네임)
+                      <label className="block text-xs font-bold text-sky-700 mb-2 flex items-center gap-2">
+                        <User className="w-4 h-4" />
+                        ニックネーム
                       </label>
                       <div className="relative">
-                        <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-400" />
+                        <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700/70" />
                         <input
                           type="text"
                           value={nickname}
                           onChange={(e) => setNickname(e.target.value)}
                           placeholder="省略時はメールアドレスを使用"
-                          className="w-full bg-white border-2 border-purple-100 focus:border-purple-400 rounded-xl py-3 pl-11 pr-4 outline-none transition-all font-medium text-sm text-gray-700"
+                          className="w-full bg-white border-2 border-sky-200 focus:border-sky-500 rounded-xl py-3 pl-12 pr-4 outline-none transition-all font-medium text-sm text-gray-700"
                         />
                       </div>
                     </div>
@@ -273,36 +276,38 @@ export default function LoginPage() {
 
             {/* Email Field */}
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">
-                メールアドレス (이메일)
+              <label className="block text-xs font-bold text-gray-700 mb-2 flex items-center gap-2">
+                <Mail className="w-4 h-4" />
+                メールアドレス
               </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="example@email.com"
                   required
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 focus:bg-white rounded-xl py-3.5 pl-12 pr-4 outline-none transition-all font-medium text-gray-700"
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-500 focus:bg-white rounded-xl py-3.5 pl-12 pr-4 outline-none transition-all font-medium text-gray-700"
                 />
               </div>
             </div>
 
             {/* Password Field */}
             <div>
-              <label className="block text-xs font-bold text-gray-600 mb-1">
-                パスワード (비밀번호)
+              <label className="block text-xs font-bold text-gray-700 mb-2 flex items-center gap-2">
+                <Lock className="w-4 h-4" />
+                パスワード
               </label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 focus:bg-white rounded-xl py-3.5 pl-12 pr-4 outline-none transition-all font-medium text-gray-700"
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 focus:bg-white rounded-xl py-3.5 pl-12 pr-4 outline-none transition-all font-medium text-gray-700"
                 />
               </div>
             </div>
@@ -311,14 +316,14 @@ export default function LoginPage() {
             <motion.button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-black text-lg py-4 rounded-xl shadow-xl flex items-center justify-center gap-2 mt-2 transition-all"
+              className="w-full bg-gradient-to-br from-cyan-500 to-sky-500 hover:from-cyan-600 hover:to-sky-600 disabled:from-gray-400 disabled:to-gray-400 text-white font-black text-lg py-4 rounded-xl shadow-xl flex items-center justify-center gap-2 mt-2 transition-all cursor-pointer"
               whileHover={{ scale: loading ? 1 : 1.02 }}
               whileTap={{ scale: loading ? 1 : 0.98 }}
             >
               {loading ? (
                 <>
                   <motion.div
-                    className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full"
+                    className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
                     animate={{ rotate: 360 }}
                     transition={{
                       duration: 1,
@@ -329,15 +334,21 @@ export default function LoginPage() {
                   <span>処理中...</span>
                 </>
               ) : isLogin ? (
-                "ログインする"
+                <>
+                  <LogIn className="w-5 h-5" />
+                  ログインする
+                </>
               ) : (
-                "登録して始める"
+                <>
+                  <UserPlus className="w-5 h-5" />
+                  登録して始める
+                </>
               )}
             </motion.button>
 
             {/* Toggle Login/Signup */}
             <div className="text-center pt-4 mt-2 border-t border-gray-100">
-              <button
+              <motion.button
                 type="button"
                 onClick={() => {
                   setIsLogin(!isLogin);
@@ -345,18 +356,20 @@ export default function LoginPage() {
                   setAvatarFile(null);
                   setNickname("");
                 }}
-                className="text-sm font-bold text-purple-600 hover:text-purple-700 transition-colors"
+                className="text-sm font-bold text-cyan-600 hover:text-cyan-700 transition-colors"
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.95 }}
               >
                 {isLogin
                   ? "アカウントをお持ちでない方はこちら →"
                   : "すでにアカウントをお持ちの方はこちら →"}
-              </button>
+              </motion.button>
             </div>
           </form>
         </motion.div>
 
         {/* Bottom Decorative Element */}
-        <motion.div
+        {/* <motion.div
           className="mt-8 flex justify-center items-center gap-2 text-white/80 text-sm font-medium"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -364,7 +377,7 @@ export default function LoginPage() {
         >
           <Sparkles className="w-4 h-4 text-yellow-300" />
           <span>安全で簡単なログイン</span>
-        </motion.div>
+        </motion.div> */}
       </div>
       <CustomAlert
         isOpen={alertConfig.isOpen}
