@@ -16,6 +16,7 @@ import {
   Edit3,
   Check,
   AlertCircle,
+  ChevronRight,
 } from "lucide-react";
 import { CustomAlert } from "../../components/custom_alert";
 
@@ -210,15 +211,13 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <>
-        <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex flex-col items-center justify-center font-sans">
+        <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 flex flex-col items-center justify-center">
           <motion.div
-            className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
+            className="inline-block w-16 h-16 border-4 border-slate-700 border-t-white rounded-full mb-4"
             animate={{ rotate: 360 }}
             transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
           />
-          <p className="text-white font-bold text-lg">
-            読み込み中... (로딩 중)
-          </p>
+          <p className="text-slate-700 font-bold text-lg">読み込み中...</p>
         </div>
 
         <CustomAlert
@@ -234,7 +233,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 relative overflow-hidden font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 relative overflow-hidden">
       {/* Header */}
       <motion.header
         className="relative z-10 p-6"
@@ -243,14 +242,14 @@ export default function SettingsPage() {
       >
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-black text-white mb-1">設定</h1>
-            <p className="text-white/80 text-sm font-medium">
-              プロフィールとアカウントの管理 (설정 및 계정 관리)
+            <h1 className="text-4xl font-black text-slate-700 mb-1">設定</h1>
+            <p className="text-slate-700 text-sm font-medium">
+              プロフィールとアカウントの管理
             </p>
           </div>
           <Link href="/">
             <motion.div
-              className="flex items-center gap-2 bg-white/20 backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-white font-bold hover:bg-white/30 transition-all cursor-pointer"
+              className="flex items-center gap-2 bg-white backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 transition-all shadow-xl cursor-pointer"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -271,10 +270,10 @@ export default function SettingsPage() {
             transition={{ delay: 0.1 }}
           >
             <div className="flex items-center gap-3 mb-8 border-b border-gray-100 pb-4">
-              <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-3 rounded-2xl">
+              <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
                 <User className="w-6 h-6 text-white" />
               </div>
-              <h2 className="text-2xl font-black text-gray-800">
+              <h2 className="text-2xl font-black text-slate-700">
                 プロフィール
               </h2>
             </div>
@@ -284,7 +283,6 @@ export default function SettingsPage() {
               <div className="relative w-32 h-32 mb-4 group">
                 <div className="w-full h-full rounded-full overflow-hidden border-4 border-white shadow-xl bg-gray-100 flex items-center justify-center text-4xl">
                   {avatarPreview ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={avatarPreview}
                       alt="avatar"
@@ -294,7 +292,7 @@ export default function SettingsPage() {
                     <User className="w-12 h-12 text-gray-400" />
                   )}
                 </div>
-                <label className="absolute bottom-0 right-0 bg-purple-600 text-white p-3 rounded-full shadow-lg cursor-pointer hover:bg-purple-700 transition-colors group-hover:scale-110">
+                <label className="absolute bottom-0 right-0 bg-gradient-to-br from-blue-500 to-sky-400 text-white p-3 rounded-full shadow-lg cursor-pointer hover:from-blue-700 hover:to-sky-600 transition-colors group-hover:scale-110">
                   <Camera className="w-5 h-5" />
                   <input
                     type="file"
@@ -321,23 +319,27 @@ export default function SettingsPage() {
                 <Edit3 className="w-4 h-4" />
                 ニックネーム (닉네임)
               </label>
-              <input
-                type="text"
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value)}
-                className="w-full bg-gray-50 border-2 border-gray-200 focus:border-purple-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-lg"
-              />
+              <div className="relative">
+                <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600/70" />
+                <input
+                  type="text"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  placeholder="ニックネームを入力"
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-500 rounded-2xl px-5 pl-10 py-4 outline-none transition-all font-medium text-lg"
+                />
+              </div>
             </div>
 
             {/* Save Profile Button */}
             <motion.button
               onClick={updateProfile}
-              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center gap-3"
+              className="w-full bg-gradient-to-br from-gray-500 to-gray-900 hover:from-blue-600 hover:to-sky-500 text-white font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center gap-3"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
               <Save className="w-6 h-6" />
-              プロフィールを保存 (프로필 저장)
+              プロフィールを保存
             </motion.button>
           </motion.div>
 
@@ -364,16 +366,17 @@ export default function SettingsPage() {
                   <Mail className="w-4 h-4" />
                   メールアドレス (이메일)
                 </label>
-                <div className="flex gap-3">
+                <div className="flex gap-3 relative">
+                  <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600/70" />
                   <input
                     type="email"
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
-                    className="flex-1 bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
+                    className="flex-1 bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-2xl px-5 pl-10 py-4 outline-none transition-all font-medium"
                   />
                   <motion.button
                     onClick={updateEmail}
-                    className="bg-gray-800 hover:bg-gray-900 text-white px-6 rounded-2xl font-bold flex items-center gap-2 transition-all whitespace-nowrap"
+                    className="bg-gradient-to-br from-gray-500 to-gray-900 hover:from-blue-600 hover:to-sky-500 text-white px-6 rounded-2xl font-bold flex items-center gap-2 transition-all whitespace-nowrap"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -389,17 +392,18 @@ export default function SettingsPage() {
                   <Lock className="w-4 h-4" />
                   新しいパスワード (새 비밀번호)
                 </label>
-                <div className="flex gap-3">
+                <div className="flex gap-3 relative">
+                  <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600/70" />
                   <input
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="flex-1 bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
+                    className="flex-1 bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-2xl px-5 pl-10 py-4 outline-none transition-all font-medium"
                   />
                   <motion.button
                     onClick={updatePassword}
-                    className="bg-gray-800 hover:bg-gray-900 text-white px-6 rounded-2xl font-bold flex items-center gap-2 transition-all whitespace-nowrap"
+                    className="bg-gradient-to-br from-gray-500 to-gray-900 hover:from-blue-600 hover:to-sky-500 text-white px-6 rounded-2xl font-bold flex items-center gap-2 transition-all whitespace-nowrap"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -416,7 +420,7 @@ export default function SettingsPage() {
           </motion.div>
 
           {/* Info Card */}
-          <motion.div
+          {/* <motion.div
             className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl p-6 border-2 border-blue-200 shadow-sm"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -440,7 +444,7 @@ export default function SettingsPage() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </motion.div> */}
         </div>
       </main>
       <CustomAlert

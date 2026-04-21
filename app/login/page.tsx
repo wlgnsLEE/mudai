@@ -228,7 +228,7 @@ export default function LoginPage() {
                         アイコン
                       </label>
                       <div className="flex items-center gap-5">
-                        <div className="w-20 h-20 rounded-full border-2 border-dashed border-sky-500 bg-white flex items-center justify-center overflow-hidden shadow-inner">
+                        <div className="w-20 h-20 rounded-full border-3 border-white bg-gray-300 flex items-center justify-center overflow-hidden shadow-inner">
                           {avatarPreview ? (
                             <img
                               src={avatarPreview}
@@ -236,7 +236,7 @@ export default function LoginPage() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <User className="w-6 h-6 text-sky-500" />
+                            <User className="w-6 h-6 text-white" />
                           )}
                         </div>
                         <label className="cursor-pointer bg-white hover:bg-sky-100 text-gray-600 font-bold text-xs py-2 px-4 rounded-xl transition-all border border-sky-200 flex items-center gap-2 shadow-sm">

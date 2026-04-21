@@ -192,12 +192,6 @@
   color: inherit;
 }
 
-/* 🎨 피그마 기타 UI 효과 유지 */
-:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-}
-
 /* 입력 필드 자동완성 배경색(노란색) 제거 */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,

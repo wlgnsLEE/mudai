@@ -72,7 +72,7 @@ export default function Home() {
     setAlertConfig({
       isOpen: true,
       title: "ログアウト完了",
-      message: "ログアウトしました！ (로그아웃 되었습니다!)",
+      message: "ログアウトしました！",
       type: "success",
     });
   };
