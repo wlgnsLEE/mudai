@@ -337,7 +337,7 @@ function QuizContent() {
   };
 
   const restartQuiz = () => {
-    setIsReady(false);
+    mode === "quickstart" ? setCountdown(3) : setIsReady(false);
     setCurrentIndex(0);
     setCombo(0);
     setMaxCombo(0);
