@@ -25,6 +25,8 @@ import {
   ListMusic,
   Lightbulb,
   ArrowLeft,
+  Check,
+  ArrowRightFromLine,
 } from "lucide-react";
 import { CustomAlert } from "../../components/custom_alert";
 
@@ -494,18 +496,18 @@ function QuizContent() {
   if (countdown !== null && countdown > 0) {
     return (
       <div className="min-h-screen w-full bg-gradient-to-br from-white via-sky-50/20 to-slate-50 flex items-center justify-center relative overflow-hidden">
-        <motion.div
+        {/* <motion.div
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1.5, opacity: 0 }}
           transition={{ duration: 1, repeat: Infinity }}
         >
           <div className="w-96 h-96 bg-gradient-to-br from-blue-500/30 via-cyan-500/30 to-sky-500/30 rounded-full" />
-        </motion.div>
+        </motion.div> */}
 
         <motion.div
           className="text-white relative z-10"
-          initial={{ scale: 0.5, opacity: 0 }}
+          initial={{ scale: 0.1, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 1.5, opacity: 0 }}
           key={countdown}
@@ -977,7 +979,7 @@ function QuizContent() {
                 whileHover={{ scale: userInput ? 1.02 : 1 }}
                 whileTap={{ scale: userInput ? 0.98 : 1 }}
               >
-                <Zap className="w-6 h-6" />
+                <ArrowRightFromLine className="w-6 h-6" />
                 解答する
               </motion.button>
             )}
