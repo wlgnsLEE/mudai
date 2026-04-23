@@ -19,7 +19,8 @@ import {
   ChevronsRight,
   ChevronRight,
 } from "lucide-react";
-import { CustomAlert } from "../../components/custom_alert";
+import { CustomAlert } from "@/components/custom_alert";
+import Loader from "@/components/loader";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -322,7 +323,7 @@ export default function LoginPage() {
             >
               {loading ? (
                 <>
-                  <motion.div
+                  {/* <motion.div
                     className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
                     animate={{ rotate: 360 }}
                     transition={{
@@ -331,7 +332,8 @@ export default function LoginPage() {
                       ease: "linear",
                     }}
                   />
-                  <span>処理中...</span>
+                  <span>処理中...</span> */}
+                  <Loader type="loading" message_main="処理中..." />
                 </>
               ) : isLogin ? (
                 <>

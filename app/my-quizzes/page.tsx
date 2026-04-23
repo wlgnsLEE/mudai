@@ -15,7 +15,8 @@ import {
   Eye,
   Tag,
 } from "lucide-react";
-import { CustomAlert } from "../../components/custom_alert";
+import { CustomAlert } from "@/components/custom_alert";
+import Loader from "@/components/loader";
 
 export default function MyQuizzesPage() {
   const router = useRouter();
@@ -160,7 +161,7 @@ export default function MyQuizzesPage() {
     return (
       <>
         <div className="min-h-screen relative overflow-hidden bg-slate-50 flex items-center justify-center">
-          <motion.div
+          {/* <motion.div
             className="text-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -171,7 +172,8 @@ export default function MyQuizzesPage() {
               transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
             />
             <p className="text-slate-700 font-bold text-lg">読み込み中...</p>
-          </motion.div>
+          </motion.div> */}
+          <Loader type="loading" message_main="読み込み中..." />
         </div>
 
         <CustomAlert

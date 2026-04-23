@@ -21,7 +21,8 @@ import {
   Eye,
   RefreshCw,
 } from "lucide-react";
-import { CustomAlert } from "../../components/custom_alert";
+import { CustomAlert } from "@/components/custom_alert";
+import Loader from "@/components/loader";
 
 // 퀴즈 데이터 형태 정의
 type Quiz = {
@@ -332,7 +333,7 @@ export default function QuizList() {
                         setIsTagMenuOpen(false);
                       }}
                       // 🚀 w-full과 justify-between을 추가해서 모바일에서 버튼이 꽉 차고 화살표가 우측에 붙게 만듦!
-                      className={`flex items-center justify-between w-full lg:w-auto gap-2 px-4 sm:px-6 py-4 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
+                      className={`flex items-center justify-between w-full lg:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
                         selectedCategory !== "すべて"
                           ? "bg-sky-50 border-sky-300 text-sky-700"
                           : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
@@ -405,7 +406,7 @@ export default function QuizList() {
                         setIsCategoryMenuOpen(false);
                       }}
                       // 🚀 여기도 똑같이 w-full과 justify-between 적용!
-                      className={`flex items-center justify-between w-full lg:w-auto gap-2 px-4 sm:px-6 py-4 rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
+                      className={`flex items-center justify-between w-full lg:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
                         selectedFilterTags.length > 0
                           ? "bg-sky-50 border-sky-300 text-sky-700"
                           : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
@@ -499,7 +500,7 @@ export default function QuizList() {
           >
             <motion.button
               onClick={() => setIsQuickStartOpen(true)}
-              className="group bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 text-white font-black text-xl px-10 py-5 rounded-full shadow-2xl flex items-center gap-3 relative overflow-hidden"
+              className="group bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 text-white font-black text-xl px-10 py-5 rounded-full shadow-2xl flex items-center gap-3 relative overflow-hidden cursor-pointer"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -512,16 +513,18 @@ export default function QuizList() {
 
           {/* Quiz Grid */}
           {isLoading ? (
-            <div className="text-center py-20">
-              <motion.div
-                className="inline-block w-16 h-16 border-4 border-slate-200 border-t-white rounded-full"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-              />
-              <p className="text-slate-700 font-bold text-lg mt-4">
-                データを読み込んでいます...
-              </p>
-            </div>
+            // <div className="text-center py-20">
+            //   <motion.div
+            //     className="inline-block w-16 h-16 border-4 border-slate-200 border-t-white rounded-full"
+            //     animate={{ rotate: 360 }}
+            //     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+            //   />
+            //   <p className="text-slate-700 font-bold text-lg mt-4">
+            //     データを読み込んでいます...
+            //   </p>
+            // </div>
+
+            <Loader type="loading" message_main="データを読み込んでいます..." />
           ) : (
             <motion.div
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -630,19 +633,25 @@ export default function QuizList() {
           )}
 
           {filteredQuizzes.length === 0 && !isLoading && (
-            <motion.div
-              className="text-center py-20"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-            >
-              <div className="text-6xl mb-4">🔍</div>
-              <p className="text-white text-xl font-bold">
-                クイズが見つかりませんでした
-              </p>
-              <p className="text-white/70 mt-2">
-                検索条件を変更してみてください
-              </p>
-            </motion.div>
+            // <motion.div
+            //   className="text-center py-20"
+            //   initial={{ opacity: 0 }}
+            //   animate={{ opacity: 1 }}
+            // >
+            //   <div className="text-6xl mb-4">🔍</div>
+            //   <p className="text-slate-700 text-xl font-bold">
+            //     クイズが見つかりませんでした
+            //   </p>
+            //   <p className="text-slate-700/70 mt-2">
+            //     検索条件を変更してみてください
+            //   </p>
+            // </motion.div>
+
+            <Loader
+              type="error"
+              message_main="データが見つかりませんでした"
+              message_sub="検索条件を変更してみてください"
+            />
           )}
         </div>
       </main>

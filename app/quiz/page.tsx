@@ -28,7 +28,8 @@ import {
   Check,
   ArrowRightFromLine,
 } from "lucide-react";
-import { CustomAlert } from "../../components/custom_alert";
+import { CustomAlert } from "@/components/custom_alert";
+import Loader from "@/components/loader";
 
 type Question = {
   id: number;
@@ -350,7 +351,7 @@ function QuizContent() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 flex items-center justify-center">
-        <motion.div
+        {/* <motion.div
           className="text-slate-700 text-xl font-bold flex flex-col items-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -361,7 +362,8 @@ function QuizContent() {
             transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
           />
           <p>問題を読み込んでいます....</p>
-        </motion.div>
+        </motion.div> */}
+        <Loader type="loading" message_main="問題を読み込んでいます...." />
       </div>
     );
   }

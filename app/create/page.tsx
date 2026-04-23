@@ -23,7 +23,7 @@ import {
   CheckCircle,
   Trash2,
 } from "lucide-react";
-import { CustomAlert } from "../../components/custom_alert";
+import { CustomAlert } from "@/components/custom_alert";
 
 export default function CreateQuizPage() {
   const router = useRouter();

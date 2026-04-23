@@ -18,7 +18,8 @@ import {
   AlertCircle,
   ChevronRight,
 } from "lucide-react";
-import { CustomAlert } from "../../components/custom_alert";
+import { CustomAlert } from "@/components/custom_alert";
+import Loader from "@/components/loader";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -212,12 +213,13 @@ export default function SettingsPage() {
     return (
       <>
         <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 flex flex-col items-center justify-center">
-          <motion.div
+          {/* <motion.div
             className="inline-block w-16 h-16 border-4 border-slate-700 border-t-white rounded-full mb-4"
             animate={{ rotate: 360 }}
             transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
           />
-          <p className="text-slate-700 font-bold text-lg">読み込み中...</p>
+          <p className="text-slate-700 font-bold text-lg">読み込み中...</p> */}
+          <Loader type="loading" message_main="読み込み中..." />
         </div>
 
         <CustomAlert
