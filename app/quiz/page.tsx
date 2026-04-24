@@ -414,7 +414,7 @@ function QuizContent() {
           </motion.button>
         </motion.div>
 
-        <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
+        <div className="min-h-screen flex items-center justify-center p-4 relative z-10 mt-5">
           <motion.div
             className="bg-white/95 backdrop-blur-xl max-w-lg w-full p-10 rounded-3xl shadow-2xl border border-white/50"
             initial={{ y: 30, opacity: 0 }}
@@ -696,7 +696,7 @@ function QuizContent() {
                 },
               });
             }}
-            className="group overflow-hidden flex items-center gap-2 bg-slate-100 backdrop-blur-lg px-4 py-2 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 transition-all shadow-lg cursor-pointer"
+            className="group overflow-hidden flex items-center gap-2 bg-white backdrop-blur-lg px-4 py-2 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 transition-all shadow-lg cursor-pointer"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.98 }}
           >
