@@ -251,12 +251,14 @@ export default function SettingsPage() {
           </div>
           <Link href="/">
             <motion.div
-              className="flex items-center gap-2 bg-white backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 transition-all shadow-xl cursor-pointer"
+              className="group overflow-hidden flex items-center gap-2 bg-white backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 transition-all shadow-xl cursor-pointer"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Home className="w-4 h-4" />
-              <span className="hidden sm:inline">ホームへ戻る</span>
+              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.5em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
+              <span className="hidden sm:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                ホームへ戻る
+              </span>
             </motion.div>
           </Link>
         </div>

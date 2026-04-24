@@ -218,10 +218,12 @@ export default function MyQuizzesPage() {
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Link
               href="/"
-              className="flex items-center gap-2 bg-slate-100 backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all"
+              className="group overflow-hidden flex items-center gap-2 bg-white backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all"
             >
-              <Home className="w-4 h-4" />
-              <span className="hidden sm:inline">ホームへ戻る</span>
+              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.5em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
+              <span className="hidden sm:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                ホームへ戻る
+              </span>
             </Link>
           </motion.div>
         </div>
@@ -276,7 +278,7 @@ export default function MyQuizzesPage() {
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.2 }}
               >
-                <div className="bg-slate-100 backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
+                <div className="bg-white backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
                   <div className="flex items-center gap-3 mb-2">
                     <BookOpen className="w-5 h-5 text-slate-700" />
                     <span className="text-slate-700 text-sm font-medium">
@@ -287,7 +289,7 @@ export default function MyQuizzesPage() {
                     {quizzes.length}
                   </p>
                 </div>
-                <div className="bg-slate-100 backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
+                <div className="bg-white backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
                   <div className="flex items-center gap-3 mb-2">
                     <Play className="w-5 h-5 text-slate-700" />
                     <span className="text-slate-700 text-sm font-medium">
@@ -298,7 +300,7 @@ export default function MyQuizzesPage() {
                     {quizzes.reduce((acc, q) => acc + (q.plays || 0), 0)}
                   </p>
                 </div>
-                <div className="bg-slate-100 backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
+                <div className="bg-white backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
                   <div className="flex items-center gap-3 mb-2">
                     <Sparkles className="w-5 h-5 text-slate-700" />
                     <span className="text-slate-700 text-sm font-medium">
@@ -325,7 +327,7 @@ export default function MyQuizzesPage() {
                   {quizzes.map((quiz, index) => (
                     <motion.div
                       key={quiz.id}
-                      className="bg-slate-100 backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all border border-white/50 overflow-hidden"
+                      className="bg-white backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all border border-white/50 overflow-hidden"
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 20 }}
@@ -397,7 +399,7 @@ export default function MyQuizzesPage() {
 
                           <motion.button
                             onClick={() => handleDelete(quiz.id)}
-                            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold px-5 py-3 rounded-xl transition-all border-2 border-red-200"
+                            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold px-5 py-3 rounded-xl transition-all cursor-pointer"
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                           >

@@ -407,12 +407,14 @@ export default function CreateQuizPage() {
           </div>
           <Link href="/">
             <motion.div
-              className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all cursor-pointer"
+              className="group flex overflow-hidden items-center gap-2 bg-white hover:bg-slate-200 px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all cursor-pointer"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Home className="w-4 h-4" />
-              <span>キャンセル</span>
+              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
+              <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                キャンセル
+              </span>
             </motion.div>
           </Link>
         </div>

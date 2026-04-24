@@ -20,7 +20,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/loader";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -168,14 +167,18 @@ export default function LoginPage() {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
           className="mb-6 flex justify-center"
         >
           <Link
             href="/"
-            className="flex items-center gap-2 bg-slate-100 backdrop-blur-md px-5 py-2.5 rounded-full text-slate-700 font-bold hover:bg-white/30 transition-all shadow-lg"
+            className="group flex items-center gap-2 bg-white backdrop-blur-md px-5 py-2.5 rounded-full text-slate-700 font-bold hover:bg-white/30 transition-all shadow-xl overflow-hidden"
           >
-            <Home className="w-4 h-4" />
-            <span>ホームに戻る</span>
+            <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.5em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
+            <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+              ホームへ戻る
+            </span>
           </Link>
         </motion.div>
 
@@ -323,7 +326,7 @@ export default function LoginPage() {
             >
               {loading ? (
                 <>
-                  {/* <motion.div
+                  <motion.div
                     className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
                     animate={{ rotate: 360 }}
                     transition={{
@@ -332,8 +335,7 @@ export default function LoginPage() {
                       ease: "linear",
                     }}
                   />
-                  <span>処理中...</span> */}
-                  <Loader type="loading" message_main="処理中..." />
+                  <span>処理中...</span>
                 </>
               ) : isLogin ? (
                 <>
