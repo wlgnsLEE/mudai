@@ -27,6 +27,7 @@ import {
   ArrowLeft,
   Check,
   ArrowRightFromLine,
+  CornerDownRight,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/loader";
@@ -402,12 +403,14 @@ function QuizContent() {
         >
           <motion.button
             onClick={() => router.push("/list")}
-            className="flex items-center gap-2 bg-slate-100 backdrop-blur-md border border-white/30 text-slate-700 font-bold px-5 py-2.5 rounded-full transition-all hover:bg-white/30 shadow-lg cursor-pointer"
+            className="group flex items-center gap-2 bg-white/95 backdrop-blur-md border border-white/30 text-slate-700 font-bold px-5 py-2.5 rounded-full transition-all hover:bg-white/30 shadow-lg cursor-pointer overflow-hidden"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.98 }}
           >
-            <ArrowLeft className="w-5 h-5 text-slate-700" />
-            <span className="hidden sm:inline">一覧に戻る</span>
+            <ArrowLeft className="w-5 h-5 text-slate-700 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.0em] group-hover:scale-160 group-hover:stroke-3" />
+            <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+              一覧に戻る
+            </span>
           </motion.button>
         </motion.div>
 
@@ -419,7 +422,7 @@ function QuizContent() {
           >
             <div className="text-center mb-8">
               <motion.div
-                className="inline-block bg-gradient-to-br from-cyan-500 to-sky-500 p-4 rounded-3xl mb-4"
+                className="inline-block bg-gradient-to-br from-sky-500 to-blue-500 p-4 rounded-3xl mb-4"
                 whileHover={{ scale: 1.1, rotate: 5 }}
               >
                 <Target className="w-12 h-12 text-white" />
@@ -440,9 +443,9 @@ function QuizContent() {
                   <ListMusic className="w-4 h-4" />
                   出題数
                 </label>
-                <div className="bg-gradient-to-r from-cyan-50 to-sky-50 p-4 rounded-2xl border-2 border-cyan-200">
+                <div className="bg-gradient-to-r from-sky-50 to-sky-100 p-4 rounded-2xl border-2 border-sky-200">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-2xl font-black text-cyan-600">
+                    <span className="text-2xl font-black text-sky-600">
                       {selectedCount}
                     </span>
                     <span className="text-sm text-gray-500 font-medium">
@@ -455,7 +458,7 @@ function QuizContent() {
                     max={questions.length}
                     value={selectedCount}
                     onChange={(e) => setSelectedCount(Number(e.target.value))}
-                    className="w-full accent-cyan-500"
+                    className="w-full accent-sky-400"
                   />
                 </div>
               </div>
@@ -469,7 +472,7 @@ function QuizContent() {
                   <select
                     value={timeLimit}
                     onChange={(e) => setTimeLimit(Number(e.target.value))}
-                    className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none font-bold text-gray-700 cursor-pointer"
+                    className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none font-bold text-gray-700 cursor-pointer"
                   >
                     <option value={0}>制限なし</option>
                     <option value={5}>5秒</option>
@@ -481,12 +484,15 @@ function QuizContent() {
 
               <motion.button
                 onClick={handleStartQuiz}
-                className="w-full bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-black text-xl py-5 rounded-2xl shadow-2xl flex items-center justify-center gap-3"
+                className="group w-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-600 hover:to-blue-700 text-white font-black text-xl py-5 rounded-2xl shadow-2xl flex items-center justify-center gap-3 overflow-hidden"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Play className="w-6 h-6" />
-                クイズスタート！
+                <Play className="w-7 h-7 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[4.5em] group-hover:rotate-120 group-hover:scale-140 group-hover:fill-current" />
+
+                <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-x-[15em]">
+                  クイズスタート！
+                </span>
               </motion.button>
             </div>
           </motion.div>
@@ -593,27 +599,27 @@ function QuizContent() {
                     : "もう一度チャレンジ！"}
             </p>
 
-            <div className="bg-gradient-to-br from-cyan-50 to-sky-50 rounded-3xl p-8 mb-6 border-2 border-cyan-200">
-              <p className="text-sm text-cyan-600 font-bold mb-3">
+            <div className="bg-gradient-to-br from-sky-50 to-blue-50 rounded-3xl p-8 mb-6 border-2 border-sky-200">
+              <p className="text-sm text-sky-600 font-bold mb-3">
                 あなたのスコア
               </p>
               <div className="flex items-end justify-center gap-2 mb-4">
                 <motion.div
-                  className="text-7xl font-black text-cyan-600"
+                  className="text-7xl font-black text-sky-500"
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", delay: 0.2 }}
                 >
                   {score}
                 </motion.div>
-                <div className="text-3xl text-cyan-300 font-bold pb-2">
+                <div className="text-3xl text-sky-300 font-bold pb-2">
                   / {activeQuestions.length}
                 </div>
               </div>
 
               <div className="bg-white rounded-full h-4 overflow-hidden mb-4 shadow-inner">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-cyan-500 to-sky-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-sky-500 to-blue-500 rounded-full"
                   initial={{ width: 0 }}
                   animate={{ width: `${percentage}%` }}
                   transition={{ duration: 1, delay: 0.5 }}
@@ -632,9 +638,7 @@ function QuizContent() {
                     <Flame className="w-4 h-4" />
                     <span>最大コンボ</span>
                   </div>
-                  <p className="text-2xl font-black text-blue-500">
-                    {maxCombo}
-                  </p>
+                  <p className="text-2xl font-black text-sky-500">{maxCombo}</p>
                 </div>
               </div>
             </div>
@@ -642,18 +646,18 @@ function QuizContent() {
             <div className="space-y-3">
               <motion.button
                 onClick={restartQuiz}
-                className="w-full bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2"
+                className="group w-full bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <RotateCcw className="w-5 h-5" />
+                <RotateCcw className="w-5 h-5 block origin-center transition-transform duration-1000 ease-in-out group-hover:rotate-720" />
                 もう一度プレイ
               </motion.button>
               <Link
                 href="/list"
-                className="block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2"
+                className="group block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2"
               >
-                <Home className="w-5 h-5" />
+                <Home className="w-5 h-5 group-hover:fill-current" />
                 他のクイズを探す
               </Link>
             </div>
@@ -692,12 +696,14 @@ function QuizContent() {
                 },
               });
             }}
-            className="flex items-center gap-2 bg-slate-100 backdrop-blur-lg px-4 py-2 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 transition-all shadow-lg cursor-pointer"
+            className="group overflow-hidden flex items-center gap-2 bg-slate-100 backdrop-blur-lg px-4 py-2 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 transition-all shadow-lg cursor-pointer"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Home className="w-4 h-4" />
-            <span className="hidden sm:inline">戻る</span>
+            <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[1.5em] group-hover:scale-160 group-hover:fill-current" />
+            <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+              戻る
+            </span>
           </motion.button>
 
           {combo > 0 && (
@@ -784,7 +790,7 @@ function QuizContent() {
             <div className="mb-6">
               {currentQuestion.youtube_url && videoId ? (
                 <div className="relative w-full h-72 rounded-2xl overflow-hidden bg-black shadow-xl">
-                  {/* 🚀 새로운 모바일 친화적 블라인드 UI */}
+                  {/* 모바일 친화적 블라인드 UI */}
                   {!feedback && (
                     <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black flex flex-col items-center justify-center z-10 p-6">
                       <motion.div
@@ -901,7 +907,7 @@ function QuizContent() {
                 </motion.div>
               ) : (
                 <motion.div
-                  className="w-full h-72 bg-gradient-to-br from-cyan-50 to-sky-50 rounded-2xl flex items-center justify-center border-4 border-dashed border-cyan-200 shadow-inner"
+                  className="w-full h-72 bg-sky-50 rounded-2xl flex items-center justify-center border-4 border-dashed border-sky-200 shadow-inner"
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   whileHover={{ scale: 1.05 }}
@@ -940,7 +946,7 @@ function QuizContent() {
               onKeyDown={(e) => e.key === "Enter" && !feedback && checkAnswer()}
               disabled={feedback !== ""}
               placeholder="答えを入力してね"
-              className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 focus:bg-white rounded-2xl px-6 py-5 mb-4 outline-none transition-all text-center text-xl font-bold text-gray-700 placeholder-gray-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+              className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 focus:bg-white rounded-2xl px-6 py-5 mb-4 outline-none transition-all text-center text-xl font-bold text-gray-700 placeholder-gray-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
             />
 
             {currentQuestion.hint && (
@@ -955,7 +961,7 @@ function QuizContent() {
             {feedback !== "" ? (
               <motion.button
                 onClick={goToNextQuestion}
-                className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-black text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3"
+                className="group w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold hover:font-black text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3"
                 initial={{ scale: 0.9 }}
                 animate={{ scale: 1 }}
                 whileHover={{ scale: 1.02 }}
@@ -963,12 +969,12 @@ function QuizContent() {
               >
                 {currentIndex + 1 < activeQuestions.length ? (
                   <>
-                    <ArrowRight className="w-6 h-6" />
+                    <ArrowRight className="w-6 h-6 group-hover:stroke-4" />
                     次の問題へ
                   </>
                 ) : (
                   <>
-                    <Trophy className="w-6 h-6" />
+                    <Trophy className="w-6 h-6 group-hover:stroke-3" />
                     結果を見る
                   </>
                 )}
@@ -977,11 +983,11 @@ function QuizContent() {
               <motion.button
                 onClick={checkAnswer}
                 disabled={!userInput}
-                className="w-full bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 disabled:from-gray-300 disabled:to-gray-400 text-white font-black text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 disabled:cursor-not-allowed"
+                className="group w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:from-gray-300 disabled:to-gray-400 text-white font-semibold hover:font-black text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 disabled:cursor-not-allowed"
                 whileHover={{ scale: userInput ? 1.02 : 1 }}
                 whileTap={{ scale: userInput ? 0.98 : 1 }}
               >
-                <ArrowRightFromLine className="w-6 h-6" />
+                <CornerDownRight className="w-6 h-6 group-hover:stroke-4" />
                 解答する
               </motion.button>
             )}

@@ -89,7 +89,7 @@
   .font-black,
   .font-extrabold,
   .font-bold {
-    font-family: var(--font-noto), var(--font-rounded), sans-serif;
+    font-family: var(--font-rounded), var(--font-noto), sans-serif;
   }
 }
 
