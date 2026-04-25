@@ -61,6 +61,8 @@ export default function QuizList() {
   const [qsTracks, setQsTracks] = useState<any[]>([]);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
 
+  const [isMobile, setIsMobile] = useState(false);
+
   const filterMenuRef = useRef<HTMLDivElement>(null);
   const seenIdsRef = useRef<Set<string>>(new Set());
   const router = useRouter();
@@ -134,7 +136,27 @@ export default function QuizList() {
     fetchQuizzes();
   }, []);
 
-  // 🚀 2. 진짜 파이썬 백엔드에서 유튜브 곡 검색해오기
+  useEffect(() => {
+    const checkMobile = () => {
+      // 1. 화면 너비 체크 (일반적인 태블릿/모바일 기준 1024px 혹은 768px)
+      const isWidthMobile = window.innerWidth < 768;
+
+      // 2. 기기 정보 체크 (애플, 안드로이드 키워드 확인)
+      const isUserAgentMobile = /iPhone|iPad|iPod|Android/i.test(
+        navigator.userAgent,
+      );
+
+      // 두 조건 중 하나라도 만족하면 모바일 환경으로 간주
+      // (혹은 서비스 특성에 따라 AND 조건으로 더 엄격하게 관리)
+      setIsMobile(isWidthMobile || isUserAgentMobile);
+    };
+
+    checkMobile(); // 초기 실행
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // 파이썬 백엔드에서 유튜브 곡 검색해오기
   const fetchYouTubeTracks = async (
     artist: string,
     targetCount: number,
@@ -272,16 +294,16 @@ export default function QuizList() {
     <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 relative overflow-hidden">
       {/* Header */}
       <motion.header
-        className="relative z-10 p-6"
+        className="relative z-10 p-3 sm:p-6"
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-black text-slate-700 mb-1">
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-700 mb-1">
               クイズ一覧
             </h1>
-            <p className="text-slate-700 text-sm font-medium">
+            <p className="text-xs sm:text-sm text-slate-700 font-medium">
               お好きなクイズを選んでチャレンジ！
             </p>
           </div>
@@ -302,7 +324,7 @@ export default function QuizList() {
       </motion.header>
 
       {/* Main Content */}
-      <main className="relative z-10 px-6 pb-20">
+      <main className="relative z-10 px-3 sm:px-6 pb-20">
         <div className="max-w-7xl mx-auto">
           {/* Search & Filters */}
           <motion.div
@@ -505,7 +527,7 @@ export default function QuizList() {
           >
             <motion.button
               onClick={() => setIsQuickStartOpen(true)}
-              className="group bg-gradient-to-r from-white/95 via-white/95 to-white/95 hover:from-cyan-400 hover:via-blue-500 hover:to-indigo-500 font-black text-xl px-10 py-5 rounded-full shadow-2xl flex items-center gap-3 relative 
+              className="group bg-gradient-to-r from-white/95 via-white/95 to-white/95 hover:from-cyan-400 hover:via-blue-500 hover:to-indigo-500 font-black text-base sm:text-xl px-10 py-5 rounded-full shadow-2xl flex items-center gap-3 relative 
               overflow-hidden cursor-pointer"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -534,7 +556,7 @@ export default function QuizList() {
             <Loader type="loading" message_main="データを読み込んでいます..." />
           ) : (
             <motion.div
-              className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+              className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.3 }}
@@ -548,7 +570,7 @@ export default function QuizList() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ delay: 0.05 }}
-                    whileHover={{ y: -8, scale: 1.04 }}
+                    whileHover={isMobile ? {} : { y: -8, scale: 1.04 }}
                   >
                     {/* Next.js Link 태그로 감싸서 페이지 전환 시 애니메이션 끊김 방지 */}
                     <Link
@@ -597,12 +619,12 @@ export default function QuizList() {
 
                       {/* Content */}
                       <div className="p-5 flex flex-col h-[calc(100%-10rem)]">
-                        <h3 className="text-lg font-black text-gray-800 mb-2 group-hover:text-cyan-600 transition-colors line-clamp-2">
+                        <h3 className="text-sm sm:text-lg font-black text-gray-800 mb-2 group-hover:text-cyan-600 transition-colors line-clamp-2">
                           {quiz.title}
                         </h3>
 
                         {quiz.description && (
-                          <p className="text-sm text-gray-600 mb-4 line-clamp-2 leading-relaxed">
+                          <p className="text-xs sm:text-sm text-gray-600 mb-4 line-clamp-2 leading-relaxed">
                             {quiz.description}
                           </p>
                         )}
@@ -684,14 +706,14 @@ export default function QuizList() {
                 onClick={() => setIsQuickStartOpen(false)}
                 className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-all"
               >
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
 
               <div className="flex items-center gap-3 mb-6">
                 <div className="bg-white/95 p-3 shadow-lg rounded-2xl">
                   <Zap className="w-6 h-6 text-yellow-400 fill-current" />
                 </div>
-                <h2 className="text-2xl font-black text-gray-800">
+                <h2 className="text-lg sm:text-2xl font-black text-gray-800">
                   クイックスタート設定
                 </h2>
               </div>
@@ -700,7 +722,7 @@ export default function QuizList() {
                 <div className="space-y-6">
                   {/* Artist Input */}
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                    <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
                       <Music className="w-4 h-4" />
                       アーティスト名
                     </label>
@@ -709,13 +731,13 @@ export default function QuizList() {
                       value={qsArtist}
                       onChange={(e) => setQsArtist(e.target.value)}
                       placeholder="例: 米津玄師, YOASOBI..."
-                      className="w-full bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none font-medium transition-all"
+                      className="w-full text-sm sm:text-base bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none font-medium transition-all"
                     />
                   </div>
 
                   {/* Question Count */}
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                    <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
                       <Grid className="w-4 h-4" />
                       問題数
                     </label>
@@ -724,7 +746,7 @@ export default function QuizList() {
                         <motion.button
                           key={num}
                           onClick={() => setQsCount(num)}
-                          className={`py-3 rounded-xl font-bold border-2 transition-all ${
+                          className={`py-3 text-sm sm:text-base rounded-xl font-bold border-2 transition-all ${
                             qsCount === num
                               ? "bg-gradient-to-br  border-none from-cyan-400 to-blue-500 text-white shadow-xl"
                               : "bg-white border-white text-gray-600 shadow-xl hover:border-sky-400"
@@ -740,14 +762,14 @@ export default function QuizList() {
 
                   {/* Quiz Type */}
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                    <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
                       <Sparkles className="w-4 h-4" />
                       クイズタイプ
                     </label>
                     <div className="grid grid-cols-2 gap-3">
                       <motion.button
                         onClick={() => setQsType("intro")}
-                        className={`py-4 rounded-xl font-bold border-2 transition-all flex justify-center items-center ${
+                        className={`text-sm sm:text-base py-4 rounded-xl font-bold border-2 transition-all flex justify-center items-center ${
                           qsType === "intro"
                             ? "bg-gradient-to-br  from-cyan-400 to-blue-500 text-white shadow-xl border-none"
                             : "bg-white border-white shadow-xl text-gray-600 hover:border-sky-400"
@@ -760,7 +782,7 @@ export default function QuizList() {
                       </motion.button>
                       <motion.button
                         onClick={() => setQsType("random")}
-                        className={`py-4 rounded-xl font-bold border-2 transition-all flex justify-center items-center ${
+                        className={`text-sm sm:text-base py-4 rounded-xl font-bold border-2 transition-all flex justify-center items-center ${
                           qsType === "random"
                             ? "bg-gradient-to-br from-cyan-400 to-blue-500 text-white shadow-xl border-none"
                             : "bg-white border-white shadow-xl text-gray-600 hover:border-sky-400"
@@ -776,7 +798,7 @@ export default function QuizList() {
 
                   {/* Duration */}
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                    <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
                       <Clock className="w-4 h-4" />
                       再生時間
                     </label>
@@ -785,7 +807,7 @@ export default function QuizList() {
                         <motion.button
                           key={sec}
                           onClick={() => setQsDuration(sec)}
-                          className={`py-3 rounded-xl font-bold border-2 transition-all ${
+                          className={`py-3 rounded-xl font-bold border-2 transition-all text-sm sm:text-base ${
                             qsDuration === sec
                               ? "bg-gradient-to-br from-cyan-400 to-blue-500 text-white shadow-xl border-none"
                               : "bg-white border-white shadow-xl text-gray-600 hover:border-sky-400"
@@ -813,7 +835,7 @@ export default function QuizList() {
                       fetchYouTubeTracks(qsArtist, qsCount);
                     }}
                     disabled={isFetching}
-                    className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-600 hover:to-blue-700 text-white font-black text-lg py-4 rounded-xl transition-all shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-600 hover:to-blue-700 text-white font-black text-base sm:text-lg py-4 rounded-xl transition-all shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                     whileHover={{ scale: isFetching ? 1 : 1.02 }}
                     whileTap={{ scale: isFetching ? 1 : 0.98 }}
                   >
@@ -832,29 +854,34 @@ export default function QuizList() {
                 </div>
               ) : (
                 <div className="space-y-6 text-center py-6">
-                  <div className="text-6xl mb-4">🎉</div>
-                  <h3 className="text-xl font-black text-gray-800 mb-2">
+                  <div className="text-5xl sm:text-6xl mb-4">🎉</div>
+                  <h3 className="text-lg sm:text-xl font-black text-gray-800 mb-2">
                     「{qsArtist}」の曲を{" "}
-                    <span className="text-cyan-600">{qsTracks.length}曲</span>{" "}
+                    <span className="text-emerald-500">
+                      {qsTracks.length}曲
+                    </span>{" "}
                     見つけました！
                   </h3>
-                  <p className="text-sm text-gray-600 font-medium">
+                  <p className="text-xs sm:text-sm text-gray-600 font-medium">
                     すぐに始めますか？それとも問題を確認しますか？
                   </p>
 
                   <motion.button
                     onClick={handleStartQuickQuiz}
-                    className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black text-lg py-4 rounded-xl transition-all shadow-lg"
+                    className="group w-full flex items-center justify-center bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black text-base sm:text-lg py-4 rounded-xl gap-2 transition-all shadow-lg overflow-hidden"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     // from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700
                   >
-                    🎯 すぐにクイズ開始！
+                    <Play className="w-5 h-5 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[4.5em] group-hover:rotate-120 group-hover:scale-140 group-hover:fill-current" />
+                    <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-x-[20em]">
+                      すぐにクイズ開始！
+                    </span>
                   </motion.button>
 
                   <motion.button
                     onClick={() => setIsReviewOpen(true)}
-                    className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-lg py-4 rounded-xl transition-all flex items-center justify-center gap-2"
+                    className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-base sm:text-lg py-4 rounded-xl transition-all flex items-center justify-center gap-2"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
@@ -894,15 +921,15 @@ export default function QuizList() {
             >
               <button
                 onClick={() => setIsReviewOpen(false)}
-                className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-all"
+                className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-all"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
 
-              <h2 className="text-xl font-black text-gray-800 mb-2">
+              <h2 className="text-lg sm:text-xl font-black text-gray-800 mb-2 mt-3">
                 「{qsArtist}」のリスト ({qsTracks.length} / {qsCount}問)
               </h2>
-              <p className="text-sm text-gray-600 mb-4 font-medium">
+              <p className="text-xs sm:text-sm text-gray-600 mb-4 font-medium">
                 除外したい曲は「✕」を押してください。
               </p>
 

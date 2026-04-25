@@ -244,8 +244,10 @@ export default function SettingsPage() {
       >
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-black text-slate-700 mb-1">設定</h1>
-            <p className="text-slate-700 text-sm font-medium">
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-700 mb-1">
+              設定
+            </h1>
+            <p className="text-slate-700 text-xs sm:text-sm font-medium">
               プロフィールとアカウントの管理
             </p>
           </div>
@@ -275,9 +277,9 @@ export default function SettingsPage() {
           >
             <div className="flex items-center gap-3 mb-8 border-b border-gray-100 pb-4">
               <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
-                <User className="w-6 h-6 text-white" />
+                <User className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <h2 className="text-2xl font-black text-slate-700">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-700">
                 プロフィール
               </h2>
             </div>
@@ -312,16 +314,16 @@ export default function SettingsPage() {
                   />
                 </label>
               </div>
-              <p className="text-sm text-gray-500 font-bold">
+              <p className="text-xs sm:text-sm text-gray-500 font-bold">
                 プロフィール画像を変更
               </p>
             </div>
 
             {/* Nickname Input */}
-            <div className="mb-6">
-              <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+            <div className="mb-3">
+              <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
                 <Edit3 className="w-4 h-4" />
-                ニックネーム (닉네임)
+                ニックネーム
               </label>
               <div className="relative">
                 <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600/70" />
@@ -330,7 +332,7 @@ export default function SettingsPage() {
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
                   placeholder="ニックネームを入力"
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-500 rounded-2xl px-5 pl-10 py-4 outline-none transition-all font-medium text-lg"
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-500 rounded-2xl px-5 pl-10 py-4 outline-none transition-all font-medium text-base sm:text-lg"
                 />
               </div>
             </div>
@@ -338,11 +340,11 @@ export default function SettingsPage() {
             {/* Save Profile Button */}
             <motion.button
               onClick={updateProfile}
-              className="w-full bg-gradient-to-br from-gray-500 to-gray-900 hover:from-blue-600 hover:to-sky-500 text-white font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center gap-3"
+              className="w-full bg-gradient-to-br from-gray-500 to-gray-900 hover:from-blue-600 hover:to-sky-500 text-white font-bold text-base sm:text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center gap-3"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              <Save className="w-6 h-6" />
+              <Save className="w-5 h-5 sm:w-6 sm:h-6" />
               プロフィールを保存
             </motion.button>
           </motion.div>
@@ -356,9 +358,9 @@ export default function SettingsPage() {
           >
             <div className="flex items-center gap-3 mb-8 border-b border-gray-100 pb-4">
               <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
-                <Shield className="w-6 h-6 text-white" />
+                <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <h2 className="text-2xl font-black text-gray-800">
+              <h2 className="text-xl sm:text-2xl font-black text-gray-800">
                 アカウント・セキュリティ
               </h2>
             </div>
@@ -366,9 +368,9 @@ export default function SettingsPage() {
             <div className="space-y-6">
               {/* Email Update */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
                   <Mail className="w-4 h-4" />
-                  メールアドレス (이메일)
+                  メールアドレス
                 </label>
                 <div className="flex gap-3 relative">
                   <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600/70" />
@@ -376,7 +378,7 @@ export default function SettingsPage() {
                     type="email"
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
-                    className="flex-1 bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-2xl px-5 pl-10 py-4 outline-none transition-all font-medium"
+                    className="flex-1 bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-2xl px-5 pl-10 py-4 outline-none transition-all font-medium text-sm sm:text-base"
                   />
                   <motion.button
                     onClick={updateEmail}
@@ -385,16 +387,16 @@ export default function SettingsPage() {
                     whileTap={{ scale: 0.95 }}
                   >
                     <Check className="w-4 h-4" />
-                    変更
+                    <span className="hidden sm:inline">変更</span>
                   </motion.button>
                 </div>
               </div>
 
               {/* Password Update */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
                   <Lock className="w-4 h-4" />
-                  新しいパスワード (새 비밀번호)
+                  新しいパスワード
                 </label>
                 <div className="flex gap-3 relative">
                   <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600/70" />
@@ -412,12 +414,12 @@ export default function SettingsPage() {
                     whileTap={{ scale: 0.95 }}
                   >
                     <Check className="w-4 h-4" />
-                    変更
+                    <span className="hidden sm:inline">変更</span>
                   </motion.button>
                 </div>
                 <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
                   <AlertCircle className="w-3 h-3" />
-                  6文字以上で設定してください (6자리 이상으로 설정)
+                  6文字以上で設定してください
                 </p>
               </div>
             </div>

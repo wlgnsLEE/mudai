@@ -206,11 +206,13 @@ export default function MyQuizzesPage() {
               transition={{ delay: 0.1 }}
             >
               <div className="bg-white/20 backdrop-blur-md p-2 rounded-2xl">
-                <BookOpen className="w-6 h-6 text-slate-700" />
+                <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-slate-700" />
               </div>
-              <h1 className="text-4xl font-black text-slate-700">マイクイズ</h1>
+              <h1 className="text-2xl sm:text-4xl font-black text-slate-700">
+                マイクイズ
+              </h1>
             </motion.div>
-            <p className="text-slate-700 text-sm font-medium ml-14">
+            <p className="text-slate-700 text-xs sm:text-sm font-medium ml-14">
               あなたが作成したクイズ一覧
             </p>
           </div>
@@ -273,15 +275,15 @@ export default function MyQuizzesPage() {
             <>
               {/* 🎨 내 퀴즈 통계 대시보드 */}
               <motion.div
-                className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"
+                className="grid grid-cols-3 md:grid-cols-3 gap-2 sm:gap-3 mb-8"
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.2 }}
               >
-                <div className="bg-white backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
-                  <div className="flex items-center gap-3 mb-2">
-                    <BookOpen className="w-5 h-5 text-slate-700" />
-                    <span className="text-slate-700 text-sm font-medium">
+                <div className="bg-white backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/30 shadow-lg">
+                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
+                    <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
+                    <span className="text-slate-700 text-xs sm:text-sm font-medium">
                       総クイズ数
                     </span>
                   </div>
@@ -289,10 +291,10 @@ export default function MyQuizzesPage() {
                     {quizzes.length}
                   </p>
                 </div>
-                <div className="bg-white backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Play className="w-5 h-5 text-slate-700" />
-                    <span className="text-slate-700 text-sm font-medium">
+                <div className="bg-white backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/30 shadow-lg">
+                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
+                    <Play className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
+                    <span className="text-slate-700 text-xs sm:text-sm font-medium">
                       総プレイ回数
                     </span>
                   </div>
@@ -300,10 +302,10 @@ export default function MyQuizzesPage() {
                     {quizzes.reduce((acc, q) => acc + (q.plays || 0), 0)}
                   </p>
                 </div>
-                <div className="bg-white backdrop-blur-md rounded-2xl p-5 border border-white/30 shadow-lg">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Sparkles className="w-5 h-5 text-slate-700" />
-                    <span className="text-slate-700 text-sm font-medium">
+                <div className="bg-white backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/30 shadow-lg">
+                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
+                    <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
+                    <span className="text-slate-700 text-xs sm:text-sm font-medium">
                       平均プレイ回数
                     </span>
                   </div>
@@ -354,11 +356,11 @@ export default function MyQuizzesPage() {
                                 {quiz.title}
                               </h2>
                               <div className="flex flex-wrap items-center gap-3">
-                                <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-cyan-100 to-sky-100 text-cyan-700 px-3 py-1 rounded-full text-xs font-bold">
+                                <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-sky-100 to-sky-200 text-cyan-700 px-3 py-1 rounded-full text-xs font-bold">
                                   <Tag className="w-3 h-3" />
                                   {quiz.type}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 text-gray-600 text-sm font-medium">
+                                <span className="inline-flex items-center gap-0.5 sm:gap-1.5 text-gray-600 text-sm font-medium">
                                   <Eye className="w-4 h-4" />
                                   {quiz.plays}回プレイ
                                 </span>
@@ -390,7 +392,7 @@ export default function MyQuizzesPage() {
                           >
                             <Link
                               href={`/quiz?id=${quiz.id}`}
-                              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md"
+                              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-400 to-blue-500 hover:from-blue-600 hover:to-sky-600 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md"
                             >
                               <Play className="w-4 h-4" />
                               <span>プレイ</span>

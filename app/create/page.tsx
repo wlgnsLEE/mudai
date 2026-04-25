@@ -24,6 +24,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
+import Loader from "@/components/loader";
 
 export default function CreateQuizPage() {
   const router = useRouter();
@@ -67,6 +68,8 @@ export default function CreateQuizPage() {
     onConfirm: () => {}, // 확인 버튼 클릭 시 실행할 함수
   });
 
+  const [isMobile, setIsMobile] = useState(false);
+
   const closeAlert = () =>
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
 
@@ -87,6 +90,26 @@ export default function CreateQuizPage() {
       setSelectedTags([...selectedTags, tag]);
     }
   };
+
+  useEffect(() => {
+    const checkMobile = () => {
+      // 1. 화면 너비 체크 (일반적인 태블릿/모바일 기준 1024px 혹은 768px)
+      const isWidthMobile = window.innerWidth < 512;
+
+      // 2. 기기 정보 체크 (애플, 안드로이드 키워드 확인)
+      const isUserAgentMobile = /iPhone|iPad|iPod|Android/i.test(
+        navigator.userAgent,
+      );
+
+      // 두 조건 중 하나라도 만족하면 모바일 환경으로 간주
+      // (혹은 서비스 특성에 따라 AND 조건으로 더 엄격하게 관리)
+      setIsMobile(isWidthMobile || isUserAgentMobile);
+    };
+
+    checkMobile(); // 초기 실행
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   // 🚀 1. 진짜 권한 체크 (로그인 안 했으면 쫓아냄!)
   useEffect(() => {
@@ -398,10 +421,10 @@ export default function CreateQuizPage() {
       >
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-black text-white mb-1">
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-700 mb-1">
               クイズを作る
             </h1>
-            <p className="text-white/80 text-sm font-medium">
+            <p className="text-slate-700/70 text-xs sm:text-sm font-medium">
               オリジナルクイズを作成してシェアしよう
             </p>
           </div>
@@ -412,490 +435,493 @@ export default function CreateQuizPage() {
               whileTap={{ scale: 0.95 }}
             >
               <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
-              <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+              <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
                 キャンセル
               </span>
             </motion.div>
           </Link>
         </div>
       </motion.header>
-
       {/* Main Form */}
       <main className="relative z-10 px-6 pb-20">
-        <motion.form
-          onSubmit={handleSubmit}
-          className="max-w-4xl mx-auto space-y-6"
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.1 }}
-        >
-          {/* Basic Information */}
-          <motion.div
-            className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+        {isMobile ? (
+          <div className="flex justify-center">
+            <Loader type="error" message_main="クイズの作成はPCで可能です！" />
+          </div>
+        ) : (
+          <motion.form
+            onSubmit={handleSubmit}
+            className="max-w-4xl mx-auto space-y-6"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
+            transition={{ delay: 0.1 }}
           >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
-                <FileText className="w-6 h-6 text-white" />
-              </div>
-              <h2 className="text-2xl font-black text-gray-800">基本情報</h2>
-            </div>
-
-            <div className="space-y-6">
-              {/* Title */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  タイトル
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="例：うちの猫当てクイズ！"
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-lg"
-                />
-              </div>
-
-              {/* Description */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">
-                  説明
-                </label>
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="このクイズはどんなクイズですか？"
-                  rows={3}
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium"
-                />
-              </div>
-
-              {/* Thumbnail */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-3">
-                  サムネイル
-                </label>
-                <div className="flex items-center gap-4">
-                  <div className="w-40 h-28 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden relative group">
-                    {thumbnailPreview ? (
-                      <>
-                        <img
-                          src={thumbnailPreview}
-                          alt="thumbnail"
-                          className="w-full h-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setThumbnailFile(null);
-                            setThumbnailPreview("");
-                          }}
-                          className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <X className="w-6 h-6 text-white" />
-                        </button>
-                      </>
-                    ) : (
-                      <div className="text-center">
-                        <ImageIcon className="w-8 h-8 text-gray-400 mx-auto mb-1" />
-                        <span className="text-xs font-bold text-gray-400">
-                          画像なし
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <label className="flex-1 cursor-pointer">
-                    <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl px-6 py-4 hover:bg-sky-100 transition-all flex items-center gap-3">
-                      <Upload className="w-5 h-5 text-sky-600" />
-                      <div>
-                        <p className="font-bold text-sky-700 text-sm">
-                          サムネイルをアップロード
-                        </p>
-                        <p className="text-xs text-sky-500">
-                          推奨サイズ: 1200 x 630px
-                        </p>
-                      </div>
-                    </div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          setThumbnailFile(file);
-                          setThumbnailPreview(URL.createObjectURL(file));
-                        }
-                      }}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-
-              {/* Tags */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
-                  <TagIcon className="w-4 h-4" />
-                  タグ
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {TAG_LIST.map((tag) => (
-                    <motion.button
-                      key={tag}
-                      type="button"
-                      onClick={() => toggleTag(tag)}
-                      className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all border-2 ${
-                        selectedTags.includes(tag)
-                          ? "bg-gradient-to-r from-cyan-500 to-sky-500 border-cyan-500 text-white shadow-lg"
-                          : "bg-white border-gray-200 text-gray-600 hover:border-cyan-300"
-                      }`}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      #{tag}
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Author and Type */}
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
-                    <User className="w-4 h-4" />
-                    作成者
-                  </label>
-                  <input
-                    type="text"
-                    value={author}
-                    onChange={(e) => setAuthor(e.target.value)}
-                    placeholder="ニックネーム"
-                    className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">
-                    タイプ
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={type}
-                      onChange={(e) => setType(e.target.value)}
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium appearance-none cursor-pointer"
-                    >
-                      {typeOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none">
-                      {selectedTypeOption && (
-                        <selectedTypeOption.icon className="w-5 h-5 text-gray-400" />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Questions List */}
-          <motion.div
-            className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.3 }}
-          >
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
+            {/* Basic Information */}
+            <motion.div
+              className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.2 }}
+            >
+              <div className="flex items-center gap-3 mb-6">
                 <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
-                  <CheckCircle className="w-6 h-6 text-white" />
+                  <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
-                <h2 className="text-2xl font-black text-gray-800">
-                  問題リスト
-                  <span className="text-lg text-sky-500 ml-2">
-                    ({questions.length}問)
-                  </span>
+                <h2 className="text-xl sm:text-2xl font-black text-gray-800">
+                  基本情報
                 </h2>
               </div>
-            </div>
 
-            <div className="space-y-6">
-              <AnimatePresence mode="popLayout">
-                {questions.map((q, index) => (
-                  <motion.div
-                    key={index}
-                    className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-2xl border-2 border-gray-200 relative"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -100 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
-                    {/* Question Number Badge */}
-                    <div className="absolute -top-3 -left-3 bg-gradient-to-br from-blue-500 to-cyan-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-black shadow-lg">
-                      Q{index + 1}
-                    </div>
+              <div className="space-y-6">
+                <div className="flex">
+                  <div className="flex-1 mr-3">
+                    {/* Title */}
+                    <label className="block text-sm font-bold text-gray-700 mb-1">
+                      タイトル
+                    </label>
+                    <input
+                      type="text"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="タイトルを入力"
+                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-sm sm:text-lg"
+                    />
 
-                    {/* Delete Button */}
-                    {questions.length > 1 && (
-                      <motion.button
-                        type="button"
-                        onClick={() => removeQuestion(index)}
-                        className="absolute -top-3 -right-3 bg-red-500 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-colors"
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                      >
-                        <Trash2 className="w-5 h-5" />
-                      </motion.button>
-                    )}
+                    {/* Description */}
+                    <label className="block text-sm font-bold text-gray-700 mb-1 mt-4">
+                      説明
+                    </label>
+                    <textarea
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="クイズの説明を入力"
+                      rows={3}
+                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium text-sm sm:text-lg"
+                    />
+                  </div>
 
-                    <div className="space-y-4 mt-4">
-                      {/* Video Type Fields */}
-                      {type === "動画" ? (
-                        <div className="bg-white p-5 rounded-2xl border-2 border-blue-200">
-                          <label className="block text-sm font-bold text-blue-600 mb-3 flex items-center gap-2">
-                            <Video className="w-4 h-4" />
-                            YouTube リンクと再生区間
-                          </label>
-                          <input
-                            type="text"
-                            value={q.youtube_url}
-                            onChange={(e) =>
-                              updateQuestion(
-                                index,
-                                "youtube_url",
-                                e.target.value,
-                              )
-                            }
-                            placeholder="YouTube URL (例: https://youtu.be/...)"
-                            className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none transition-all mb-4"
-                          />
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-bold text-gray-600 mb-2 flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                開始時間（秒）
-                              </label>
-                              <input
-                                type="number"
-                                value={q.start_time || ""}
-                                onChange={(e) =>
-                                  updateQuestion(
-                                    index,
-                                    "start_time",
-                                    Number(e.target.value),
-                                  )
-                                }
-                                placeholder="0"
-                                className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none text-center font-bold"
-                              />
+                  {/* Thumbnail */}
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">
+                      サムネイル
+                    </label>
+                    <div className="flex items-center gap-4">
+                      <div className="w-40 h-48 sm:w-70 sm:h-56 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden relative group">
+                        {thumbnailPreview ? (
+                          <>
+                            <img
+                              src={thumbnailPreview}
+                              alt="thumbnail"
+                              className="w-full h-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setThumbnailFile(null);
+                                setThumbnailPreview("");
+                              }}
+                              className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X className="w-6 h-6 text-white" />
+                            </button>
+                          </>
+                        ) : (
+                          <label className="flex-1 text-center cursor-pointer">
+                            <div className="w-40 h-48 sm:w-70 sm:h-56 rounded-2xl px-6 py-4 hover:bg-sky-100 transition-all flex flex-col justify-center items-center gap-3">
+                              <Upload className="w-5 h-5 text-sky-600" />
+                              <p className="font-bold text-sky-600 text-xs sm:text-sm">
+                                <span className="hidden sm:inline">
+                                  サムネイルをアップロード
+                                </span>
+                                <span className="inline sm:hidden">
+                                  アップロード
+                                </span>
+                              </p>
                             </div>
-                            <div>
-                              <label className="block text-xs font-bold text-gray-600 mb-2 flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                終了時間（秒）
-                              </label>
-                              <input
-                                type="number"
-                                value={q.end_time || ""}
-                                onChange={(e) =>
-                                  updateQuestion(
-                                    index,
-                                    "end_time",
-                                    Number(e.target.value),
-                                  )
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setThumbnailFile(file);
+                                  setThumbnailPreview(
+                                    URL.createObjectURL(file),
+                                  );
                                 }
-                                placeholder="10"
-                                className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none text-center font-bold"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        /* Image Upload Section */
-                        <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
-                            <ImageIcon className="w-4 h-4" />
-                            画像アップロードもしくはテキスト
+                              }}
+                              className="hidden"
+                            />
                           </label>
-
-                          {!q.image_text.startsWith("http") && (
-                            <label className="block mb-4 cursor-pointer">
-                              <div className="bg-sky-50 border-2 border-sky-200 border-dashed rounded-2xl px-6 py-8 hover:bg-sky-100 transition-all text-center">
-                                <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2" />
-                                <p className="font-bold text-sky-700 text-sm">
-                                  クリックして画像をアップロード
-                                </p>
-                                <p className="text-xs text-sky-500 mt-1">
-                                  または下にテキスト/絵文字を入力
-                                </p>
-                              </div>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => handleImageUpload(index, e)}
-                                disabled={q.isUploading}
-                                className="hidden"
-                              />
-                            </label>
-                          )}
-
-                          <div className="min-h-32 flex items-center justify-center">
-                            {q.isUploading ? (
-                              <div className="text-center">
-                                <motion.div
-                                  className="inline-block w-12 h-12 border-4 border-cyan-200 border-t-cyan-600 rounded-full mb-3"
-                                  animate={{ rotate: 360 }}
-                                  transition={{
-                                    duration: 1,
-                                    repeat: Infinity,
-                                    ease: "linear",
-                                  }}
-                                />
-                                <p className="text-sm text-cyan-600 font-bold">
-                                  アップロード中...
-                                </p>
-                              </div>
-                            ) : q.image_text.startsWith("http") ? (
-                              <div className="relative group">
-                                <img
-                                  src={q.image_text}
-                                  alt="preview"
-                                  className="max-w-xs max-h-48 rounded-2xl shadow-lg border-2 border-cyan-200"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateQuestion(index, "image_text", "")
-                                  }
-                                  className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all"
-                                >
-                                  <X className="w-4 h-4" />
-                                </button>
-                              </div>
-                            ) : (
-                              <input
-                                type="text"
-                                value={q.image_text}
-                                onChange={(e) =>
-                                  updateQuestion(
-                                    index,
-                                    "image_text",
-                                    e.target.value,
-                                  )
-                                }
-                                placeholder="問題を入力"
-                                className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all text-3xl text-center"
-                              />
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Answer, Alt Answers, Hint */}
-                      <div className="grid md:grid-cols-3 gap-4">
-                        <div>
-                          <label className="block text-xs font-bold text-gray-700 mb-2">
-                            答え（正解）
-                          </label>
-                          <input
-                            type="text"
-                            value={q.answer}
-                            onChange={(e) =>
-                              updateQuestion(index, "answer", e.target.value)
-                            }
-                            placeholder="答えを入力"
-                            className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold text-gray-700 mb-2">
-                            別解（カンマ区切り）
-                          </label>
-                          <input
-                            type="text"
-                            value={q.alt_answers}
-                            onChange={(e) =>
-                              updateQuestion(
-                                index,
-                                "alt_answers",
-                                e.target.value,
-                              )
-                            }
-                            placeholder="別解１、別解２、。。。"
-                            className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold text-gray-700 mb-2 flex items-center gap-1">
-                            <Lightbulb className="w-3 h-3" />
-                            ヒント（任意）
-                          </label>
-                          <input
-                            type="text"
-                            value={q.hint}
-                            onChange={(e) =>
-                              updateQuestion(index, "hint", e.target.value)
-                            }
-                            placeholder="ヒントを入力"
-                            className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all"
-                          />
-                        </div>
+                        )}
                       </div>
                     </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
+                  </div>
+                </div>
 
-            {/* Add Question Button */}
-            <motion.button
-              type="button"
-              onClick={addQuestion}
-              className="mt-6 w-full bg-sky-50 hover:bg-sky-100 border-2 border-dashed border-sky-200 text-sky-700 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+                {/* Tags */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                    <TagIcon className="w-4 h-4" />
+                    タグ
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {TAG_LIST.map((tag) => (
+                      <motion.button
+                        key={tag}
+                        type="button"
+                        onClick={() => toggleTag(tag)}
+                        className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all border-2 ${
+                          selectedTags.includes(tag)
+                            ? "bg-gradient-to-r from-sky-500 to-blue-500 border-transparent text-white shadow-lg"
+                            : "bg-white border-gray-200 text-gray-600 hover:border-sky-400"
+                        }`}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        #{tag}
+                      </motion.button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Author and Type */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                      <User className="w-4 h-4" />
+                      作成者
+                    </label>
+                    <input
+                      type="text"
+                      value={author}
+                      onChange={(e) => setAuthor(e.target.value)}
+                      placeholder="ニックネーム"
+                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">
+                      タイプ
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={type}
+                        onChange={(e) => setType(e.target.value)}
+                        className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium appearance-none cursor-pointer"
+                      >
+                        {typeOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none">
+                        {selectedTypeOption && (
+                          <selectedTypeOption.icon className="w-5 h-5 text-gray-400" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Questions List */}
+            <motion.div
+              className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.3 }}
             >
-              <Plus className="w-5 h-5" />
-              問題を追加する
-            </motion.button>
-          </motion.div>
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
+                    <CheckCircle className="w-6 h-6 text-white" />
+                  </div>
+                  <h2 className="text-2xl font-black text-gray-800">
+                    問題リスト
+                    <span className="text-lg text-sky-500 ml-2">
+                      ({questions.length}問)
+                    </span>
+                  </h2>
+                </div>
+              </div>
 
-          {/* Submit Button */}
-          <motion.button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-black text-xl py-5 rounded-2xl transition-all shadow-2xl flex items-center justify-center gap-3 disabled:cursor-not-allowed"
-            whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
-            whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.4 }}
-          >
-            {isSubmitting ? (
-              <>
-                <motion.div
-                  className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full"
-                  animate={{ rotate: 360 }}
-                  transition={{
-                    duration: 1,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }}
-                />
-                保存中...
-              </>
-            ) : (
-              <>
-                <Save className="w-6 h-6" />
-                クイズを公開する！
-              </>
-            )}
-          </motion.button>
-        </motion.form>
+              <div className="space-y-6">
+                <AnimatePresence mode="popLayout">
+                  {questions.map((q, index) => (
+                    <motion.div
+                      key={index}
+                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-2xl border-2 border-gray-200 relative"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: -100 }}
+                      transition={{ delay: index * 0.05 }}
+                    >
+                      {/* Question Number Badge */}
+                      <div className="absolute -top-3 -left-3 bg-gradient-to-br from-blue-500 to-cyan-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-black shadow-lg">
+                        Q{index + 1}
+                      </div>
+
+                      {/* Delete Button */}
+                      {questions.length > 1 && (
+                        <motion.button
+                          type="button"
+                          onClick={() => removeQuestion(index)}
+                          className="absolute -top-3 -right-3 bg-red-500 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-colors"
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </motion.button>
+                      )}
+
+                      <div className="space-y-4 mt-4">
+                        {/* Video Type Fields */}
+                        {type === "動画" ? (
+                          <div className="bg-white p-5 rounded-2xl border-2 border-blue-200">
+                            <label className="block text-sm font-bold text-blue-600 mb-3 flex items-center gap-2">
+                              <Video className="w-4 h-4" />
+                              YouTube リンクと再生区間
+                            </label>
+                            <input
+                              type="text"
+                              value={q.youtube_url}
+                              onChange={(e) =>
+                                updateQuestion(
+                                  index,
+                                  "youtube_url",
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="YouTube URL (例: https://youtu.be/...)"
+                              className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none transition-all mb-4"
+                            />
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-xs font-bold text-gray-600 mb-2 flex items-center gap-1">
+                                  <Clock className="w-3 h-3" />
+                                  開始時間（秒）
+                                </label>
+                                <input
+                                  type="number"
+                                  value={q.start_time || ""}
+                                  onChange={(e) =>
+                                    updateQuestion(
+                                      index,
+                                      "start_time",
+                                      Number(e.target.value),
+                                    )
+                                  }
+                                  placeholder="0"
+                                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none text-center font-bold"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-xs font-bold text-gray-600 mb-2 flex items-center gap-1">
+                                  <Clock className="w-3 h-3" />
+                                  終了時間（秒）
+                                </label>
+                                <input
+                                  type="number"
+                                  value={q.end_time || ""}
+                                  onChange={(e) =>
+                                    updateQuestion(
+                                      index,
+                                      "end_time",
+                                      Number(e.target.value),
+                                    )
+                                  }
+                                  placeholder="10"
+                                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none text-center font-bold"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          /* Image Upload Section */
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                              <ImageIcon className="w-4 h-4" />
+                              画像アップロードもしくはテキスト
+                            </label>
+
+                            {!q.image_text.startsWith("http") && (
+                              <label className="block mb-4 cursor-pointer">
+                                <div className="bg-sky-50 border-2 border-sky-200 border-dashed rounded-2xl px-6 py-8 hover:bg-sky-100 transition-all text-center">
+                                  <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2" />
+                                  <p className="font-bold text-sky-700 text-sm">
+                                    クリックして画像をアップロード
+                                  </p>
+                                  <p className="text-xs text-sky-500 mt-1">
+                                    または下にテキスト/絵文字を入力
+                                  </p>
+                                </div>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => handleImageUpload(index, e)}
+                                  disabled={q.isUploading}
+                                  className="hidden"
+                                />
+                              </label>
+                            )}
+
+                            <div className="min-h-32 flex items-center justify-center">
+                              {q.isUploading ? (
+                                <div className="text-center">
+                                  <motion.div
+                                    className="inline-block w-12 h-12 border-4 border-cyan-200 border-t-cyan-600 rounded-full mb-3"
+                                    animate={{ rotate: 360 }}
+                                    transition={{
+                                      duration: 1,
+                                      repeat: Infinity,
+                                      ease: "linear",
+                                    }}
+                                  />
+                                  <p className="text-sm text-cyan-600 font-bold">
+                                    アップロード中...
+                                  </p>
+                                </div>
+                              ) : q.image_text.startsWith("http") ? (
+                                <div className="relative group">
+                                  <img
+                                    src={q.image_text}
+                                    alt="preview"
+                                    className="max-w-xs max-h-48 rounded-2xl shadow-lg border-2 border-cyan-200"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateQuestion(index, "image_text", "")
+                                    }
+                                    className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <input
+                                  type="text"
+                                  value={q.image_text}
+                                  onChange={(e) =>
+                                    updateQuestion(
+                                      index,
+                                      "image_text",
+                                      e.target.value,
+                                    )
+                                  }
+                                  placeholder="問題を入力"
+                                  className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all text-3xl text-center"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Answer, Alt Answers, Hint */}
+                        <div className="grid md:grid-cols-3 gap-4">
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 mb-2">
+                              答え（正解）
+                            </label>
+                            <input
+                              type="text"
+                              value={q.answer}
+                              onChange={(e) =>
+                                updateQuestion(index, "answer", e.target.value)
+                              }
+                              placeholder="答えを入力"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 mb-2">
+                              別解（カンマ区切り）
+                            </label>
+                            <input
+                              type="text"
+                              value={q.alt_answers}
+                              onChange={(e) =>
+                                updateQuestion(
+                                  index,
+                                  "alt_answers",
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="別解１、別解２、。。。"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 mb-2 flex items-center gap-1">
+                              <Lightbulb className="w-3 h-3" />
+                              ヒント（任意）
+                            </label>
+                            <input
+                              type="text"
+                              value={q.hint}
+                              onChange={(e) =>
+                                updateQuestion(index, "hint", e.target.value)
+                              }
+                              placeholder="ヒントを入力"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+
+              {/* Add Question Button */}
+              <motion.button
+                type="button"
+                onClick={addQuestion}
+                className="mt-6 w-full bg-sky-50 hover:bg-sky-100 border-2 border-dashed border-sky-200 text-sky-700 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Plus className="w-5 h-5" />
+                問題を追加する
+              </motion.button>
+            </motion.div>
+
+            {/* Submit Button */}
+            <motion.button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-black text-xl py-5 rounded-2xl transition-all shadow-2xl flex items-center justify-center gap-3 disabled:cursor-not-allowed"
+              whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
+              whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.4 }}
+            >
+              {isSubmitting ? (
+                <>
+                  <motion.div
+                    className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full"
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 1,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                  />
+                  保存中...
+                </>
+              ) : (
+                <>
+                  <Save className="w-6 h-6" />
+                  クイズを公開する！
+                </>
+              )}
+            </motion.button>
+          </motion.form>
+        )}
       </main>
       <CustomAlert
         isOpen={alertConfig.isOpen}

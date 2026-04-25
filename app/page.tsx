@@ -96,10 +96,12 @@ export default function Home() {
               <Brain className="w-8 h-8 text-white" />
             </motion.div>
             <div>
-              <h1 className="text-3xl font-black text-white tracking-tight">
+              <h1 className="text-xl sm:text-3xl font-black text-white tracking-tight">
                 Mudai
               </h1>
-              <p className="text-white/80 text-xs font-medium">Quiz Platform</p>
+              <p className="text-sm sm:text-base text-white/80 text-xs font-medium">
+                Quiz Platform
+              </p>
             </div>
           </div>
 
@@ -177,7 +179,7 @@ export default function Home() {
             </div>
           ) : (
             <Link href="/login">
-              <motion.div className="bg-white text-cyan-600 px-6 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg">
+              <motion.div className="text-sm sm:text-base bg-white text-cyan-600 px-6 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg">
                 ログイン / 登録
               </motion.div>
             </Link>
@@ -197,18 +199,18 @@ export default function Home() {
           >
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full mb-6 border border-white/30">
               <Sparkles className="w-4 h-4 text-yellow-300" />
-              <span className="text-white text-sm font-semibold">
+              <span className="text-sm sm:text-base text-white text-sm font-semibold">
                 みんなで楽しむクイズプラットフォーム
               </span>
             </div>
-            <h2 className="text-6xl md:text-8xl font-black text-white mb-6 tracking-tight leading-tight">
+            <h2 className="text-5xl md:text-8xl font-black text-white mb-6 tracking-tight leading-tight">
               知識を競い合う
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-sky-200 to-white">
                 新しい体験
               </span>
             </h2>
-            <p className="text-xl text-white/90 font-medium max-w-2xl mx-auto">
+            <p className="text-sm sm:text-xl text-white/90 font-medium max-w-2xl mx-auto">
               友達とクイズを作って、解いて、ランキングで競い合おう
             </p>
           </motion.div>
@@ -226,10 +228,10 @@ export default function Home() {
                 <div className="bg-gradient-to-br from-blue-500 to-cyan-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
                   <Trophy className="w-8 h-8 text-white" />
                 </div>
-                <h3 className="text-3xl font-black text-gray-800 mb-3">
+                <h3 className="text-2xl sm:text-3xl font-black text-gray-800 mb-3">
                   クイズを始める
                 </h3>
-                <p className="text-gray-600 font-medium mb-6">
+                <p className="text-sm sm:text-base text-gray-600 font-medium mb-6">
                   様々なクイズに挑戦してハイスコアを目指そう
                 </p>
                 <div className="flex items-center text-cyan-600 font-bold group-hover:gap-3 gap-2 transition-all">
@@ -255,10 +257,10 @@ export default function Home() {
                 <div className="bg-gradient-to-br from-sky-500 to-indigo-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
                   <Sparkles className="w-8 h-8 text-white" />
                 </div>
-                <h3 className="text-3xl font-black text-gray-800 mb-3">
+                <h3 className="text-2xl sm:text-3xl font-black text-gray-800 mb-3">
                   クイズを作る
                 </h3>
-                <p className="text-gray-600 font-medium mb-6">
+                <p className="text-sm sm:text-base text-gray-600 font-medium mb-6">
                   オリジナルクイズを作成してみんなにシェアしよう
                 </p>
                 <div className="flex items-center text-sky-600 font-bold group-hover:gap-3 gap-2 transition-all">

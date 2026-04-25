@@ -263,13 +263,13 @@ export default function LoginPage() {
                         ニックネーム
                       </label>
                       <div className="relative">
-                        <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700/70" />
+                        <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-700/70" />
                         <input
                           type="text"
                           value={nickname}
                           onChange={(e) => setNickname(e.target.value)}
                           placeholder="省略時はメールアドレスを使用"
-                          className="w-full bg-white border-2 border-sky-200 focus:border-sky-500 rounded-xl py-3 pl-12 pr-4 outline-none transition-all font-medium text-sm text-gray-700"
+                          className="w-full bg-white border-2 border-sky-200 focus:border-sky-500 rounded-xl py-3 pl-8 sm:pl-10 pr-4 outline-none transition-all font-medium text-xs sm:text-sm text-gray-700"
                         />
                       </div>
                     </div>
@@ -285,14 +285,14 @@ export default function LoginPage() {
                 メールアドレス
               </label>
               <div className="relative">
-                <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-5 sm:w-5 sm:h-5 text-gray-400" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="example@email.com"
                   required
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-500 focus:bg-white rounded-xl py-3.5 pl-12 pr-4 outline-none transition-all font-medium text-gray-700"
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-500 focus:bg-white rounded-xl py-3.5 pl-8 sm:pl-10 pr-4 outline-none transition-all font-medium text-gray-700"
                 />
               </div>
             </div>
@@ -304,14 +304,14 @@ export default function LoginPage() {
                 パスワード
               </label>
               <div className="relative">
-                <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 focus:bg-white rounded-xl py-3.5 pl-12 pr-4 outline-none transition-all font-medium text-gray-700"
+                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 focus:bg-white rounded-xl py-3.5 pl-8 sm:pl-10 pr-4 outline-none transition-all font-medium text-gray-700"
                 />
               </div>
             </div>
