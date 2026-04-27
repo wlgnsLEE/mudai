@@ -266,11 +266,11 @@ export default function SettingsPage() {
         </div>
       </motion.header>
 
-      <main className="relative z-10 px-6 pb-20">
+      <main className="relative z-10 px-4 sm:px-6 pb-20">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Profile Section */}
           <motion.div
-            className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+            className="bg-white/95 backdrop-blur-xl rounded-3xl p-5 sm:p-8 shadow-2xl border border-white/50"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1 }}
@@ -351,7 +351,7 @@ export default function SettingsPage() {
 
           {/* Account Security Section */}
           <motion.div
-            className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+            className="bg-white/95 backdrop-blur-xl rounded-3xl p-5 sm:p-8 shadow-2xl border border-white/50"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.2 }}
@@ -372,7 +372,7 @@ export default function SettingsPage() {
                   <Mail className="w-4 h-4" />
                   メールアドレス
                 </label>
-                <div className="flex gap-3 relative">
+                <div className="flex gap-2 sm:gap-3 relative">
                   <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600/70" />
                   <input
                     type="email"
@@ -398,7 +398,7 @@ export default function SettingsPage() {
                   <Lock className="w-4 h-4" />
                   新しいパスワード
                 </label>
-                <div className="flex gap-3 relative">
+                <div className="flex gap-2 sm:gap-3 relative">
                   <ChevronRight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600/70" />
                   <input
                     type="password"

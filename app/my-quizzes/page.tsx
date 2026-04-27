@@ -333,8 +333,7 @@ export default function MyQuizzesPage() {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 20 }}
-                      transition={{ delay: index * 0.05 }}
-                      whileHover={{ y: -4 }}
+                      whileHover={{ y: -6 }}
                       layout
                     >
                       <div className="flex flex-col md:flex-row md:items-center md:justify-between p-6 gap-4">

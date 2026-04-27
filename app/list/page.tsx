@@ -40,7 +40,15 @@ type Quiz = {
 };
 
 export default function QuizList() {
-  const TAG_LIST = ["게임", "방송", "만화", "상식", "인물", "스포츠", "병맛"];
+  const TAG_LIST = [
+    "ゲーム",
+    "放送",
+    "漫画",
+    "常識",
+    "人物",
+    "スポーツ",
+    "ネタ",
+  ];
 
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("すべて");
