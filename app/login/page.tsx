@@ -68,7 +68,7 @@ export default function LoginPage() {
     }
   };
 
-  // 🚀 핵심 로그인 & 회원가입 로직 (에러 핸들링까지 100% 완벽 유지)
+  // 핵심 로그인 & 회원가입 로직 (에러 핸들링까지 100% 완벽 유지)
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -156,6 +156,28 @@ export default function LoginPage() {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  // 소셜 로그인 실행 함수 (기존 코드의 handleAuth 밑에 추가!)
+  const handleOAuthLogin = async (provider: "google" | "apple" | "twitter") => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: provider,
+        options: {
+          // 인증이 끝나면 다시 돌아올 페이지 (우리는 홈 화면으로 쏨!)
+          redirectTo: `${window.location.origin}/`,
+        },
+      });
+
+      if (error) throw error;
+    } catch (error: any) {
+      console.error("Social login error:", error);
+      showAlert({
+        title: "エラー",
+        message: error.message || "ソーシャルログインに失敗しました。",
+        type: "error",
+      });
     }
   };
 
@@ -349,6 +371,45 @@ export default function LoginPage() {
                 </>
               )}
             </motion.button>
+
+            {/* Social Login */}
+            <div className="mt-6">
+              <div className="relative flex items-center py-2">
+                <div className="flex-grow border-t border-gray-200"></div>
+                <span className="flex-shrink-0 mx-4 text-gray-400 text-xs font-bold">
+                  またはソーシャルアカウントで
+                </span>
+                <div className="flex-grow border-t border-gray-200"></div>
+              </div>
+
+              <div className="flex flex-col gap-3 mt-4">
+                {/* 🔴 구글 로그인 */}
+                <button
+                  type="button"
+                  onClick={() => handleOAuthLogin("google")}
+                  className="flex items-center justify-center gap-3 w-full bg-white border border-gray-200 text-gray-700 font-bold py-3.5 rounded-xl shadow-sm hover:bg-gray-50 transition-all cursor-pointer"
+                >
+                  <img
+                    src="https://www.svgrepo.com/show/475656/google-color.svg"
+                    className="w-5 h-5"
+                    alt="Google"
+                  />
+                  Googleで続ける
+                </button>
+
+                {/* ✖️ X (Twitter) 로그인 */}
+                <button
+                  type="button"
+                  onClick={() => handleOAuthLogin("twitter")}
+                  className="flex items-center justify-center gap-3 w-full bg-[#000000] text-white font-bold py-3.5 rounded-xl shadow-sm hover:bg-gray-800 transition-all cursor-pointer"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 24.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                  X (Twitter)で続ける
+                </button>
+              </div>
+            </div>
 
             {/* Toggle Login/Signup */}
             <div className="text-center pt-4 mt-2 border-t border-gray-100">
