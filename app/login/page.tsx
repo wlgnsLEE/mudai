@@ -160,7 +160,7 @@ export default function LoginPage() {
   };
 
   // 소셜 로그인 실행 함수 (기존 코드의 handleAuth 밑에 추가!)
-  const handleOAuthLogin = async (provider: "google" | "apple" | "twitter") => {
+  const handleOAuthLogin = async (provider: "google" | "apple" | "x") => {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: provider,
@@ -400,7 +400,7 @@ export default function LoginPage() {
                 {/* ✖️ X (Twitter) 로그인 */}
                 <button
                   type="button"
-                  onClick={() => handleOAuthLogin("twitter")}
+                  onClick={() => handleOAuthLogin("x")}
                   className="flex items-center justify-center gap-3 w-full bg-[#000000] text-white font-bold py-3.5 rounded-xl shadow-sm hover:bg-gray-800 transition-all cursor-pointer"
                 >
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
