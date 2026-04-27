@@ -12,13 +12,17 @@ import {
   Settings,
   BookOpen,
   ChevronDown,
+  LogIn,
+  Menu,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
-import { CustomAlert } from "../components/custom_alert";
+import { CustomAlert } from "@/components/custom_alert";
+import NicknameModal from "@/components/nickname_modal";
 
 export default function Home() {
   const [user, setUser] = useState<any>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false); // 메뉴 열림 상태 추가
+  const [showNicknameModal, setShowNicknameModal] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const [alertConfig, setAlertConfig] = useState({
@@ -42,6 +46,10 @@ export default function Home() {
           .eq("id", session.user.id)
           .single();
         setUser({ ...session.user, profile });
+
+        if (profile && !profile.is_initial_setup) {
+          setShowNicknameModal(true);
+        }
       }
     };
     getProfile();
@@ -77,6 +85,18 @@ export default function Home() {
     });
   };
 
+  const handleNicknameComplete = (newNickname: string) => {
+    setUser((prev: any) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        nickname: newNickname,
+        is_initial_setup: true,
+      },
+    }));
+    setShowNicknameModal(false); // 모달 닫기
+  };
+
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500">
       {/* Header Navigation */}
@@ -107,36 +127,25 @@ export default function Home() {
 
           {user ? (
             <div className="relative" ref={menuRef}>
-              {/* 🚀 프로필 사진 버튼 (모바일에서는 이것만 보임) */}
+              {/* 메뉴 버튼 (모바일에서는 이것만 보임) */}
               <motion.div
-                className="flex items-center gap-2 bg-white/20 backdrop-blur-lg p-1.5 sm:px-5 sm:py-3 rounded-full border border-white/30 cursor-pointer"
+                className="flex items-center justify-center gap-3 bg-white backdrop-blur-lg p-2.5 sm:p-2 sm:px-5 sm:py-3 rounded-full border border-white/30 cursor-pointer shadow-2xl"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                whileHover={{ scale: 1.02 }}
+                whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.98 }}
               >
-                {user.profile?.avatar_url ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={user.profile.avatar_url}
-                    alt="profile"
-                    className="w-10 h-10 rounded-full object-cover border-2 border-white/50"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-white/30 flex items-center justify-center border-2 border-white/50">
-                    <span className="text-xl">👤</span>
-                  </div>
-                )}
+                <Menu className="w-7 h-7 sm:w-8 sm:h-8 object-cover text-slate-700" />
 
                 {/* 데스크톱에서만 보이는 닉네임과 화살표 */}
-                <span className="font-bold text-white hidden sm:block">
+                <span className="font-bold text-slate-700 hidden sm:block">
                   {user.profile?.nickname || user.email?.split("@")[0]} 님
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-white transition-transform hidden sm:block ${isMenuOpen ? "rotate-180" : ""}`}
+                  className={`w-4 h-4 text-slate-700 transition-transform hidden sm:block ${isMenuOpen ? "rotate-180" : ""}`}
                 />
               </motion.div>
 
-              {/* 🚀 드롭다운 메뉴 (모바일/데스크톱 공용) */}
+              {/* 드롭다운 메뉴 (모바일/데스크톱 공용) */}
               <AnimatePresence>
                 {isMenuOpen && (
                   <motion.div
@@ -156,7 +165,7 @@ export default function Home() {
                           <span>マイクイズ</span>
                         </div>
                       </Link>
-                      <Link
+                      {/* <Link
                         href="/settings"
                         onClick={() => setIsMenuOpen(false)}
                       >
@@ -164,7 +173,7 @@ export default function Home() {
                           <Settings className="w-4 h-4 text-gray-500" />
                           <span>設定</span>
                         </div>
-                      </Link>
+                      </Link> */}
                       <button
                         onClick={handleLogout}
                         className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-200 rounded-xl transition-colors cursor-pointer"
@@ -179,8 +188,11 @@ export default function Home() {
             </div>
           ) : (
             <Link href="/login">
-              <motion.div className="text-sm sm:text-base bg-white text-cyan-600 px-6 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg">
-                ログイン / 登録
+              <motion.div className="group flex items-center justify-center text-base sm:text-lg bg-white text-cyan-600 px-6 py-3 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg gap-2 overflow-hidden">
+                <LogIn className="w-5 h-5 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[2.5em] group-hover:scale-160" />
+                <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-x-[7em]">
+                  ログイン
+                </span>
               </motion.div>
             </Link>
           )}
@@ -222,7 +234,7 @@ export default function Home() {
                 className="group relative bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl overflow-hidden"
                 initial={{ x: -50, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                whileHover={{ y: -8, scale: 1.02 }}
+                whileHover={{ y: -8, scale: 1.04 }}
                 whileTap={{ scale: 0.98 }}
               >
                 <div className="bg-gradient-to-br from-blue-500 to-cyan-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
@@ -251,7 +263,7 @@ export default function Home() {
                 className="group relative bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl overflow-hidden "
                 initial={{ x: 50, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                whileHover={{ y: -8, scale: 1.02 }}
+                whileHover={{ y: -8, scale: 1.04 }}
                 whileTap={{ scale: 0.98 }}
               >
                 <div className="bg-gradient-to-br from-sky-500 to-indigo-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform">
@@ -306,7 +318,7 @@ export default function Home() {
           </motion.div>
 
           {/* Login CTA for non-logged users */}
-          {!user && (
+          {/* {!user && (
             <motion.div
               className="mt-12 text-center"
               initial={{ opacity: 0 }}
@@ -324,9 +336,17 @@ export default function Home() {
                 </Link>
               </div>
             </motion.div>
-          )}
+          )} */}
         </div>
       </main>
+
+      {user && (
+        <NicknameModal
+          isOpen={showNicknameModal}
+          userId={user.id}
+          onComplete={handleNicknameComplete}
+        />
+      )}
       {/* Footer decorative element */}
       {/* <motion.div
         className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r rom-cyan-300 via-blue-300 to-indigo-300"

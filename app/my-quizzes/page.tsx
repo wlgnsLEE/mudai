@@ -266,7 +266,7 @@ export default function MyQuizzesPage() {
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-black px-8 py-4 rounded-xl transition-all shadow-lg"
                 >
                   <Plus className="w-5 h-5" />
-                  <span>最初のクイズを作る (첫 퀴즈 만들기)</span>
+                  <span>最初のクイズを作る</span>
                   <Sparkles className="w-5 h-5" />
                 </Link>
               </motion.div>
