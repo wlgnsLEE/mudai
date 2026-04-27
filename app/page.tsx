@@ -14,6 +14,7 @@ import {
   ChevronDown,
   LogIn,
   Menu,
+  User,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { CustomAlert } from "@/components/custom_alert";
@@ -134,11 +135,11 @@ export default function Home() {
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Menu className="w-7 h-7 sm:w-8 sm:h-8 object-cover text-slate-700" />
+                <Menu className="w-7 h-7 sm:w-8 sm:h-8 object-cover text-cyan-600 sm:text-slate-700" />
 
                 {/* 데스크톱에서만 보이는 닉네임과 화살표 */}
                 <span className="font-bold text-slate-700 hidden sm:block">
-                  {user.profile?.nickname || user.email?.split("@")[0]} 님
+                  {user.profile?.nickname}
                 </span>
                 <ChevronDown
                   className={`w-4 h-4 text-slate-700 transition-transform hidden sm:block ${isMenuOpen ? "rotate-180" : ""}`}
@@ -156,6 +157,13 @@ export default function Home() {
                     transition={{ duration: 0.2 }}
                   >
                     <div className="p-2 space-y-1">
+                      <div className="block sm:hidden flex items-center gap-3 px-4 py-1.5 text-sm font-bold text-gray-700 rounded-xl transition-colors">
+                        <User className="w-4 h-4 text-gray-500" />
+                        <span>{user.profile?.nickname}</span>
+                      </div>
+
+                      <div className="block sm:hidden flex-grow border-t border-gray-400 mx-2"></div>
+
                       <Link
                         href="/my-quizzes"
                         onClick={() => setIsMenuOpen(false)}

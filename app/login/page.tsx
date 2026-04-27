@@ -52,12 +52,25 @@ export default function LoginPage() {
   const handleOAuthLogin = async (
     provider: "google" | "apple" | "x" | "custom:line",
   ) => {
+    let additionalQueryParams = {};
+
+    if (provider === "google") {
+      // 구글: 강제로 계정 선택 화면을 띄우도록 명령
+      additionalQueryParams = {
+        prompt: "select_account",
+      };
+    } else if (provider === "x") {
+      // X(트위터)에게 강제 로그인을 요청해 보는 파라미터 (최신 버전에선 무시될 확률이 있음)
+      additionalQueryParams = { force_login: "true" };
+    }
+
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: provider,
         options: {
           // 인증이 끝나면 다시 돌아올 페이지 (우리는 홈 화면으로 쏨!)
           redirectTo: `${window.location.origin}/`,
+          queryParams: additionalQueryParams,
         },
       });
 
@@ -147,24 +160,32 @@ export default function LoginPage() {
               </button>
 
               {/* ✖️ X (Twitter) 로그인 */}
-              <button
-                type="button"
-                onClick={() => handleOAuthLogin("x")}
-                className="flex items-center justify-center gap-3 w-full bg-[#000000] text-white font-bold py-3.5 rounded-xl shadow-sm hover:bg-gray-800 transition-all cursor-pointer"
-              >
-                <img
-                  src="/logos/x_base.png"
-                  alt="X Logo"
-                  className="w-6.5 h-6.5 object-cover block group-hover:hidden"
-                />
-                Xで続ける
-              </button>
+              <div className="relative group w-full">
+                <button
+                  type="button"
+                  onClick={() => handleOAuthLogin("x")}
+                  className="flex items-center justify-center gap-3 w-full bg-[#000000] text-white font-bold py-3.5 rounded-xl shadow-sm hover:bg-gray-800 transition-all cursor-pointer"
+                >
+                  <img
+                    src="/logos/x_base.png"
+                    alt="X Logo"
+                    className="w-6.5 h-6.5 object-cover block"
+                  />
+                  Xで続ける
+                </button>
+
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-max px-3 py-2 bg-gray-700 text-white text-[11px] font-bold rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 pointer-events-none shadow-xl">
+                  別のアカウントを使用する場合は、先にブラウザでXからログアウトしてください。
+                  {/* 말풍선 아래쪽 뾰족한 꼬리 부분 */}
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-gray-700"></div>
+                </div>
+              </div>
 
               <button
                 type="button"
                 // 🚀 TS 에러를 막기 위해 'custom:line' as any 로 처리
                 onClick={() => handleOAuthLogin("custom:line" as any)}
-                className="group flex items-center justify-center gap-3 w-full bg-[#06C755] text-white font-bold py-1.5 rounded-xl shadow-sm hover:bg-[#05b34d] transition-all cursor-pointer"
+                className="group flex items-center justify-center gap-3 w-full bg-[#06C755] text-white font-bold py-1.5 rounded-xl shadow-sm hover:bg-[#05b34d] transition-all duration-0 cursor-pointer"
               >
                 {/* 라인 로고 (SVG) */}
                 <img

@@ -232,12 +232,12 @@ export default function MyQuizzesPage() {
       </motion.header>
 
       {/* Main Content */}
-      <main className="relative z-10 px-6 pb-20">
+      <main className="relative z-10 px-4 sm:px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           {quizzes.length === 0 ? (
             // 🎨 만든 퀴즈가 없을 때 화면
             <motion.div
-              className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-16 text-center"
+              className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-14 sm:p-16 text-center"
               initial={{ y: 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.2 }}
@@ -250,10 +250,10 @@ export default function MyQuizzesPage() {
               >
                 <BookOpen className="w-12 h-12 text-sky-500" />
               </motion.div>
-              <h2 className="text-2xl font-black text-gray-800 mb-3">
+              <h2 className="text-xl sm:text-2xl font-black text-gray-800 mb-3">
                 まだ作成したクイズがありません
               </h2>
-              <p className="text-gray-600 font-medium mb-8">
+              <p className="text-sm text:base text-gray-600 font-medium mb-8">
                 最初のクイズを作成して、みんなとシェアしましょう！
               </p>
 
@@ -265,9 +265,11 @@ export default function MyQuizzesPage() {
                   href="/create"
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-black px-8 py-4 rounded-xl transition-all shadow-lg"
                 >
-                  <Plus className="w-5 h-5" />
-                  <span>最初のクイズを作る</span>
-                  <Sparkles className="w-5 h-5" />
+                  <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span className="text-sm sm:text-base">
+                    最初のクイズを作る
+                  </span>
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Link>
               </motion.div>
             </motion.div>
