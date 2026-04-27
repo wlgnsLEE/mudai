@@ -131,10 +131,27 @@ export default function CreateQuizPage() {
           },
         );
       } else {
-        const userEmail = session.user.email || "";
-        const defaultNickname = userEmail.split("@")[0];
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("nickname")
+          .eq("id", session.user.id)
+          .single();
 
-        setAuthor(defaultNickname);
+        // 프로필에 닉네임이 있으면 그걸 쓰고, 없으면 이메일 앞부분 사용
+        if (profile && profile.nickname) {
+          setAuthor(profile.nickname);
+        } else {
+          showAlert(
+            "エラー",
+            "サーバとの通信中にエラーが発生しました",
+            "error",
+            () => {
+              closeAlert();
+              router.push("../");
+            },
+          );
+        }
+
         setUserId(session.user.id);
         setIsCheckingAuth(false);
       }
