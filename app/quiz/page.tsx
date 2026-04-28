@@ -288,7 +288,7 @@ function QuizContent() {
     const katakanaStr = str.replace(/[\u3041-\u3096]/g, (match) =>
       String.fromCharCode(match.charCodeAt(0) + 0x60),
     );
-    return katakanaStr.toLowerCase().trim();
+    return katakanaStr.toLowerCase().trim().replace(/[。.]/g, "");
   };
 
   const goToNextQuestion = () => {
