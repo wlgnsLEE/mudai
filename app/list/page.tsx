@@ -738,7 +738,7 @@ export default function QuizList() {
                       type="text"
                       value={qsArtist}
                       onChange={(e) => setQsArtist(e.target.value)}
-                      placeholder="例: 米津玄師, YOASOBI..."
+                      placeholder="例: 米津玄師, Vaundy..."
                       className="w-full text-sm sm:text-base bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none font-medium transition-all"
                     />
                   </div>

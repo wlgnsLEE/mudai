@@ -303,7 +303,7 @@ function QuizContent() {
     }
   };
 
-  const checkAnswer = () => {
+  const checkAnswer = async () => {
     if (!userInput) return;
 
     const currentQuestion = activeQuestions[currentIndex];
@@ -314,10 +314,40 @@ function QuizContent() {
       ? currentQuestion.alt_answers.split(",").map((a) => normalizeAnswer(a))
       : [];
 
-    if (
+    let isCorrect =
       normalizedInput === normalizedMainAnswer ||
-      altAnswersArray.includes(normalizedInput)
-    ) {
+      altAnswersArray.includes(normalizedInput);
+
+    // 🚀 2차 검사: 한자 등이 섞여서 1차에서 틀렸다면 백엔드 번역기 찬스 사용!
+    if (!isCorrect) {
+      try {
+        const BACKEND_URL =
+          process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+        const response = await fetch(`${BACKEND_URL}/api/normalize`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: userInput }),
+        });
+
+        const data = await response.json();
+
+        // 서버가 "히라가나"로 바꿔준 발음을 프론트엔드 룰("가타카나")에 맞게 한 번 더 변환
+        if (data.status === "success" && data.normalized) {
+          const backendNormalized = normalizeAnswer(data.normalized);
+
+          if (
+            backendNormalized === normalizedMainAnswer ||
+            altAnswersArray.includes(backendNormalized)
+          ) {
+            isCorrect = true; // 발음이 일치하면 정답 인정!
+          }
+        }
+      } catch (error) {
+        console.error("error-normalize(back):", error);
+      }
+    }
+
+    if (isCorrect) {
       setFeedback("正解！🎉");
       const newCombo = combo + 1;
       setCombo(newCombo);
