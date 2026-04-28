@@ -550,8 +550,10 @@ function QuizContent() {
           exit={{ scale: 1.5, opacity: 0 }}
           key={countdown}
         >
-          <div className="text-[200px] font-black drop-shadow-2xl bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 text-transparent bg-clip-text">
-            {countdown}
+          <div className="drop-shadow-2xl flex justify-center items-center">
+            <span className="text-[200px] font-black bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 text-transparent bg-clip-text">
+              {countdown}
+            </span>
           </div>
         </motion.div>
       </div>
