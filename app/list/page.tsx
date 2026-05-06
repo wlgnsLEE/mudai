@@ -243,7 +243,7 @@ export default function QuizList() {
           answer: track.snippet.title,
           alt_answers: track.alt_answers || "",
           image_text: "🎵 曲のタイトルを当ててください！",
-          hint: qsArtist,
+          hint: null,
         };
       });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, Suspense, use } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -28,6 +28,7 @@ import {
   Check,
   ArrowRightFromLine,
   CornerDownRight,
+  RefreshCcw,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/loader";
@@ -69,7 +70,9 @@ function QuizContent() {
   const [audioTimeLeft, setAudioTimeLeft] = useState<number>(0);
   const [activeQuestions, setActiveQuestions] = useState<Question[]>([]);
 
-  // 🚀 유튜브 조종을 위한 상태들
+  const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
+
+  // 유튜브 조종을 위한 상태들
   const [ytPlayer, setYtPlayer] = useState<any>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -306,6 +309,8 @@ function QuizContent() {
   const checkAnswer = async () => {
     if (!userInput) return;
 
+    setIsCheckingAnswer(true);
+
     const currentQuestion = activeQuestions[currentIndex];
     const normalizedInput = normalizeAnswer(userInput);
     const normalizedMainAnswer = normalizeAnswer(currentQuestion.answer);
@@ -357,6 +362,8 @@ function QuizContent() {
       setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
       setCombo(0);
     }
+
+    setIsCheckingAnswer(false);
   };
 
   const handleStartQuiz = () => {
@@ -1015,12 +1022,23 @@ function QuizContent() {
               <motion.button
                 onClick={checkAnswer}
                 disabled={!userInput}
-                className="group w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:from-gray-300 disabled:to-gray-400 text-white font-semibold hover:font-black text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 disabled:cursor-not-allowed"
-                whileHover={{ scale: userInput ? 1.02 : 1 }}
-                whileTap={{ scale: userInput ? 0.98 : 1 }}
+                className={`group w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:from-gray-300 disabled:to-gray-400 text-white font-semibold hover:font-black text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 disabled:cursor-not-allowed ${isCheckingAnswer ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`}
+                whileHover={{
+                  scale: userInput || !isCheckingAnswer ? 1.02 : 1,
+                }}
+                whileTap={{ scale: userInput || !isCheckingAnswer ? 0.98 : 1 }}
               >
-                <CornerDownRight className="w-6 h-6 group-hover:stroke-4" />
-                解答する
+                {isCheckingAnswer ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <RefreshCcw className="w-6 h-6 animate-spin" />
+                    処理中...
+                  </span>
+                ) : (
+                  <span className="flex items-center justify-center gap-2">
+                    <CornerDownRight className="w-6 h-6 group-hover:stroke-4" />
+                    解答する
+                  </span>
+                )}
               </motion.button>
             )}
           </div>

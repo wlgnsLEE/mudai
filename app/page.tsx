@@ -36,29 +36,66 @@ export default function Home() {
   const closeAlert = () => setAlertConfig({ ...alertConfig, isOpen: false });
 
   useEffect(() => {
-    const getProfile = async () => {
+    // const getProfile = async () => {
+    //   const {
+    //     data: { session },
+    //   } = await supabase.auth.getSession();
+    //   if (session) {
+    //     const { data: profile } = await supabase
+    //       .from("profiles")
+    //       .select("*")
+    //       .eq("id", session.user.id)
+    //       .single();
+    //     setUser({ ...session.user, profile });
+
+    //     if (profile && !profile.is_initial_setup) {
+    //       setShowNicknameModal(true);
+    //     }
+    //   }
+    // };
+    // getProfile();
+
+    // const {
+    //   data: { subscription },
+    // } = supabase.auth.onAuthStateChange((_event, session) => {
+    //   setUser(session?.user ?? null);
+    // });
+
+    // 1. 유저 정보와 프로필(닉네임)을 합쳐서 저장하는 함수
+    const fetchAndSetProfile = async (sessionUser: any) => {
+      if (!sessionUser) {
+        setUser(null);
+        return;
+      }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", sessionUser.id)
+        .single();
+
+      setUser({ ...sessionUser, profile });
+
+      if (profile && !profile.is_initial_setup) {
+        setShowNicknameModal(true);
+      }
+    };
+
+    // 2. 처음 페이지가 켜졌을 때 세션 확인 후 함수 실행
+    const initProfile = async () => {
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      if (session) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", session.user.id)
-          .single();
-        setUser({ ...session.user, profile });
-
-        if (profile && !profile.is_initial_setup) {
-          setShowNicknameModal(true);
-        }
-      }
+      fetchAndSetProfile(session?.user);
     };
-    getProfile();
+    initProfile();
 
+    // 3. 다른 탭에 갔다가 돌아올 때 (포커스 변경) 실행
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      // 이제 단순히 setUser(session?.user)를 하는 게 아니라, 프로필까지 싹 다시 가져옴!
+      fetchAndSetProfile(session?.user);
     });
 
     // 🚀 메뉴 바깥 클릭 시 닫히는 기능 추가
