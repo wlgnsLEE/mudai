@@ -222,7 +222,7 @@ export default function MyQuizzesPage() {
               href="/"
               className="group overflow-hidden flex items-center gap-2 bg-white backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all"
             >
-              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.5em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
+              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3.5em] sm:group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
               <span className="hidden sm:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
                 ホームへ戻る
               </span>

@@ -29,6 +29,10 @@ import {
   ArrowRightFromLine,
   CornerDownRight,
   RefreshCcw,
+  Meh,
+  Wand,
+  Wand2,
+  WandSparkles,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/loader";
@@ -366,6 +370,11 @@ function QuizContent() {
     setIsCheckingAnswer(false);
   };
 
+  const passCurrentQuestion = async () => {
+    setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
+    setCombo(0);
+  };
+
   const handleStartQuiz = () => {
     const shuffled = [...questions].sort(() => 0.5 - Math.random());
     const selected = shuffled.slice(0, selectedCount);
@@ -444,7 +453,7 @@ function QuizContent() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.98 }}
           >
-            <ArrowLeft className="w-5 h-5 text-slate-700 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.0em] group-hover:scale-160 group-hover:stroke-3" />
+            <ArrowLeft className="w-5 h-5 text-slate-700 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3.0em] group-hover:scale-160 group-hover:stroke-3" />
             <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
               一覧に戻る
             </span>
@@ -739,7 +748,7 @@ function QuizContent() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[1.5em] group-hover:scale-160 group-hover:fill-current" />
+            <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[1.5em] group-hover:scale-160 group-hover:fill-current" />
             <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
               戻る
             </span>
@@ -1019,27 +1028,47 @@ function QuizContent() {
                 )}
               </motion.button>
             ) : (
-              <motion.button
-                onClick={checkAnswer}
-                disabled={!userInput}
-                className={`group w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:from-gray-300 disabled:to-gray-400 text-white font-semibold hover:font-black text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 disabled:cursor-not-allowed ${isCheckingAnswer ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`}
-                whileHover={{
-                  scale: userInput || !isCheckingAnswer ? 1.02 : 1,
-                }}
-                whileTap={{ scale: userInput || !isCheckingAnswer ? 0.98 : 1 }}
-              >
-                {isCheckingAnswer ? (
+              <div className="flex gap-2.5">
+                <motion.button
+                  onClick={passCurrentQuestion}
+                  className={`group w-1/3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold hover:font-black text-base sm:text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 ${isCheckingAnswer ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`}
+                  whileHover={{
+                    scale: userInput || !isCheckingAnswer ? 1.02 : 1,
+                  }}
+                  whileTap={{
+                    scale: userInput || !isCheckingAnswer ? 0.98 : 1,
+                  }}
+                >
                   <span className="flex items-center justify-center gap-2">
-                    <RefreshCcw className="w-6 h-6 animate-spin" />
-                    処理中...
+                    <WandSparkles className="w-6 h-6" />
+                    パス！
                   </span>
-                ) : (
-                  <span className="flex items-center justify-center gap-2">
-                    <CornerDownRight className="w-6 h-6 group-hover:stroke-4" />
-                    解答する
-                  </span>
-                )}
-              </motion.button>
+                </motion.button>
+
+                <motion.button
+                  onClick={checkAnswer}
+                  disabled={!userInput}
+                  className={`group w-2/3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:from-gray-300 disabled:to-gray-400 text-white font-semibold hover:font-black text-base sm:text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 disabled:cursor-not-allowed ${isCheckingAnswer ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`}
+                  whileHover={{
+                    scale: userInput || !isCheckingAnswer ? 1.02 : 1,
+                  }}
+                  whileTap={{
+                    scale: userInput || !isCheckingAnswer ? 0.98 : 1,
+                  }}
+                >
+                  {isCheckingAnswer ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <RefreshCcw className="w-6 h-6 animate-spin" />
+                      処理中...
+                    </span>
+                  ) : (
+                    <span className="flex items-center justify-center gap-2">
+                      <CornerDownRight className="w-6 h-6 group-hover:stroke-3" />
+                      解答する
+                    </span>
+                  )}
+                </motion.button>
+              </div>
             )}
           </div>
         </motion.div>

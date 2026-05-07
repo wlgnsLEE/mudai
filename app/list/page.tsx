@@ -182,7 +182,7 @@ export default function QuizList() {
         process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
       const url = `${BACKEND_URL}/api/search?artist=${encodeURIComponent(
         artist,
-      )}&limit=150`;
+      )}&limit=80`;
       const response = await fetch(url);
       const data = await response.json();
 
@@ -321,7 +321,7 @@ export default function QuizList() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.5em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
+              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3.5em] sm:group-hover:rotate-360 sm:group-hover:scale-160 group-hover:fill-current" />
 
               <span className="hidden sm:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
                 ホームへ戻る
