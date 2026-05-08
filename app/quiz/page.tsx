@@ -397,7 +397,7 @@ function QuizContent() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-back-light flex items-center justify-center">
         {/* <motion.div
           className="text-slate-700 text-xl font-bold flex flex-col items-center"
           initial={{ opacity: 0 }}
@@ -417,7 +417,7 @@ function QuizContent() {
 
   if (questions.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-back-light flex items-center justify-center p-4">
         <motion.div
           className="bg-white/95 backdrop-blur-xl p-10 rounded-3xl shadow-2xl text-center max-w-md border border-white/50"
           initial={{ scale: 0.9, opacity: 0 }}
@@ -440,7 +440,7 @@ function QuizContent() {
 
   if (!isReady && quiz) {
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-white via-sky-50/20 to-slate-50 relative overflow-hidden">
+      <div className="min-h-screen w-full bg-gradient-back-lightrelative overflow-hidden">
         <motion.div
           className="absolute top-6 left-6 sm:top-8 sm:left-8 z-50"
           initial={{ opacity: 0, x: -20 }}
@@ -549,7 +549,7 @@ function QuizContent() {
 
   if (countdown !== null && countdown > 0) {
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-white via-sky-50/20 to-slate-50 flex items-center justify-center relative overflow-hidden">
+      <div className="min-h-screen w-full bg-gradient-back-lightflex items-center justify-center relative overflow-hidden">
         {/* <motion.div
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
           initial={{ scale: 0.8, opacity: 0 }}
@@ -581,7 +581,7 @@ function QuizContent() {
     const isPerfect = score === activeQuestions.length;
 
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-white via-sky-50/20 to-slate-50 relative overflow-hidden">
+      <div className="min-h-screen w-full bg-gradient-back-lightrelative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {isPerfect && (
             <>
@@ -724,7 +724,7 @@ function QuizContent() {
   )?.[1];
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-white via-sky-50/20 to-slate-50  relative overflow-hidden">
+    <div className="min-h-screen w-full bg-gradient-back-light relative overflow-hidden">
       <div className="min-h-screen flex flex-col items-center justify-center p-4 relative z-10 w-full">
         <motion.div
           className="w-full max-w-2xl flex justify-between items-center mb-6"
@@ -1040,7 +1040,7 @@ function QuizContent() {
                   }}
                 >
                   <span className="flex items-center justify-center gap-2">
-                    <WandSparkles className="w-6 h-6" />
+                    <WandSparkles className="w-5 h-5 sm:w-6 sm:h-6" />
                     パス！
                   </span>
                 </motion.button>

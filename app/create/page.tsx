@@ -429,7 +429,7 @@ export default function CreateQuizPage() {
   const selectedTypeOption = typeOptions.find((opt) => opt.value === type);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-back-light relative overflow-hidden">
       {/* Header */}
       <motion.header
         className="relative z-10 p-6"

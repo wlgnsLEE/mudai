@@ -299,7 +299,7 @@ export default function QuizList() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-sky-50/20 to-slate-50 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-back-light relative overflow-hidden">
       {/* Header */}
       <motion.header
         className="relative z-10 p-3 sm:p-6"
@@ -321,7 +321,7 @@ export default function QuizList() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3.5em] sm:group-hover:rotate-360 sm:group-hover:scale-160 group-hover:fill-current" />
+              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3.5em] sm:group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
 
               <span className="hidden sm:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
                 ホームへ戻る
@@ -739,7 +739,7 @@ export default function QuizList() {
                       value={qsArtist}
                       onChange={(e) => setQsArtist(e.target.value)}
                       placeholder="例: 米津玄師, Vaundy..."
-                      className="w-full text-sm sm:text-base bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none font-medium transition-all"
+                      className="w-full text-base bg-gray-50 border-2 border-gray-100 focus:border-sky-400 rounded-xl px-4 py-3 outline-none font-medium transition-all"
                     />
                   </div>
 

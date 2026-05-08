@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { M_PLUS_Rounded_1c, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/theme_provider";
 
 // M PLUS Rounded 1c 설정
 const mPlusRounded = M_PLUS_Rounded_1c({
@@ -32,8 +33,18 @@ export default function RootLayout({
     <html
       lang="ja"
       className={`${mPlusRounded.variable} ${notoSansJp.variable}`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col antialiased">{children}</body>
+      <body className="min-h-full flex flex-col antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
+      </body>
     </html>
   );
 }
