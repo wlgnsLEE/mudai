@@ -42,28 +42,6 @@
     --ring: 221.2 83.2% 53.3%;
     --radius: 0.5rem;
   }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 186.2 100% 42%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-  }
 }
 
 @layer base {
@@ -98,10 +76,14 @@
 @layer utilities {
   /* 🎨 피그마 커스텀 그라디언트 유지 */
   .bg-btn-dark {
-    @apply dark:bg-gradient-to-br dark:from-zinc-500 dark:to-zinc-500;
+    @apply dark:bg-zinc-500;
   }
 
-  .bg-gradient-back-light {
+  .dark .bg-gradient-back {
+    @apply bg-gradient-to-br from-zinc-900 via-zinc-950/90 to-zinc-900;
+  }
+
+  .bg-gradient-back {
     @apply bg-gradient-to-br from-slate-50 via-sky-50/20 to-slate-50;
   }
 
@@ -195,7 +177,35 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b0bccd;
+  background: #8b94a1;
+
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.dark ::-webkit-scrollbar-track {
+  @apply bg-zinc-900;
+}
+
+.dark .modal-scroll::-webkit-scrollbar-track {
+  @apply bg-zinc-900;
+  border-radius: 10px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  @apply bg-zinc-500;
+  border-radius: 10px;
+  transition: background 0.3s ease;
+
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  @apply bg-zinc-400;
+
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 /* 🎨 피그마 Selection(드래그 시 색상) 유지 */

@@ -33,6 +33,7 @@ import {
   Wand,
   Wand2,
   WandSparkles,
+  RotateCw,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/loader";
@@ -698,7 +699,7 @@ function QuizContent() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <RotateCcw className="w-5 h-5 block origin-center transition-transform duration-1000 ease-in-out group-hover:rotate-720" />
+                <RotateCw className="w-5 h-5 block origin-center transition-transform duration-1000 ease-in-out group-hover:rotate-720" />
                 もう一度プレイ
               </motion.button>
               <Link
