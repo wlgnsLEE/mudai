@@ -99,7 +99,7 @@ export default function LoginPage() {
         >
           <Link
             href="/"
-            className="group flex items-center gap-2 bg-white backdrop-blur-md px-5 py-2.5 rounded-full text-slate-700 font-bold hover:bg-white/30 transition-all shadow-xl overflow-hidden"
+            className="group flex items-center gap-2 bg-white backdrop-blur-md px-5 py-2.5 rounded-full text-slate-700 font-bold hover:bg-white/30 transition-all shadow-xl overflow-hidden dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-400 dark:hover:text-zinc-700"
           >
             <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.5em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
             <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
@@ -110,26 +110,26 @@ export default function LoginPage() {
 
         {/* Auth Card */}
         <motion.div
-          className="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden"
+          className="w-full max-w-md bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden"
           initial={{ scale: 0.95, y: 30, opacity: 0 }}
           animate={{ scale: 1, y: 0, opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.6 }}
         >
           {/* Header */}
-          <div className="relative bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 p-8 text-center">
+          <div className="relative bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 dark:from-zinc-100 dark:via-zinc-300 dark:to-zinc-500 p-8 text-center">
             <motion.div
-              className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-md rounded-full mb-4 border-4 border-white/50"
+              className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-md rounded-full mb-4 border-4 border-white/50 dark:bg-zinc-500/30 dark:border-zinc-500/40"
               key="login-icon"
               initial={{ rotateY: 90, opacity: 0 }}
               animate={{ rotateY: 0, opacity: 1 }}
               transition={{ duration: 0.4 }}
             >
-              <LogIn className="w-10 h-10 text-white" />
+              <LogIn className="w-10 h-10 text-white dark:text-zinc-600" />
             </motion.div>
-            <h1 className="text-3xl font-black text-white mb-2 tracking-tight">
+            <h1 className="text-3xl font-black text-white dark:text-zinc-600 mb-2 tracking-tight">
               ログイン
             </h1>
-            <p className="text-sm text-white/90 font-medium">
+            <p className="text-sm text-white/90 dark:text-zinc-600/90 font-medium">
               おかえりなさい！Mudaiへようこそ
             </p>
           </div>
@@ -138,14 +138,14 @@ export default function LoginPage() {
           <div className="p-8 space-y-5">
             <div className="relative flex items-center py-2">
               <div className="flex-grow border-t border-gray-200"></div>
-              <span className="flex-shrink-0 mx-4 text-gray-400 text-xs font-bold">
+              <span className="flex-shrink-0 mx-4 text-gray-400 dark:text-zinc-300 text-xs font-bold">
                 簡単にソーシャルアカウントで
               </span>
               <div className="flex-grow border-t border-gray-200"></div>
             </div>
 
             <div className="flex flex-col gap-4 mt-4">
-              {/* 🔴 구글 로그인 */}
+              {/* 구글 로그인 */}
               <button
                 type="button"
                 onClick={() => handleOAuthLogin("google")}

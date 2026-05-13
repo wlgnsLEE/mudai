@@ -240,8 +240,8 @@ export default function Home() {
               </div>
             ) : (
               <Link href="/login">
-                <motion.div className="group flex items-center justify-center text-sm sm:text-base md:text-lg bg-white dark:bg-zinc-500 bg-btn-dark text-sky-600 dark:text-zinc-300 px-6 py-3.5 sm:py-3 md:py-2.5 rounded-full font-bold hover:bg-white/90 transition-colors shadow-lg gap-2 overflow-hidden duration-300 ease-in-out">
-                  <LogIn className="w-5 h-5 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[2.5em] group-hover:scale-160 dark:group-hover:text-zinc-100" />
+                <motion.div className="group flex items-center justify-center text-sm sm:text-base md:text-lg bg-white dark:bg-zinc-500 text-sky-600 dark:text-zinc-300 px-6 py-3.5 sm:py-3 md:py-2.5 rounded-full font-bold hover:bg-white/90 dark:hover:bg-zinc-400 dark:hover:text-zinc-700 transition-colors shadow-lg gap-2 overflow-hidden duration-300 ease-in-out">
+                  <LogIn className="w-5 h-5 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[2.5em] group-hover:scale-160" />
                   <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-x-[7em]">
                     ログイン
                   </span>
