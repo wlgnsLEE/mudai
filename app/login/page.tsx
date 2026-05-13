@@ -86,7 +86,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-back-light flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-back flex flex-col items-center justify-center p-4 relative overflow-hidden">
       {/* Main Container */}
       <div className="w-full max-w-md relative z-10">
         {/* Back to Home Button */}

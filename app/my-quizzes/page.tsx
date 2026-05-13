@@ -190,7 +190,7 @@ export default function MyQuizzesPage() {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-back-light">
+    <div className="min-h-screen relative overflow-hidden bg-gradient-back">
       {/* Header */}
       <motion.header
         className="relative z-10 p-6"

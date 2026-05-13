@@ -79,12 +79,20 @@
     @apply dark:bg-zinc-500;
   }
 
+  .bg-gradient-back {
+    @apply bg-gradient-to-br from-slate-50 via-sky-50/20 to-slate-50;
+  }
+
   .dark .bg-gradient-back {
     @apply bg-gradient-to-br from-zinc-900 via-zinc-950/90 to-zinc-900;
   }
 
-  .bg-gradient-back {
-    @apply bg-gradient-to-br from-slate-50 via-sky-50/20 to-slate-50;
+  .bg-modal {
+    @apply bg-white;
+  }
+
+  .dark .bg-modal {
+    @apply bg-zinc-700;
   }
 
   .bg-gradient-blue-cyan-sky {
