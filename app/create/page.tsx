@@ -283,7 +283,7 @@ export default function CreateQuizPage() {
     if (!title || !author || isInvalidQuestion) {
       showAlert(
         "入力確認",
-        "タイトル、作成者、問題の内容(画像/URL)と答えをすべて入力してください。",
+        "タイトル、問題の内容(画像/URL)と答えをすべて入力してください。",
         "error",
       );
       return;
@@ -438,16 +438,16 @@ export default function CreateQuizPage() {
       >
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-2xl sm:text-4xl font-black text-slate-700 mb-1">
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-700 dark:text-zinc-200 mb-1">
               クイズを作る
             </h1>
-            <p className="text-slate-700/70 text-xs sm:text-sm font-medium">
+            <p className="text-slate-700/70 dark:text-zinc-200/70 text-xs sm:text-sm font-medium">
               オリジナルクイズを作成してシェアしよう
             </p>
           </div>
           <Link href="/">
             <motion.div
-              className="group flex overflow-hidden items-center gap-2 bg-white hover:bg-slate-200 px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all cursor-pointer"
+              className="group flex overflow-hidden items-center gap-2 bg-white px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all cursor-pointer dark:bg-zinc-700 dark:hover:bg-zinc-400 dark:border-zinc-600 dark:text-zinc-200 dark:hover:text-zinc-700"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -475,16 +475,16 @@ export default function CreateQuizPage() {
           >
             {/* Basic Information */}
             <motion.div
-              className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+              className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50 dark:bg-zinc-700 dark:border-zinc-600"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.2 }}
             >
               <div className="flex items-center gap-3 mb-6">
-                <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
-                  <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl dark:from-zinc-100 dark:to-zinc-500">
+                  <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white dark:text-zinc-700" />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-gray-800">
+                <h2 className="text-xl sm:text-2xl font-black text-gray-800 dark:text-zinc-200">
                   基本情報
                 </h2>
               </div>
@@ -493,7 +493,7 @@ export default function CreateQuizPage() {
                 <div className="flex">
                   <div className="flex-1 mr-3">
                     {/* Title */}
-                    <label className="block text-sm font-bold text-gray-700 mb-1">
+                    <label className="block text-sm font-bold text-gray-700 mb-1 dark:text-zinc-200">
                       タイトル
                     </label>
                     <input
@@ -501,11 +501,11 @@ export default function CreateQuizPage() {
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="タイトルを入力"
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-sm sm:text-lg"
+                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                     />
 
                     {/* Description */}
-                    <label className="block text-sm font-bold text-gray-700 mb-1 mt-4">
+                    <label className="block text-sm font-bold text-gray-700 mb-1 mt-4 dark:text-zinc-200">
                       説明
                     </label>
                     <textarea
@@ -513,17 +513,17 @@ export default function CreateQuizPage() {
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="クイズの説明を入力"
                       rows={3}
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium text-sm sm:text-lg"
+                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                     />
                   </div>
 
                   {/* Thumbnail */}
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">
+                    <label className="block text-sm font-bold text-gray-700 mb-1 dark:text-zinc-200">
                       サムネイル
                     </label>
                     <div className="flex items-center gap-4">
-                      <div className="w-40 h-48 sm:w-70 sm:h-56 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden relative group">
+                      <div className="w-40 h-48 sm:w-70 sm:h-56 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-gray-300 flex items-center justify-center relative group dark:from-zinc-800 dark:to-zinc-950 dark:border-zinc-600">
                         {thumbnailPreview ? (
                           <>
                             <img
@@ -537,16 +537,16 @@ export default function CreateQuizPage() {
                                 setThumbnailFile(null);
                                 setThumbnailPreview("");
                               }}
-                              className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                              className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                             >
-                              <X className="w-6 h-6 text-white" />
+                              <X className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
                             </button>
                           </>
                         ) : (
                           <label className="flex-1 text-center cursor-pointer">
-                            <div className="w-40 h-48 sm:w-70 sm:h-56 rounded-2xl px-6 py-4 hover:bg-sky-100 transition-all flex flex-col justify-center items-center gap-3">
-                              <Upload className="w-5 h-5 text-sky-600" />
-                              <p className="font-bold text-sky-600 text-xs sm:text-sm">
+                            <div className="w-40 h-48 sm:w-70 sm:h-56 rounded-2xl px-6 py-4 text-sky-600 hover:bg-sky-100 transition-all flex flex-col justify-center items-center gap-3 dark:hover:bg-zinc-400 dark:text-zinc-400 dark:hover:text-zinc-900">
+                              <Upload className="w-5 h-5" />
+                              <p className="font-bold text-xs sm:text-sm">
                                 <span className="hidden sm:inline">
                                   サムネイルをアップロード
                                 </span>
@@ -578,7 +578,7 @@ export default function CreateQuizPage() {
 
                 {/* Tags */}
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                  <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2 dark:text-zinc-200">
                     <TagIcon className="w-4 h-4" />
                     タグ
                   </label>
@@ -588,10 +588,10 @@ export default function CreateQuizPage() {
                         key={tag}
                         type="button"
                         onClick={() => toggleTag(tag)}
-                        className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all border-2 ${
+                        className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all border-2 cursor-pointer ${
                           selectedTags.includes(tag)
-                            ? "bg-gradient-to-r from-sky-500 to-blue-500 border-transparent text-white shadow-lg"
-                            : "bg-white border-gray-200 text-gray-600 hover:border-sky-400"
+                            ? "bg-gradient-to-r from-sky-500 to-blue-500 border-none text-white shadow-lg dark:from-zinc-100 dark:to-zinc-400 dark:text-zinc-700"
+                            : "bg-white border-gray-200 text-gray-600 hover:border-sky-400 dark:bg-zinc-900 dark:border-zinc-600 dark:text-zinc-300 dark:hover:border-zinc-400"
                         }`}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
@@ -605,7 +605,7 @@ export default function CreateQuizPage() {
                 {/* Author and Type */}
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                    <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2 dark:text-zinc-200">
                       <User className="w-4 h-4" />
                       作成者
                     </label>
@@ -614,18 +614,19 @@ export default function CreateQuizPage() {
                       value={author}
                       onChange={(e) => setAuthor(e.target.value)}
                       placeholder="ニックネーム"
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium"
+                      disabled={true}
+                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium dark:bg-zinc-900 dark:border-zinc-600 dark:text-zinc-300 dark:focus:border-zinc-400 cursor-not-allowed"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2">
+                    <label className="block text-sm font-bold text-gray-700 mb-2 dark:text-zinc-200">
                       タイプ
                     </label>
                     <div className="relative">
                       <select
                         value={type}
                         onChange={(e) => setType(e.target.value)}
-                        className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium appearance-none cursor-pointer"
+                        className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium appearance-none cursor-pointer dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:text-zinc-300"
                       >
                         {typeOptions.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -646,19 +647,19 @@ export default function CreateQuizPage() {
 
             {/* Questions List */}
             <motion.div
-              className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50"
+              className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/50 dark:bg-zinc-700 dark:border-zinc-600"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.3 }}
             >
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl">
-                    <CheckCircle className="w-6 h-6 text-white" />
+                  <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl dark:from-zinc-100 dark:to-zinc-500">
+                    <CheckCircle className="w-6 h-6 text-white dark:text-zinc-700" />
                   </div>
-                  <h2 className="text-2xl font-black text-gray-800">
+                  <h2 className="text-xl sm:text-2xl font-black text-gray-800 dark:text-zinc-200">
                     問題リスト
-                    <span className="text-lg text-sky-500 ml-2">
+                    <span className="text-base sm:text-lg text-sky-500 ml-2 dark:text-zinc-400">
                       ({questions.length}問)
                     </span>
                   </h2>
@@ -670,14 +671,14 @@ export default function CreateQuizPage() {
                   {questions.map((q, index) => (
                     <motion.div
                       key={index}
-                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-2xl border-2 border-gray-200 relative"
+                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-2xl border-2 border-gray-200 relative dark:from-zinc-500 dark:to-zinc-500 dark:border-zinc-600"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -100 }}
                       transition={{ delay: index * 0.05 }}
                     >
                       {/* Question Number Badge */}
-                      <div className="absolute -top-3 -left-3 bg-gradient-to-br from-blue-500 to-cyan-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-black shadow-lg">
+                      <div className="absolute -top-3 -left-3 bg-gradient-to-br from-blue-500 to-cyan-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-black shadow-lg dark:from-zinc-100 dark:to-zinc-400 dark:text-zinc-700">
                         Q{index + 1}
                       </div>
 
@@ -686,7 +687,7 @@ export default function CreateQuizPage() {
                         <motion.button
                           type="button"
                           onClick={() => removeQuestion(index)}
-                          className="absolute -top-3 -right-3 bg-red-500 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-colors"
+                          className="absolute -top-3 -right-3 bg-red-500 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-colors cursor-pointer"
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
                         >
@@ -697,8 +698,8 @@ export default function CreateQuizPage() {
                       <div className="space-y-4 mt-4">
                         {/* Video Type Fields */}
                         {type === "動画" ? (
-                          <div className="bg-white p-5 rounded-2xl border-2 border-blue-200">
-                            <label className="block text-sm font-bold text-blue-600 mb-3 flex items-center gap-2">
+                          <div className="bg-white p-5 rounded-2xl border-2 border-blue-200 dark:bg-zinc-700 dark:border-zinc-400">
+                            <label className="block text-sm font-bold text-blue-600 mb-3 flex items-center gap-2 dark:text-zinc-200">
                               <Video className="w-4 h-4" />
                               YouTube リンクと再生区間
                             </label>
@@ -712,12 +713,12 @@ export default function CreateQuizPage() {
                                   e.target.value,
                                 )
                               }
-                              placeholder="YouTube URL (例: https://youtu.be/...)"
-                              className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none transition-all mb-4"
+                              placeholder="YouTube URL (https://youtu.be/...)"
+                              className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none transition-all mb-4 dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-300"
                             />
                             <div className="grid grid-cols-2 gap-4">
                               <div>
-                                <label className="block text-xs font-bold text-gray-600 mb-2 flex items-center gap-1">
+                                <label className="block text-xs font-bold text-gray-600 mb-2 flex items-center gap-1 dark:text-zinc-200">
                                   <Clock className="w-3 h-3" />
                                   開始時間（秒）
                                 </label>
@@ -732,11 +733,12 @@ export default function CreateQuizPage() {
                                     )
                                   }
                                   placeholder="0"
-                                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none text-center font-bold"
+                                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none text-center font-bold dark:bg-zinc-900 dark:border-zinc-600
+                                  dark:focus:border-zinc-400 dark:placeholder-zinc-300 dark:text-zinc-300"
                                 />
                               </div>
                               <div>
-                                <label className="block text-xs font-bold text-gray-600 mb-2 flex items-center gap-1">
+                                <label className="block text-xs font-bold text-gray-600 mb-2 flex items-center gap-1 dark:text-zinc-200">
                                   <Clock className="w-3 h-3" />
                                   終了時間（秒）
                                 </label>
@@ -751,7 +753,8 @@ export default function CreateQuizPage() {
                                     )
                                   }
                                   placeholder="10"
-                                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none text-center font-bold"
+                                  className="w-full bg-gray-50 border-2 border-gray-200 focus:border-blue-400 rounded-xl px-4 py-3 outline-none text-center font-bold dark:bg-zinc-900 dark:border-zinc-600
+                                  dark:focus:border-zinc-400 dark:placeholder-zinc-300 dark:text-zinc-300"
                                 />
                               </div>
                             </div>
@@ -759,19 +762,19 @@ export default function CreateQuizPage() {
                         ) : (
                           /* Image Upload Section */
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                            <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2 dark:text-zinc-200">
                               <ImageIcon className="w-4 h-4" />
                               画像アップロードもしくはテキスト
                             </label>
 
                             {!q.image_text.startsWith("http") && (
-                              <label className="block mb-4 cursor-pointer">
-                                <div className="bg-sky-50 border-2 border-sky-200 border-dashed rounded-2xl px-6 py-8 hover:bg-sky-100 transition-all text-center">
-                                  <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2" />
-                                  <p className="font-bold text-sky-700 text-sm">
+                              <label className="block cursor-pointer">
+                                <div className="group bg-sky-50 border-2 border-sky-200 border-dashed rounded-2xl px-6 py-16 hover:bg-sky-100 transition-all text-center dark:bg-zinc-900 dark:border-zinc-600 dark:hover:bg-zinc-400">
+                                  <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2 dark:text-zinc-400 dark:group-hover:text-zinc-900" />
+                                  <p className="font-bold text-sky-700 text-sm dark:text-zinc-400 dark:group-hover:text-zinc-900">
                                     クリックして画像をアップロード
                                   </p>
-                                  <p className="text-xs text-sky-500 mt-1">
+                                  <p className="text-xs text-sky-500 mt-1 dark:text-zinc-400 dark:group-hover:text-zinc-900">
                                     または下にテキスト/絵文字を入力
                                   </p>
                                 </div>
@@ -785,11 +788,11 @@ export default function CreateQuizPage() {
                               </label>
                             )}
 
-                            <div className="min-h-32 flex items-center justify-center">
+                            <div className="min-h-28 flex items-center justify-center">
                               {q.isUploading ? (
                                 <div className="text-center">
                                   <motion.div
-                                    className="inline-block w-12 h-12 border-4 border-cyan-200 border-t-cyan-600 rounded-full mb-3"
+                                    className="inline-block w-12 h-12 border-4 border-cyan-200 border-t-cyan-600 rounded-full mb-3 dark:border-zinc-200 dark:border-t-zinc-800"
                                     animate={{ rotate: 360 }}
                                     transition={{
                                       duration: 1,
@@ -797,7 +800,7 @@ export default function CreateQuizPage() {
                                       ease: "linear",
                                     }}
                                   />
-                                  <p className="text-sm text-cyan-600 font-bold">
+                                  <p className="text-sm text-cyan-600 font-bold dark:text-zinc-200">
                                     アップロード中...
                                   </p>
                                 </div>
@@ -806,32 +809,46 @@ export default function CreateQuizPage() {
                                   <img
                                     src={q.image_text}
                                     alt="preview"
-                                    className="max-w-xs max-h-48 rounded-2xl shadow-lg border-2 border-cyan-200"
+                                    className="max-w-xs max-h-48 rounded-2xl shadow-lg border-2 border-cyan-200 dark:border-zinc-300"
                                   />
                                   <button
                                     type="button"
                                     onClick={() =>
                                       updateQuestion(index, "image_text", "")
                                     }
-                                    className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all"
+                                    className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                                   >
                                     <X className="w-4 h-4" />
                                   </button>
                                 </div>
                               ) : (
-                                <input
-                                  type="text"
-                                  value={q.image_text}
-                                  onChange={(e) =>
-                                    updateQuestion(
-                                      index,
-                                      "image_text",
-                                      e.target.value,
-                                    )
-                                  }
-                                  placeholder="問題を入力"
-                                  className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all text-3xl text-center"
-                                />
+                                <div className="w-full mb-6">
+                                  <div className="flex justify-center items-center my-3 px-8">
+                                    {/* 왼쪽 선 */}
+                                    <div className="flex-grow border-t border-gray-300 dark:border-zinc-300"></div>
+
+                                    {/* 중앙 텍스트 */}
+                                    <span className="flex-shrink mx-4 text-gray-500 dark:text-zinc-300 text-sm font-medium">
+                                      または
+                                    </span>
+
+                                    {/* 오른쪽 선 */}
+                                    <div className="flex-grow border-t border-gray-300 dark:border-zinc-300"></div>
+                                  </div>
+                                  <input
+                                    type="text"
+                                    value={q.image_text}
+                                    onChange={(e) =>
+                                      updateQuestion(
+                                        index,
+                                        "image_text",
+                                        e.target.value,
+                                      )
+                                    }
+                                    placeholder="問題を入力"
+                                    className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all text-2xl font-bold text-center dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
+                                  />
+                                </div>
                               )}
                             </div>
                           </div>
@@ -840,7 +857,7 @@ export default function CreateQuizPage() {
                         {/* Answer, Alt Answers, Hint */}
                         <div className="grid md:grid-cols-3 gap-4">
                           <div>
-                            <label className="block text-xs font-bold text-gray-700 mb-2">
+                            <label className="block text-xs font-bold text-gray-700 mb-2 dark:text-zinc-200">
                               答え（正解）
                             </label>
                             <input
@@ -850,11 +867,11 @@ export default function CreateQuizPage() {
                                 updateQuestion(index, "answer", e.target.value)
                               }
                               placeholder="答えを入力"
-                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-bold text-gray-700 mb-2">
+                            <label className="block text-xs font-bold text-gray-700 mb-2 dark:text-zinc-200">
                               別解（カンマ区切り）
                             </label>
                             <input
@@ -868,11 +885,11 @@ export default function CreateQuizPage() {
                                 )
                               }
                               placeholder="別解１、別解２、。。。"
-                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-bold text-gray-700 mb-2 flex items-center gap-1">
+                            <label className="block text-xs font-bold text-gray-700 mb-2 flex items-center gap-1 dark:text-zinc-200">
                               <Lightbulb className="w-3 h-3" />
                               ヒント（任意）
                             </label>
@@ -883,7 +900,7 @@ export default function CreateQuizPage() {
                                 updateQuestion(index, "hint", e.target.value)
                               }
                               placeholder="ヒントを入力"
-                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                             />
                           </div>
                         </div>
@@ -897,7 +914,7 @@ export default function CreateQuizPage() {
               <motion.button
                 type="button"
                 onClick={addQuestion}
-                className="mt-6 w-full bg-sky-50 hover:bg-sky-100 border-2 border-dashed border-sky-200 text-sky-700 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2"
+                className="mt-6 w-full bg-sky-50 hover:bg-sky-100 border-2 border-dashed border-sky-200 text-sky-700 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer dark:bg-zinc-300 dark:hover:bg-zinc-50 dark:border-zinc-500 dark:text-zinc-700"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
@@ -910,7 +927,7 @@ export default function CreateQuizPage() {
             <motion.button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-black text-xl py-5 rounded-2xl transition-all shadow-2xl flex items-center justify-center gap-3 disabled:cursor-not-allowed"
+              className="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-black text-xl py-5 rounded-2xl transition-all shadow-2xl flex items-center justify-center gap-3 disabled:cursor-not-allowed cursor-pointer dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700"
               whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
               whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
               initial={{ y: 20, opacity: 0 }}
