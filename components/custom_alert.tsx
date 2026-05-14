@@ -62,7 +62,7 @@ export function CustomAlert({
 
           {/* Modal Card */}
           <motion.div
-            className="relative bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden z-10"
+            className="relative bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden z-10 dark:bg-zinc-900"
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -73,7 +73,7 @@ export function CustomAlert({
               className={`h-32 bg-gradient-to-br ${gradients[type]} relative overflow-hidden flex items-center justify-center`}
             >
               <div className="absolute inset-0 bg-white/20 blur-xl rounded-full scale-150 transform -translate-y-1/2" />
-              <div className="relative bg-white p-4 rounded-full shadow-lg">
+              <div className="relative bg-white p-4 rounded-full shadow-lg dark:bg-zinc-900">
                 {icons[type]}
               </div>
             </div>
@@ -81,11 +81,11 @@ export function CustomAlert({
             {/* Content */}
             <div className="p-8">
               {title && (
-                <h3 className="text-xl font-black text-gray-800 mb-2 text-center">
+                <h3 className="text-xl font-black text-gray-800 mb-2 text-center dark:text-zinc-400">
                   {title}
                 </h3>
               )}
-              <p className="text-lg text-gray-700 font-medium leading-relaxed mb-8 text-center whitespace-pre-wrap">
+              <p className="text-lg text-gray-700 font-medium leading-relaxed mb-8 text-center whitespace-pre-wrap dark:text-zinc-500">
                 {message}
               </p>
 
@@ -106,7 +106,7 @@ export function CustomAlert({
                 {/* 확인 버튼 */}
                 <motion.button
                   onClick={handleConfirm}
-                  className={`flex-1 text-white font-black py-4 rounded-xl transition-all shadow-lg bg-gradient-to-r ${gradients[type]} hover:opacity-90`}
+                  className={`flex-1 text-white font-black py-4 rounded-xl transition-all shadow-lg bg-gradient-to-r ${gradients[type]} hover:opacity-90 cursor-pointer dark:text-zinc-800`}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >
