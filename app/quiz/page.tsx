@@ -80,6 +80,7 @@ function QuizContent() {
   // 유튜브 조종을 위한 상태들
   const [ytPlayer, setYtPlayer] = useState<any>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -850,7 +851,7 @@ function QuizContent() {
                 <div className="relative w-full h-72 rounded-2xl overflow-hidden bg-black shadow-xl">
                   {/* 모바일 친화적 블라인드 UI */}
                   {!feedback && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black flex flex-col items-center justify-center z-10 p-6">
+                    <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black dark:from-zinc-900 flex flex-col items-center justify-center z-10 p-6">
                       <motion.div
                         className="text-6xl mb-4"
                         animate={{ scale: [1, 1.1, 1] }}
@@ -881,6 +882,8 @@ function QuizContent() {
                       {/* 🚀 이 버튼을 눌러야만 모바일에서 음악이 켜짐! */}
                       <motion.button
                         onClick={() => {
+                          if (isBuffering) return;
+
                           if (audioTimeLeft <= 0) {
                             ytPlayer?.seekTo(currentQuestion.start_time || 0);
                             setAudioTimeLeft(
@@ -895,10 +898,11 @@ function QuizContent() {
                             else ytPlayer?.playVideo();
                           }
                         }}
+                        disabled={isBuffering}
                         className={`bg-white/30 backdrop-blur-sm border-2 text-white font-bold py-3 px-8 rounded-full transition-all flex items-center gap-2 shadow-lg cursor-pointer ${
                           audioTimeLeft <= 0
                             ? "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40"
-                            : isPlaying
+                            : isPlaying || isBuffering
                               ? "border-white/30 hover:bg-white/20"
                               : "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40"
                         }`}
@@ -909,6 +913,11 @@ function QuizContent() {
                           <>
                             <RotateCw className="w-5 h-5" />
                             もう一度聴く
+                          </>
+                        ) : isBuffering ? ( // 버퍼링 상태일 때 렌더링될 UI
+                          <>
+                            <RefreshCcw className="w-5 h-5 animate-spin" />
+                            読み込み中...
                           </>
                         ) : isPlaying ? (
                           <>
@@ -944,8 +953,18 @@ function QuizContent() {
                       e.target.playVideo(); // 데스크톱은 여기서 바로 켜짐
                     }}
                     onStateChange={(e) => {
-                      if (e.data === 1) setIsPlaying(true);
-                      else setIsPlaying(false);
+                      if (e.data === 1) {
+                        // 1: 재생 중
+                        setIsPlaying(true);
+                        setIsBuffering(false); // 재생 시작되면 버퍼링 끝
+                      } else if (e.data === 3) {
+                        // 3: 버퍼링 중 (로딩)
+                        setIsBuffering(true);
+                      } else {
+                        // 그 외 (일시정지 등)
+                        setIsPlaying(false);
+                        setIsBuffering(false);
+                      }
                     }}
                     className={`absolute inset-0 w-full h-full ${
                       !feedback
