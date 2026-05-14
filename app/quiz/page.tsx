@@ -445,7 +445,7 @@ function QuizContent() {
     return (
       <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
         <motion.div
-          className="absolute top-6 left-4 sm:top-8 sm:left-8 z-50"
+          className="relative pt-4 pl-4 z-50"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
@@ -463,19 +463,29 @@ function QuizContent() {
           </motion.button>
         </motion.div>
 
-        <div className="min-h-screen flex items-center justify-center p-4 relative z-10 mt-5">
+        <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
           <motion.div
-            className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl max-w-lg w-full p-10 rounded-3xl shadow-2xl border border-white/50 dark:border-zinc-600"
+            className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl max-w-lg w-full p-10 pt-6 rounded-3xl shadow-2xl border border-white/50 dark:border-zinc-600"
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
           >
-            <div className="text-center mb-8">
-              <motion.div
-                className="inline-block bg-gradient-to-br from-sky-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 p-4 rounded-3xl mb-2 flex items-center justify-center text-center relative"
-                whileHover={{ scale: 1.1, rotate: 5 }}
-              >
-                <Target className="w-12 h-12 text-white dark:text-zinc-700" />
-              </motion.div>
+            <div className="text-center mb-6 sm:mb-8">
+              {quiz.thumbnail_url ? (
+                <div className="inline-block w-96 h-60 border dark:bg-zinc-900 dark:border-zinc-600 rounded-2xl">
+                  <img
+                    src={quiz.thumbnail_url}
+                    alt={quiz.title}
+                    className="w-full h-full object-contain mb-2"
+                  />
+                </div>
+              ) : (
+                <motion.div
+                  className="inline-block bg-gradient-to-br from-sky-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 p-4 rounded-3xl mb-2 flex items-center justify-center text-center relative"
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                >
+                  <Target className="w-12 h-12 text-white dark:text-zinc-700" />
+                </motion.div>
+              )}
               <h1 className="text-3xl font-black text-gray-800 dark:text-zinc-100 mb-2">
                 {quiz.title}
               </h1>
