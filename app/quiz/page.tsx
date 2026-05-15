@@ -47,6 +47,7 @@ type Question = {
   youtube_url: string;
   start_time: number;
   end_time: number;
+  answer_image?: string;
 };
 
 function QuizContent() {
@@ -64,6 +65,7 @@ function QuizContent() {
   const [maxCombo, setMaxCombo] = useState(0);
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const [isCorrect, setIsCorrect] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
 
   const [quiz, setQuiz] = useState<any>(null);
@@ -222,6 +224,7 @@ function QuizContent() {
       setFeedback(
         `時間切れ！正解は「${activeQuestions[currentIndex].answer}」⏳`,
       );
+      setIsCorrect(false);
       setCombo(0);
       return;
     }
@@ -303,6 +306,7 @@ function QuizContent() {
 
   const goToNextQuestion = () => {
     setFeedback("");
+    setIsCorrect(false);
     setUserInput("");
     setIsPlaying(false);
     if (currentIndex + 1 < activeQuestions.length) {
@@ -361,12 +365,14 @@ function QuizContent() {
 
     if (isCorrect) {
       setFeedback("正解！🎉");
+      setIsCorrect(true);
       const newCombo = combo + 1;
       setCombo(newCombo);
       setMaxCombo(Math.max(maxCombo, newCombo));
       setScore(score + 1);
     } else {
       setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
+      setIsCorrect(false);
       setCombo(0);
     }
 
@@ -375,6 +381,7 @@ function QuizContent() {
 
   const passCurrentQuestion = async () => {
     setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
+    setIsCorrect(false);
     setCombo(0);
   };
 
@@ -396,6 +403,7 @@ function QuizContent() {
     setIsFinished(false);
     setUserInput("");
     setFeedback("");
+    setIsCorrect(false);
   };
 
   if (isLoading) {
@@ -984,11 +992,34 @@ function QuizContent() {
                     iframeClassName="w-full h-full"
                   />
                 </div>
-              ) : currentQuestion.image_text.startsWith("http") ? (
+              ) : feedback !== "" && currentQuestion.answer_image ? (
+                // 정답을 제출했고, 정답 이미지가 있을 때
                 <motion.div
+                  key="answer-image"
+                  className={`w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-zinc-900 border-4 ${isCorrect ? "border-green-300 dark:border-green-600" : "border-red-300 dark:border-red-600"}`}
+                  initial={{ opacity: 0, rotateY: 90 }}
+                  animate={{ opacity: 1, rotateY: 0 }}
+                  transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
+                >
+                  <div
+                    className={`absolute top-3 left-3 text-white text-xs font-black px-3 py-1.5 rounded-lg z-10 shadow-md ${isCorrect ? "bg-green-500 dark:bg-green-800" : "bg-red-500 dark:bg-red-800"}`}
+                  >
+                    正解画像
+                  </div>
+                  <img
+                    src={currentQuestion.answer_image}
+                    alt="正解画像"
+                    className="object-contain w-full h-full"
+                  />
+                </motion.div>
+              ) : currentQuestion.image_text.startsWith("http") ? (
+                //문제가 이미지일 경우
+                <motion.div
+                  key="question-image"
                   className="w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-zinc-900 border-2 border-gray-100 dark:border-zinc-600"
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, rotateY: -90 }}
                 >
                   <img
                     src={currentQuestion.image_text}
@@ -997,6 +1028,7 @@ function QuizContent() {
                   />
                 </motion.div>
               ) : (
+                // 문제가 텍스트일 경우
                 <motion.div
                   className="w-full h-72 bg-sky-50 rounded-2xl flex items-center justify-center border-4 border-dashed border-sky-200 dark:bg-zinc-300 dark:border-zinc-600 shadow-inner"
                   initial={{ opacity: 0, scale: 0.9 }}
@@ -1012,7 +1044,7 @@ function QuizContent() {
               {feedback && (
                 <motion.div
                   className={`mb-4 p-4 rounded-2xl font-bold text-center flex items-center justify-center gap-3 ${
-                    feedback.includes("正解")
+                    isCorrect
                       ? "bg-green-50 text-green-600 border-2 border-green-200"
                       : "bg-red-50 text-red-600 border-2 border-red-200"
                   }`}
@@ -1020,7 +1052,7 @@ function QuizContent() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20 }}
                 >
-                  {feedback.includes("正解") ? (
+                  {isCorrect ? (
                     <CheckCircle className="w-6 h-6" />
                   ) : (
                     <XCircle className="w-6 h-6" />

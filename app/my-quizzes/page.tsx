@@ -13,6 +13,7 @@ import {
   Sparkles,
   Plus,
   Eye,
+  Edit2,
   Tag,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
@@ -380,7 +381,7 @@ export default function MyQuizzesPage() {
                           )}
                         </div>
 
-                        {/* 버튼들 (플레이 & 삭제) */}
+                        {/* 버튼들 (플레이 & 수정 & 삭제) */}
                         <div className="flex gap-3 md:flex-shrink-0">
                           <motion.div
                             whileHover={{ scale: 1.05 }}
@@ -393,6 +394,20 @@ export default function MyQuizzesPage() {
                             >
                               <Play className="w-4 h-4" />
                               <span>プレイ</span>
+                            </Link>
+                          </motion.div>
+
+                          <motion.div
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="flex-1 md:flex-initial"
+                          >
+                            <Link
+                              href={`/create?edit=${quiz.id}`}
+                              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-zinc-300 to-zinc-400 hover:from-zinc-100 hover:to-zinc-200 text-white hover:text-zinc-700 font-bold px-5 py-3 rounded-xl transition-all shadow-md dark:from-zinc-500 dark:to-zinc-600 dark:text-zinc-200 dark:hover:from-zinc-300 dark:hover:to-zinc-400 dark:hover:text-zinc-700"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                              <span className="inline">編集</span>
                             </Link>
                           </motion.div>
 

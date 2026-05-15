@@ -95,7 +95,7 @@ export function CustomAlert({
                 {showCancel && (
                   <motion.button
                     onClick={onClose}
-                    className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 rounded-xl transition-all"
+                    className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 rounded-xl transition-all dark:bg-zinc-700 dark:hover:bg-zinc-600 dark:text-zinc-200 cursor-pointer"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { supabase } from "../../lib/supabase"; // 🚀 진짜 DB 연동
 import {
@@ -49,7 +49,9 @@ export default function CreateQuizPage() {
       answer: "",
       alt_answers: "",
       hint: "",
+      answer_image: "",
       isUploading: false,
+      isAnswerUploading: false,
       youtube_url: "",
       start_time: 0,
       end_time: 0,
@@ -69,6 +71,9 @@ export default function CreateQuizPage() {
   });
 
   const [isMobile, setIsMobile] = useState(false);
+
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
 
   const closeAlert = () =>
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
@@ -160,6 +165,41 @@ export default function CreateQuizPage() {
     checkAuth();
   }, [router]);
 
+  useEffect(() => {
+    if (editId) {
+      const fetchQuizData = async () => {
+        try {
+          const BACKEND_URL =
+            process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+          const response = await fetch(`${BACKEND_URL}/api/quizzes/${editId}`);
+          const result = await response.json();
+
+          if (result.status === "success") {
+            const { quiz, questions: qData } = result;
+
+            setTitle(quiz.title);
+            setType(quiz.type);
+            setDescription(quiz.description || "");
+            setSelectedTags(quiz.tags || []);
+            setThumbnailPreview(quiz.thumbnail_url || "");
+
+            // DB 문제 데이터에 프론트엔드용 업로드 상태값을 추가해서 세팅!
+            setQuestions(
+              qData.map((q: any) => ({
+                ...q,
+                isUploading: false,
+                isAnswerUploading: false,
+              })),
+            );
+          }
+        } catch (error) {
+          console.error("데이터 로딩 에러:", error);
+        }
+      };
+      fetchQuizData();
+    }
+  }, [editId]);
+
   // 로딩 화면 (디자인 적용)
   // if (isCheckingAuth) {
   //   return (
@@ -198,7 +238,9 @@ export default function CreateQuizPage() {
         answer: "",
         alt_answers: "",
         hint: "",
+        answer_image: "",
         isUploading: false,
+        isAnswerUploading: false,
         youtube_url: "",
         start_time: 0,
         end_time: 0,
@@ -227,7 +269,7 @@ export default function CreateQuizPage() {
     });
   };
 
-  // 2. 이미지 업로드 로직
+  // 2-1. 이미지 업로드 로직
   const handleImageUpload = async (
     index: number,
     e: React.ChangeEvent<HTMLInputElement>,
@@ -263,6 +305,45 @@ export default function CreateQuizPage() {
       );
     } finally {
       updateQuestion(index, "isUploading", false);
+    }
+  };
+
+  // 2-2. 정답 이미지 전용 업로드 로직
+  const handleAnswerImageUpload = async (
+    index: number,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    updateQuestion(index, "isAnswerUploading", true);
+
+    try {
+      const fileExt = file.name.split(".").pop();
+      const fileName = `answer_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("quiz-images") // 기존 버킷을 같이 사용
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from("quiz-images")
+        .getPublicUrl(filePath);
+
+      // answer_image 필드에 URL 저장
+      updateQuestion(index, "answer_image", data.publicUrl);
+    } catch (error) {
+      console.error("정답 이미지 업로드 에러:", error);
+      showAlert(
+        "アップロード失敗",
+        "正解画像のアップロード中にエラーが発生しました。",
+        "error",
+      );
+    } finally {
+      updateQuestion(index, "isAnswerUploading", false);
     }
   };
 
@@ -352,6 +433,9 @@ export default function CreateQuizPage() {
           answer: q.answer,
           alt_answers: q.alt_answers,
           hint: q.hint,
+          answer_image:
+            q.answer_image ||
+            (q.image_text.startsWith("http") ? q.image_text : ""),
           youtube_url: q.youtube_url,
           start_time: Number(q.start_time),
           end_time: Number(q.end_time),
@@ -368,11 +452,16 @@ export default function CreateQuizPage() {
       } = await supabase.auth.getSession();
       const token = session?.access_token; // 입장권!
 
-      const response = await fetch(`${BACKEND_URL}/api/quizzes`, {
-        method: "POST",
+      const url = editId
+        ? `${BACKEND_URL}/api/quizzes/${editId}`
+        : `${BACKEND_URL}/api/quizzes`;
+      const method = editId ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method: method, // PUT 또는 POST
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`, // 2. 헤더에 입장권 꽂아주기!
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(quizPayload),
       });
@@ -380,7 +469,10 @@ export default function CreateQuizPage() {
       const result = await response.json();
 
       if (result.status === "success") {
-        showAlert("作成完了", "クイズが完成しました！ 🎉", "success", () => {
+        const successMsg = editId
+          ? "クイズを更新しました！ 🎉"
+          : "クイズが完成しました！ 🎉";
+        showAlert("完了", successMsg, "success", () => {
           closeAlert();
           router.push("/my-quizzes");
         });
@@ -529,7 +621,7 @@ export default function CreateQuizPage() {
                             <img
                               src={thumbnailPreview}
                               alt="thumbnail"
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover rounded-2xl"
                             />
                             <button
                               type="button"
@@ -846,9 +938,76 @@ export default function CreateQuizPage() {
                                       )
                                     }
                                     placeholder="問題を入力"
-                                    className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-2xl px-5 py-4 outline-none transition-all text-2xl font-bold text-center dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
+                                    className="w-full bg-white border-2 border-gray-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none transition-all text-2xl font-bold text-center dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                                   />
                                 </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* 정답 이미지 업로드 (선택 사항) */}
+                        {type !== "動画" && (
+                          <div className="mt-6 mb-6 border-t-2 border-dashed border-gray-200 dark:border-zinc-600 pt-6">
+                            <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2 dark:text-zinc-200">
+                              <ImageIcon className="w-4 h-4 text-green-500 dark:text-zinc-200" />
+                              正解の画像（任意）
+                              <span className="text-xs font-normal text-gray-500 dark:text-zinc-200">
+                                ※未指定の場合、問題の画像が表示されます
+                              </span>
+                            </label>
+
+                            <div className="flex items-center gap-4">
+                              {q.isAnswerUploading ? (
+                                <div className="text-center py-4 w-full">
+                                  <motion.div
+                                    className="inline-block w-8 h-8 border-4 border-green-200 border-t-green-500 rounded-full mb-2 dark:border-zinc-200 dark:border-t-zinc-800"
+                                    animate={{ rotate: 360 }}
+                                    transition={{
+                                      duration: 1,
+                                      repeat: Infinity,
+                                      ease: "linear",
+                                    }}
+                                  />
+                                  <p className="text-xs text-green-600 font-bold dark:text-zinc-200">
+                                    アップロード中...
+                                  </p>
+                                </div>
+                              ) : q.answer_image ? (
+                                <div className="relative group">
+                                  <img
+                                    src={q.answer_image}
+                                    alt="answer preview"
+                                    className="max-w-[150px] max-h-32 rounded-xl shadow-md border-2 border-green-300 dark:border-zinc-500"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateQuestion(index, "answer_image", "")
+                                    }
+                                    className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <label className="block cursor-pointer w-full">
+                                  <div className="bg-green-50/50 border-2 border-green-200 border-dashed rounded-xl px-4 py-6 hover:bg-green-50 transition-all text-center dark:bg-zinc-800 dark:border-zinc-600 dark:hover:bg-zinc-700">
+                                    <Upload className="w-6 h-6 text-green-500 mx-auto mb-2 dark:text-zinc-400" />
+                                    <p className="font-bold text-green-700 text-sm dark:text-zinc-300">
+                                      クリックして正解画像をアップロード
+                                    </p>
+                                  </div>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) =>
+                                      handleAnswerImageUpload(index, e)
+                                    }
+                                    disabled={q.isAnswerUploading}
+                                    className="hidden"
+                                  />
+                                </label>
                               )}
                             </div>
                           </div>
@@ -867,7 +1026,7 @@ export default function CreateQuizPage() {
                                 updateQuestion(index, "answer", e.target.value)
                               }
                               placeholder="答えを入力"
-                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-sky-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                             />
                           </div>
                           <div>
@@ -885,7 +1044,7 @@ export default function CreateQuizPage() {
                                 )
                               }
                               placeholder="別解１、別解２、。。。"
-                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-sky-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                             />
                           </div>
                           <div>
@@ -900,7 +1059,7 @@ export default function CreateQuizPage() {
                                 updateQuestion(index, "hint", e.target.value)
                               }
                               placeholder="ヒントを入力"
-                              className="w-full bg-white border-2 border-gray-200 focus:border-cyan-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
+                              className="w-full bg-white border-2 border-gray-200 focus:border-sky-400 rounded-xl px-4 py-3 outline-none transition-all font-bold dark:bg-zinc-900 dark:border-zinc-600 dark:focus:border-zinc-400 dark:placeholder-zinc-400 dark:text-zinc-200"
                             />
                           </div>
                         </div>
@@ -950,7 +1109,7 @@ export default function CreateQuizPage() {
               ) : (
                 <>
                   <Save className="w-6 h-6" />
-                  クイズを公開する！
+                  {editId ? "変更を保存する" : "クイズを公開する！"}
                 </>
               )}
             </motion.button>
