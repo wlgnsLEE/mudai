@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -26,7 +26,7 @@ import {
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/loader";
 
-export default function CreateQuizPage() {
+function CreateQuizContent() {
   const router = useRouter();
   const TAG_LIST = [
     "ゲーム",
@@ -1125,5 +1125,20 @@ export default function CreateQuizPage() {
         onConfirm={alertConfig.onConfirm}
       />
     </div>
+  );
+}
+
+export default function CreateQuizPage() {
+  return (
+    // Suspense로 감싸서, 주소 파라미터를 읽어오기 전까지 보여줄 로딩 화면(fallback)을 지정
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 flex items-center justify-center text-white font-bold">
+          読み込み中...
+        </div>
+      }
+    >
+      <CreateQuizContent />
+    </Suspense>
   );
 }
