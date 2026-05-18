@@ -138,9 +138,10 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      <BackGroundMain />
-
+    <div className="min-h-screen fixed inset-0 -z-10 w-full h-full relative overflow-hidden pointer-events-none stars-bg-container">
+      <div id="stars" />
+      <div id="stars2" />
+      <div id="stars3" />
       {/* Header Navigation */}
       <motion.header
         className="relative z-50 p-6"
