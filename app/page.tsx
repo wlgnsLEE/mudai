@@ -139,6 +139,8 @@ export default function Home() {
 
   return (
     <div className="relative overflow-hidden" style={{ minHeight: "100dvh" }}>
+      <BackGroundMain />
+
       {/* Header Navigation */}
       <motion.header
         className="relative z-50 p-6"
@@ -252,7 +254,6 @@ export default function Home() {
 
       {/* Main Content (기존과 동일) */}
       <main className="relative z-10 flex items-center justify-center px-4 py-20">
-        <BackGroundMain />
         <div className="max-w-5xl w-full">
           {/* Hero Section */}
           <motion.div
