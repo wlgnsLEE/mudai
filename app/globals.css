@@ -48,12 +48,10 @@
   * {
     border-color: hsl(var(--border));
   }
-  html,
-  body {
-    height: 100dvh;
-    width: 100%;
-    overflow: hidden; /* 사파리 고무줄 바운스 & 주소창 변화 원천 차단 */
-    overscroll-behavior: none;
+  html {
+    @apply scroll-smooth;
+    height: 100%;
+    height: -webkit-fill-available;
   }
 
   body {
