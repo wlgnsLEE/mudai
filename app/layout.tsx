@@ -35,14 +35,16 @@ export default function RootLayout({
       className={`${mPlusRounded.variable} ${notoSansJp.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col antialiased">
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <main className="absolute inset-0 w-full h-full overflow-y-auto overflow-x-hidden overscroll-none">
+            {children}
+          </main>
         </ThemeProvider>
       </body>
     </html>
