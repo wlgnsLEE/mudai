@@ -579,7 +579,9 @@ select:-webkit-autofill:focus {
 
 /* From Uiverse.io by sinful_9361 */
 .stars-bg-container {
-  height: calc(var(--vh, 1vh) * 100);
+  height: calc(100% + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
@@ -590,7 +592,9 @@ select:-webkit-autofill:focus {
 }
 
 .dark .stars-bg-container {
-  height: calc(var(--vh, 1vh) * 100);
+  height: calc(100% + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
