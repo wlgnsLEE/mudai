@@ -41,6 +41,8 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 221.2 83.2% 53.3%;
     --radius: 0.5rem;
+
+    --vh: 100%;
   }
 }
 
@@ -577,7 +579,7 @@ select:-webkit-autofill:focus {
 
 /* From Uiverse.io by sinful_9361 */
 .stars-bg-container {
-  height: 100%;
+  height: calc(var(--vh, 1vh) * 100);
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
@@ -588,7 +590,7 @@ select:-webkit-autofill:focus {
 }
 
 .dark .stars-bg-container {
-  height: 100%;
+  height: calc(var(--vh, 1vh) * 100);
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
