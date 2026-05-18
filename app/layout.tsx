@@ -35,7 +35,7 @@ export default function RootLayout({
       className={`${mPlusRounded.variable} ${notoSansJp.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col antialiased">
+      <body className="min-h-lvh flex flex-col antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
