@@ -146,7 +146,6 @@ export default function Home() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
-        <BackGroundMain />
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <motion.div
@@ -252,7 +251,8 @@ export default function Home() {
       </motion.header>
 
       {/* Main Content (기존과 동일) */}
-      <main className="relative z-100 flex items-center justify-center px-4 py-20">
+      <main className="relative z-10 flex items-center justify-center px-4 py-20">
+        <BackGroundMain />
         <div className="max-w-5xl w-full">
           {/* Hero Section */}
           <motion.div
