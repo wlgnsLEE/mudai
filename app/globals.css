@@ -41,8 +41,6 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 221.2 83.2% 53.3%;
     --radius: 0.5rem;
-
-    --vh: 100%;
   }
 }
 
@@ -58,8 +56,6 @@
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     @apply antialiased;
-
-    @apply overscroll-none;
 
     font-family: var(--font-noto), var(--font-noto), sans-serif;
   }
@@ -579,9 +575,7 @@ select:-webkit-autofill:focus {
 
 /* From Uiverse.io by sinful_9361 */
 .stars-bg-container {
-  height: calc(100% + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-
+  height: 100%;
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
@@ -592,9 +586,7 @@ select:-webkit-autofill:focus {
 }
 
 .dark .stars-bg-container {
-  height: calc(100% + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-
+  height: 100%;
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,

@@ -161,7 +161,7 @@ export default function MyQuizzesPage() {
   if (loading) {
     return (
       <>
-        <div className="min-h-dvh relative overflow-hidden bg-gradient-back flex items-center justify-center">
+        <div className="min-h-screen relative overflow-hidden bg-gradient-back flex items-center justify-center">
           {/* <motion.div
             className="text-center"
             initial={{ opacity: 0 }}
@@ -191,7 +191,7 @@ export default function MyQuizzesPage() {
   }
 
   return (
-    <div className="min-h-dvh relative overflow-hidden bg-gradient-back">
+    <div className="min-h-screen relative overflow-hidden bg-gradient-back">
       {/* Header */}
       <motion.header
         className="relative z-10 p-6"
