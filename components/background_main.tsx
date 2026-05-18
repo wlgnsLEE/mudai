@@ -2,7 +2,7 @@ import React from "react";
 
 export default function BackGroundMain() {
   return (
-    <div className="fixed inset-0 -z-10 w-full h-full pointer-events-none overflow-hidden">
+    <div className="fixed top-0 left-0 -z-10 w-[100dvw] h-[110dvh] pointer-events-none overflow-hidden">
       {/* From Uiverse.io by sinful_9361 */}
       <div className="stars-bg-container">
         <div id="stars"></div>
