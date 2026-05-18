@@ -57,6 +57,8 @@
     color: hsl(var(--foreground));
     @apply antialiased;
 
+    @apply overscroll-none;
+
     font-family: var(--font-noto), var(--font-noto), sans-serif;
   }
 
@@ -575,7 +577,7 @@ select:-webkit-autofill:focus {
 
 /* From Uiverse.io by sinful_9361 */
 .stars-bg-container {
-  min-height: 100dvh;
+  height: 100%;
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
@@ -586,7 +588,7 @@ select:-webkit-autofill:focus {
 }
 
 .dark .stars-bg-container {
-  min-height: 100dvh;
+  height: 100%;
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
