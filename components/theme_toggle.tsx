@@ -20,7 +20,7 @@ export function ThemeToggle() {
   const isDark = theme === "dark";
 
   return (
-    <label className="inline-flex items-center relative">
+    <label className="inline-flex items-center relative cursor-pointer">
       <input
         className="peer hidden"
         id="toggle"
