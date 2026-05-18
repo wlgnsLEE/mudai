@@ -354,10 +354,14 @@ function QuizContent() {
         // 서버가 "히라가나"로 바꿔준 발음을 프론트엔드 룰("가타카나")에 맞게 한 번 더 변환
         if (data.status === "success" && data.normalized) {
           const backendNormalized = normalizeAnswer(data.normalized);
+          const backendRomaji = data.romaji
+            ? data.romaji.toLowerCase().trim()
+            : "";
 
           if (
             backendNormalized === normalizedMainAnswer ||
-            altAnswersArray.includes(backendNormalized)
+            altAnswersArray.includes(backendNormalized) ||
+            (backendRomaji && altAnswersArray.includes(backendRomaji))
           ) {
             isCorrect = true; // 발음이 일치하면 정답 인정!
           }
