@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { M_PLUS_Rounded_1c, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme_provider";
@@ -24,16 +24,6 @@ export const metadata: Metadata = {
   description: "クイズプラットフォーム",
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover", // 👈 이 설정이 주소창 뒤쪽 공간을 강제로 개방합니다.
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" }, // 일반모드 상하단 바 색상 (slate-50)
-    { media: "(prefers-color-scheme: dark)", color: "#18181b" }, // 다크모드 상하단 바 색상 (zinc-900)
-  ],
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -45,7 +35,7 @@ export default function RootLayout({
       className={`${mPlusRounded.variable} ${notoSansJp.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-lvh flex flex-col antialiased">
+      <body className="min-h-full flex flex-col antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

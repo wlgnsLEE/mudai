@@ -138,7 +138,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-lvh relative overflow-hidden">
+    <div className="min-h-screen relative overflow-hidden">
       <BackGroundMain />
 
       {/* Header Navigation */}

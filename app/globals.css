@@ -50,8 +50,6 @@
   }
   html {
     @apply scroll-smooth;
-    height: 100%;
-    height: -webkit-fill-available;
   }
 
   body {
@@ -577,7 +575,7 @@ select:-webkit-autofill:focus {
 
 /* From Uiverse.io by sinful_9361 */
 .stars-bg-container {
-  height: 100lvh;
+  height: 100%;
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
@@ -588,7 +586,7 @@ select:-webkit-autofill:focus {
 }
 
 .dark .stars-bg-container {
-  height: 100lvh;
+  height: 100%;
   width: 100%;
   background: radial-gradient(
     ellipse at bottom,
