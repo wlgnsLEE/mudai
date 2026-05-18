@@ -7,7 +7,7 @@ export default function BackGroundMain() {
       style={{ height: "100dvh" }}
     >
       {/* From Uiverse.io by sinful_9361 */}
-      <div className="stars-bg-container w-full h-full">
+      <div className="stars-bg-container">
         <div id="stars"></div>
         <div id="stars2"></div>
         <div id="stars3"></div>
