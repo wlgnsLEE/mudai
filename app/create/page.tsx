@@ -521,7 +521,7 @@ function CreateQuizContent() {
   const selectedTypeOption = typeOptions.find((opt) => opt.value === type);
 
   return (
-    <div className="min-h-screen bg-gradient-back relative overflow-hidden">
+    <div className="min-h-dvh bg-gradient-back relative overflow-hidden">
       {/* Header */}
       <motion.header
         className="relative z-10 p-6"

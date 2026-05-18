@@ -416,7 +416,7 @@ function QuizContent() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-back flex items-center justify-center">
+      <div className="min-h-dvh bg-gradient-back flex items-center justify-center">
         {/* <motion.div
           className="text-slate-700 text-xl font-bold flex flex-col items-center"
           initial={{ opacity: 0 }}
@@ -436,7 +436,7 @@ function QuizContent() {
 
   if (questions.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-back flex items-center justify-center p-4">
+      <div className="min-h-dvh bg-gradient-back flex items-center justify-center p-4">
         <motion.div
           className="bg-white/95 border border-white/50 dark:bg-zinc-700 dark:border-zinc-600 backdrop-blur-xl p-12 pb-6 rounded-3xl shadow-2xl text-center max-w-md"
           initial={{ scale: 0.9, opacity: 0 }}
@@ -459,7 +459,7 @@ function QuizContent() {
 
   if (!isReady && quiz) {
     return (
-      <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
+      <div className="min-h-dvh w-full bg-gradient-back relative overflow-hidden">
         <motion.div
           className="relative pt-4 pl-4 z-50"
           initial={{ opacity: 0, x: -20 }}
@@ -479,7 +479,7 @@ function QuizContent() {
           </motion.button>
         </motion.div>
 
-        <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
+        <div className="min-h-dvh flex items-center justify-center p-4 relative z-10">
           <motion.div
             className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl max-w-lg w-full p-10 pt-6 rounded-3xl shadow-2xl border border-white/50 dark:border-zinc-600"
             initial={{ y: 30, opacity: 0 }}
@@ -581,7 +581,7 @@ function QuizContent() {
 
   if (countdown !== null && countdown > 0) {
     return (
-      <div className="min-h-screen w-full bg-gradient-back flex items-center justify-center relative overflow-hidden">
+      <div className="min-h-dvh w-full bg-gradient-back flex items-center justify-center relative overflow-hidden">
         {/* <motion.div
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
           initial={{ scale: 0.8, opacity: 0 }}
@@ -613,7 +613,7 @@ function QuizContent() {
     const isPerfect = score === activeQuestions.length;
 
     return (
-      <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
+      <div className="min-h-dvh w-full bg-gradient-back relative overflow-hidden">
         {/* 문제 모두 맞출 시 나오는 축하 이펙트 (추후 디자인 개선) */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {isPerfect && (
@@ -644,7 +644,7 @@ function QuizContent() {
           )}
         </div>
 
-        <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
+        <div className="min-h-dvh flex items-center justify-center p-4 relative z-10">
           <motion.div
             className="max-w-lg w-full bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-10 text-center border border-white/50 dark:bg-zinc-700 dark:border-zinc-600"
             initial={{ scale: 0.8, opacity: 0, y: 50 }}
@@ -761,8 +761,8 @@ function QuizContent() {
   )?.[1];
 
   return (
-    <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 relative z-10 w-full">
+    <div className="min-h-dvh w-full bg-gradient-back relative overflow-hidden">
+      <div className="min-h-dvh flex flex-col items-center justify-center p-4 relative z-10 w-full">
         <motion.div
           className="w-full max-w-2xl flex justify-between items-center mb-6"
           initial={{ y: -20, opacity: 0 }}
@@ -1173,7 +1173,7 @@ export default function QuizPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 flex items-center justify-center text-white font-bold">
+        <div className="min-h-dvh bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 flex items-center justify-center text-white font-bold">
           Loading...
         </div>
       }

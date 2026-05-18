@@ -299,7 +299,7 @@ export default function QuizList() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-back relative overflow-hidden">
+    <div className="min-h-dvh bg-gradient-back relative overflow-hidden">
       {/* Header */}
       <motion.header
         className="relative z-10 p-3 sm:p-6"
