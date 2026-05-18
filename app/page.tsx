@@ -138,7 +138,7 @@ export default function Home() {
   };
 
   return (
-    <div className="relative overflow-hidden" style={{ minHeight: "100dvh" }}>
+    <div className="relative" style={{ minHeight: "100dvh" }}>
       <BackGroundMain />
 
       {/* Header Navigation */}

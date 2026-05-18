@@ -3,7 +3,7 @@ import React from "react";
 export default function BackGroundMain() {
   return (
     <div
-      className="fixed -z-10 w-full pointer-events-none overflow-hidden"
+      className="fixed inset-0 -z-10 w-full pointer-events-none overflow-hidden"
       style={{ height: "100dvh" }}
     >
       {/* From Uiverse.io by sinful_9361 */}
