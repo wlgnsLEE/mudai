@@ -50,6 +50,8 @@
   }
   html {
     @apply scroll-smooth;
+    height: 100%;
+    height: -webkit-fill-available;
   }
 
   body {
@@ -58,6 +60,9 @@
     @apply antialiased;
 
     font-family: var(--font-noto), var(--font-noto), sans-serif;
+
+    min-height: 100%;
+    min-height: -webkit-fill-available;
   }
 
   h1,
