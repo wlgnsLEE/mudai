@@ -144,13 +144,15 @@ export default function Home() {
       <div id="stars3" />
       {/* Header Navigation */}
       <motion.header
-        className="relative z-50 p-6"
+        className="relative z-50 p-3 sm:p-6"
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div
+            className={`flex items-center gap-3 ${!user ? "mb-12 sm:mb-0" : ""}`}
+          >
             <motion.div
               className="bg-white/20 backdrop-blur-md p-2 rounded-2xl"
               whileHover={{ scale: 1.05 }}
@@ -168,11 +170,10 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex gap-2.5">
-            <ThemeToggle />
-
-            {user ? (
-              <div className="relative" ref={menuRef}>
+          {user ? (
+            <div className="relative" ref={menuRef}>
+              <div className="flex gap-2.5">
+                <ThemeToggle />
                 {/* 메뉴 버튼 (모바일에서는 이것만 보임) */}
                 <motion.div
                   className="flex items-center justify-center gap-3 bg-white p-2.5 bg-btn-dark sm:p-2 sm:px-5 sm:py-3.5 rounded-full cursor-pointer shadow-2xl"
@@ -190,35 +191,36 @@ export default function Home() {
                     className={`w-6 h-6 text-slate-700 dark:text-zinc-300 transition-transform hidden sm:block ${isMenuOpen ? "rotate-180" : ""}`}
                   />
                 </motion.div>
+              </div>
 
-                {/* 드롭다운 메뉴 (모바일/데스크톱 공용) */}
-                <AnimatePresence>
-                  {isMenuOpen && (
-                    <motion.div
-                      className="absolute right-0 mt-3 w-48 bg-white dark:bg-zinc-700 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden"
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <div className="p-2 space-y-1">
-                        <div className="block sm:hidden flex items-center gap-3 px-4 py-1.5 text-sm font-bold text-gray-700 dark:text-zinc-100 rounded-xl transition-colors">
-                          <User className="w-4 h-4 text-gray-500 dark:text-zinc-200" />
-                          <span>{user.profile?.nickname}</span>
+              {/* 드롭다운 메뉴 (모바일/데스크톱 공용) */}
+              <AnimatePresence>
+                {isMenuOpen && (
+                  <motion.div
+                    className="absolute right-0 mt-3 w-48 bg-white dark:bg-zinc-700 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden"
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="p-2 space-y-1">
+                      <div className="block sm:hidden flex items-center gap-3 px-4 py-1.5 text-sm font-bold text-gray-700 dark:text-zinc-100 rounded-xl transition-colors">
+                        <User className="w-4 h-4 text-gray-500 dark:text-zinc-200" />
+                        <span>{user.profile?.nickname}</span>
+                      </div>
+
+                      <div className="block sm:hidden flex-grow border-t border-gray-400 dark:border-zinc-200 mx-2"></div>
+
+                      <Link
+                        href="/my-quizzes"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 dark:text-zinc-100 hover:bg-slate-300 dark:hover:bg-zinc-400 rounded-xl transition-colors">
+                          <BookOpen className="w-4 h-4 text-gray-500 dark:text-zinc-200" />
+                          <span>マイクイズ</span>
                         </div>
-
-                        <div className="block sm:hidden flex-grow border-t border-gray-400 dark:border-zinc-200 mx-2"></div>
-
-                        <Link
-                          href="/my-quizzes"
-                          onClick={() => setIsMenuOpen(false)}
-                        >
-                          <div className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-700 dark:text-zinc-100 hover:bg-slate-300 dark:hover:bg-zinc-400 rounded-xl transition-colors">
-                            <BookOpen className="w-4 h-4 text-gray-500 dark:text-zinc-200" />
-                            <span>マイクイズ</span>
-                          </div>
-                        </Link>
-                        {/* <Link
+                      </Link>
+                      {/* <Link
                         href="/settings"
                         onClick={() => setIsMenuOpen(false)}
                       >
@@ -227,19 +229,23 @@ export default function Home() {
                           <span>設定</span>
                         </div>
                       </Link> */}
-                        <button
-                          onClick={handleLogout}
-                          className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 dark:text-red-500 hover:bg-red-200 dark:hover:bg-red-200 rounded-xl transition-colors cursor-pointer"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          <span>ログアウト</span>
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 dark:text-red-500 hover:bg-red-200 dark:hover:bg-red-200 rounded-xl transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>ログアウト</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <div className="sm:flex gap-2.5">
+              <div className="hidden sm:inline">
+                <ThemeToggle />
               </div>
-            ) : (
               <Link href="/login">
                 <motion.div className="group flex items-center justify-center text-sm sm:text-base md:text-lg bg-white dark:bg-zinc-500 text-sky-600 dark:text-zinc-300 px-6 py-3.5 sm:py-3 md:py-2.5 rounded-full font-bold hover:bg-white/90 dark:hover:bg-zinc-400 dark:hover:text-zinc-700 transition-colors shadow-lg gap-2 overflow-hidden duration-300 ease-in-out">
                   <LogIn className="w-5 h-5 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[2.5em] group-hover:scale-160" />
@@ -248,8 +254,11 @@ export default function Home() {
                   </span>
                 </motion.div>
               </Link>
-            )}
-          </div>
+              <div className="flex justify-end mt-2 sm:hidden">
+                <ThemeToggle />
+              </div>
+            </div>
+          )}
         </div>
       </motion.header>
 
@@ -297,7 +306,7 @@ export default function Home() {
                 <h3 className="text-2xl sm:text-3xl font-black text-gray-800 dark:text-zinc-200 mb-3">
                   クイズを始める
                 </h3>
-                <p className="text-sm sm:text-base text-gray-600 dark: text-zinc-400 font-medium mb-6">
+                <p className="text-sm sm:text-base text-gray-600 dark:text-zinc-400 font-medium mb-6">
                   様々なクイズに挑戦してハイスコアを目指そう
                 </p>
                 <div className="flex items-center text-cyan-600 dark:text-white font-bold group-hover:gap-3 gap-2 transition-all">
@@ -327,7 +336,7 @@ export default function Home() {
                   クイズを作る
                 </h3>
                 <p className="text-sm sm:text-base text-gray-600 font-medium dark:text-zinc-400 mb-6">
-                  オリジナルクイズを作成してみんなにシェアしよう
+                  クイズを作成してみんなにシェアしよう
                 </p>
                 <div className="flex items-center text-sky-600 dark:text-white font-bold group-hover:gap-3 gap-2 transition-all">
                   <span>作成する</span>
