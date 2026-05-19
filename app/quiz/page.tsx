@@ -546,7 +546,7 @@ function QuizContent() {
                   <img
                     src={quiz.thumbnail_url}
                     alt={quiz.title}
-                    className="w-full h-full object-contain mb-2 border-2 dark:border-zinc-500 rounded-2xl p-2"
+                    className="w-full h-full object-contain mb-2 shadow-lg rounded-2xl p-2"
                   />
                 </div>
               ) : (
@@ -561,7 +561,7 @@ function QuizContent() {
                 {quiz.title}
               </h1>
               {quiz.description && (
-                <p className="text-gray-600 bg-sky-50 p-4 rounded-2xl border-2 border-sky-200 dark:text-zinc-200 dark:bg-zinc-800 dark:border-zinc-600 font-medium">
+                <p className="text-gray-600 bg-sky-100/70 p-4 rounded-2xl shadow-md dark:text-zinc-200 dark:bg-zinc-800 font-medium">
                   {quiz.description}
                 </p>
               )}
@@ -573,7 +573,7 @@ function QuizContent() {
                   <ListMusic className="w-4 h-4" />
                   出題数
                 </label>
-                <div className="bg-gradient-to-r from-sky-50 to-sky-100 p-4 rounded-2xl border-2 border-sky-200 dark:from-zinc-800 dark:to-zinc-800 dark:border-zinc-600 ">
+                <div className="bg-gradient-to-r from-sky-100/70 to-sky-100/70 p-4 rounded-2xl shadow-lg dark:from-zinc-800 dark:to-zinc-800">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-2xl font-black text-sky-600 dark:text-zinc-200">
                       {selectedCount}
@@ -591,7 +591,7 @@ function QuizContent() {
                       const newValue = Math.max(1, Number(e.target.value));
                       setSelectedCount(newValue);
                     }}
-                    className="w-full accent-sky-400 dark:accent-zinc-300"
+                    className="w-full accent-sky-400 dark:accent-zinc-300 cursor-pointer"
                   />
                 </div>
               </div>
@@ -605,7 +605,7 @@ function QuizContent() {
                   <select
                     value={timeLimit}
                     onChange={(e) => setTimeLimit(Number(e.target.value))}
-                    className="w-full bg-sky-50 border-2 border-sky-200 focus:border-sky-400 rounded-2xl px-5 py-4 outline-none font-bold text-gray-700 dark:bg-zinc-800 dark:border-zinc-600 dark:focus:border-zinc-300 dark:text-zinc-200 cursor-pointer"
+                    className="w-full bg-sky-100/70 shadow-lg border-2 border-transparent focus:border-sky-400 rounded-2xl px-5 py-4 outline-none font-bold text-gray-700 dark:bg-zinc-800 dark:border-transparent dark:focus:border-zinc-300 dark:text-zinc-200 cursor-pointer"
                   >
                     <option value={0}>制限なし</option>
                     <option value={5}>5秒</option>

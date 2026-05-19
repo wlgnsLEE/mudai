@@ -892,12 +892,15 @@ export default function QuizList() {
                     問題を確認・編集する
                   </motion.button> */}
 
-                  <button
+                  <motion.button
                     onClick={() => setQsTracks([])}
-                    className="text-sm font-bold text-gray-500 dark:text-zinc-300 hover:text-gray-700 dark:hover:text-zinc-400 underline cursor-pointer"
+                    // className="text-sm font-bold text-gray-500 dark:text-zinc-300 hover:text-gray-700 dark:hover:text-zinc-400 underline cursor-pointer"
+                    className="w-full bg-gray-100 dark:bg-zinc-500 hover:bg-gray-200 dark:hover:bg-zinc-300 text-gray-700 dark:text-zinc-200 dark:hover:text-zinc-800 shadow-lg font-bold text-base sm:text-lg py-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
                     ← 条件を変えてやり直す
-                  </button>
+                  </motion.button>
                 </div>
               )}
             </motion.div>
