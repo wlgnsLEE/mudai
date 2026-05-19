@@ -220,7 +220,7 @@ export default function QuizList() {
     }
   };
 
-  // 🚀 3. 진짜 퀵스타트 퀴즈 시작 (SessionStorage 저장 후 이동)
+  // 3. 퀵스타트 퀴즈 시작 (SessionStorage 저장 후 이동)
   const handleStartQuickQuiz = () => {
     setIsFetching(true);
     try {
@@ -356,7 +356,7 @@ export default function QuizList() {
                   />
                 </div>
 
-                {/* 🚀 타입 버튼과 태그 버튼을 가로로 묶어주는 래퍼 추가 */}
+                {/* 타입 버튼과 태그 버튼을 가로로 묶어주는 래퍼 추가 */}
                 <div className="flex gap-3 sm:gap-4 w-full md:w-auto">
                   {/* Category Filter */}
                   <div className="relative flex-1 md:flex-none">

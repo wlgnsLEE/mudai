@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense, use } from "react";
+import React, { useState, useEffect, Suspense, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/loader";
+import { supabase } from "@/lib/supabase";
 
 type Question = {
   id: number;
@@ -78,6 +79,7 @@ function QuizContent() {
   const [activeQuestions, setActiveQuestions] = useState<Question[]>([]);
 
   const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
+  const hasRecordedPlay = useRef(false);
 
   // 유튜브 조종을 위한 상태들
   const [ytPlayer, setYtPlayer] = useState<any>(null);
@@ -112,6 +114,43 @@ function QuizContent() {
       onConfirm: options.onConfirm || closeAlert,
     });
   };
+
+  // 퀴즈를 끝까지 완료했을 때 플레이 수 증가 로직
+  useEffect(() => {
+    // 퀴즈가 끝났고(isFinished), 데이터가 있고, 아직 카운트를 안 올렸을 때만 실행
+    if (
+      isFinished &&
+      quiz &&
+      mode !== "quickstart" &&
+      !hasRecordedPlay.current
+    ) {
+      hasRecordedPlay.current = true; // 한 번 실행되면 잠금 처리
+
+      const recordPlay = async () => {
+        try {
+          // 1. 현재 접속 중인 유저 정보 가져오기 (비로그인이면 null)
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          const currentUserId = session?.user?.id;
+
+          // 2. 현재 유저가 '작성자(quiz.user_id)' 본인이 아닐 때만 API 호출
+          // (비로그인 유저는 currentUserId가 undefined이므로 당연히 통과됨)
+          if (currentUserId !== quiz.user_id) {
+            const BACKEND_URL =
+              process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+            await fetch(`${BACKEND_URL}/api/quizzes/${quiz.id}/play`, {
+              method: "POST",
+            });
+          }
+        } catch (error) {
+          console.error("プレイ回数エラー:", error);
+        }
+      };
+
+      recordPlay();
+    }
+  }, [isFinished, quiz, mode]);
 
   useEffect(() => {
     const fetchQuestions = async () => {
