@@ -22,6 +22,7 @@ import {
   Lightbulb,
   CheckCircle,
   Trash2,
+  EyeOff,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/loader";
@@ -43,6 +44,7 @@ function CreateQuizContent() {
   const [author, setAuthor] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
   const [type, setType] = useState("画像");
+  const [isPublic, setIsPublic] = useState(true);
   const [questions, setQuestions] = useState([
     {
       image_text: "",
@@ -182,6 +184,7 @@ function CreateQuizContent() {
             setDescription(quiz.description || "");
             setSelectedTags(quiz.tags || []);
             setThumbnailPreview(quiz.thumbnail_url || "");
+            setIsPublic(quiz.is_public ?? true);
 
             // DB 문제 데이터에 프론트엔드용 업로드 상태값을 추가해서 세팅!
             setQuestions(
@@ -428,6 +431,7 @@ function CreateQuizContent() {
         tags: selectedTags,
         description: description,
         thumbnail_url: finalThumbnailUrl,
+        is_public: isPublic,
         questions: questions.map((q) => ({
           image_text: q.image_text,
           answer: q.answer,
@@ -735,6 +739,50 @@ function CreateQuizContent() {
                   </div>
                 </div>
               </div>
+            </motion.div>
+
+            {/* 공개 범위 설정 UI */}
+            <motion.div
+              className="bg-white/80 dark:bg-zinc-800 backdrop-blur-md p-6 rounded-2xl border border-white/40 dark:border-zinc-700 shadow-lg"
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.15 }}
+            >
+              <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-3 flex items-center gap-2">
+                <Eye className="w-4 h-4 text-sky-500 dark:text-zinc-200" />
+                公開設定
+              </label>
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsPublic(true)}
+                  className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition-all cursor-pointer ${
+                    isPublic
+                      ? "bg-gradient-to-r from-sky-400 to-blue-500 text-white shadow-md dark:from-zinc-100 dark:to-zinc-400 dark:text-zinc-700"
+                      : "bg-gray-100 dark:bg-zinc-700 text-gray-500 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-600"
+                  }`}
+                >
+                  <Eye className="w-4 h-4" />
+                  全体に公開
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsPublic(false)}
+                  className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition-all cursor-pointer ${
+                    !isPublic
+                      ? "bg-gradient-to-r from-zinc-600 to-zinc-800 text-white shadow-md dark:from-zinc-500 dark:to-zinc-600"
+                      : "bg-gray-100 dark:bg-zinc-700 text-gray-500 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-600"
+                  }`}
+                >
+                  <EyeOff className="w-4 h-4" />
+                  非公開 (自分のみ)
+                </button>
+              </div>
+              <p className="text-xs text-gray-400 dark:text-zinc-400 mt-2.5 px-1">
+                ※非公開に設定すると、通常のクイズ一覧には表示されず、「マイページ」からのみ確認・プレイが可能です。
+              </p>
             </motion.div>
 
             {/* Questions List */}
@@ -1109,7 +1157,11 @@ function CreateQuizContent() {
               ) : (
                 <>
                   <Save className="w-6 h-6" />
-                  {editId ? "変更を保存する" : "クイズを公開する！"}
+                  {editId
+                    ? "変更を保存する"
+                    : isPublic
+                      ? "クイズを公開する！"
+                      : "クイズを保存する"}
                 </>
               )}
             </motion.button>

@@ -884,11 +884,11 @@ function QuizContent() {
                         transition={{ duration: 1, repeat: Infinity }}
                       >
                         {audioTimeLeft <= 0 ? (
-                          <VolumeX className="w-16 h-16 text-gray-500" />
+                          <VolumeX className="w-16 h-16 text-gray-500 dark:text-zinc-600" />
                         ) : isPlaying ? (
-                          <Volume2 className="w-16 h-16 text-sky-400" />
+                          <Volume2 className="w-16 h-16 text-sky-400 dark:text-zinc-100" />
                         ) : (
-                          <VolumeX className="w-16 h-16 text-gray-300" />
+                          <VolumeX className="w-16 h-16 text-gray-300 dark:text-zinc-400" />
                         )}
                       </motion.div>
                       <p className="text-white font-bold text-lg mb-2">
@@ -899,7 +899,7 @@ function QuizContent() {
                             : "待機中"}
                       </p>
                       <div
-                        className={`flex items-center gap-2 ${isPlaying ? "text-sky-400" : "text-zinc-200"} text-sm mb-6`}
+                        className={`flex items-center gap-2 ${isPlaying ? "text-sky-400 dark:text-zinc-100" : "text-zinc-400"} text-sm mb-6`}
                       >
                         <Music className="w-4 h-4" />
                         <span>残り : {Math.ceil(audioTimeLeft)}秒</span>
@@ -925,12 +925,12 @@ function QuizContent() {
                           }
                         }}
                         disabled={isBuffering}
-                        className={`bg-white/30 backdrop-blur-sm border-2 text-white font-bold py-3 px-8 rounded-full transition-all flex items-center gap-2 shadow-lg cursor-pointer ${
+                        className={`backdrop-blur-sm border-2 font-bold py-3 px-8 rounded-full transition-all flex items-center gap-2 shadow-lg cursor-pointer ${
                           audioTimeLeft <= 0
-                            ? "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40"
+                            ? "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40 dark:border-white dark:text-white dark:bg-white/30"
                             : isPlaying || isBuffering
-                              ? "border-white/30 hover:bg-white/20"
-                              : "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40"
+                              ? "border-white text-white bg-white/30 hover:bg-white/50 dark:border-zinc-500 dark:text-zinc-300 dark:bg-zinc-500/30"
+                              : "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40 dark:border-white dark:text-white dark:bg-white/30"
                         }`}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
