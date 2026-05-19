@@ -1051,12 +1051,49 @@ function QuizContent() {
                     }}
                     onError={(e) => {
                       if (e.data === 150 || e.data === 101 || e.data === 100) {
-                        showAlert({
-                          title: "代替曲へ変更 🔄",
-                          message:
-                            "再生できない動画だったため、予備の曲に自動で差し替えました！",
-                          type: "info",
-                        });
+                        setIsPlaying(false);
+                        setIsBuffering(false);
+
+                        if (reserveQuestions.length > 0) {
+                          // [1] 예비군이 남아있을 때: 즉시 교체
+                          const nextReserve = reserveQuestions[0]; // 예비군 1번 대기
+
+                          // 예비군 명단에서 방금 투입한 곡 빼기
+                          setReserveQuestions((prev) => prev.slice(1));
+
+                          // 현재 문제를 예비군 곡으로 덮어쓰기
+                          setActiveQuestions((prev) => {
+                            const newActive = [...prev];
+                            newActive[currentIndex] = nextReserve;
+                            return newActive;
+                          });
+
+                          // 알림을 띄워도 되고, 자연스럽게 넘어가려면 알림 생략 가능
+                          // showAlert({
+                          //   title: "代替曲へ変更 🔄",
+                          //   message:
+                          //     "再生できない動画だったため、予備の曲に自動で差し替えました！",
+                          //   type: "info",
+                          // });
+                        } else {
+                          // [2] 예비군이 바닥났을 때: 어쩔 수 없이 다음 문제로 스킵
+                          showAlert({
+                            title: "再生スキップ",
+                            message:
+                              "予備の曲がもうありません。次の問題へスキップします",
+                            type: "info",
+                            onConfirm: () => {
+                              closeAlert();
+                              setUserInput("");
+                              if (currentIndex + 1 < activeQuestions.length) {
+                                setCurrentIndex(currentIndex + 1);
+                                setTimeLeft(timeLimit);
+                              } else {
+                                setIsFinished(true);
+                              }
+                            },
+                          });
+                        }
                       }
                     }}
                     className={`absolute inset-0 w-full h-full ${
