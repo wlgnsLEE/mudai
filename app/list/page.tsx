@@ -196,8 +196,8 @@ export default function QuizList() {
         });
 
         const neededCount = isRefillMode
-          ? targetCount + 10 - qsTracks.length
-          : targetCount + 10;
+          ? targetCount + 20 - qsTracks.length
+          : targetCount + 20;
         const finalTracks = newUniqueTracks.slice(0, neededCount);
 
         if (isRefillMode) {
