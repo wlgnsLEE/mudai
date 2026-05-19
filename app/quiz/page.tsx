@@ -77,6 +77,7 @@ function QuizContent() {
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [audioTimeLeft, setAudioTimeLeft] = useState<number>(0);
   const [activeQuestions, setActiveQuestions] = useState<Question[]>([]);
+  const [reserveQuestions, setReserveQuestions] = useState<Question[]>([]);
 
   const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
   const hasRecordedPlay = useRef(false);
@@ -169,7 +170,14 @@ function QuizContent() {
             () => 0.5 - Math.random(),
           );
 
-          setActiveQuestions(shuffledQuestions);
+          const targetCount = parsedQuiz.questionCount || 10;
+          const selected = shuffledQuestions.slice(0, targetCount);
+          const reserve = shuffledQuestions.slice(targetCount);
+
+          setActiveQuestions(selected);
+          setReserveQuestions(reserve); // 퀵스타트 예비군 배정
+
+          //setActiveQuestions(shuffledQuestions);
           setTimeLimit(parsedQuiz.timeLimit || 0);
           setIsReady(true);
           setCountdown(3);
@@ -520,17 +528,17 @@ function QuizContent() {
 
         <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
           <motion.div
-            className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl max-w-lg w-full p-10 pt-6 rounded-3xl shadow-2xl border border-white/50 dark:border-zinc-600"
+            className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl max-w-lg w-full p-6 pt-4 sm:p-10 sm:pt-6 rounded-3xl shadow-2xl border border-white/50 dark:border-zinc-600"
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
           >
             <div className="text-center mb-6 sm:mb-8">
               {quiz.thumbnail_url ? (
-                <div className="inline-block w-96 h-60 border dark:bg-zinc-900 dark:border-zinc-600 rounded-2xl">
+                <div className="inline w-96 h-60 dark:bg-zinc-900">
                   <img
                     src={quiz.thumbnail_url}
                     alt={quiz.title}
-                    className="w-full h-full object-contain mb-2"
+                    className="w-full h-full object-contain mb-2 border-2 dark:border-zinc-500 rounded-2xl p-2"
                   />
                 </div>
               ) : (
@@ -637,7 +645,7 @@ function QuizContent() {
           exit={{ scale: 1.5, opacity: 0 }}
           key={countdown}
         >
-          <div className="drop-shadow-2xl flex justify-center items-center">
+          <div className="bg-transparent flex justify-center items-center">
             <span className="text-[200px] font-black bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 dark:from-zinc-100 dark:via-zinc-400 dark:to-zinc-500 text-transparent bg-clip-text">
               {countdown}
             </span>
@@ -913,7 +921,9 @@ function QuizContent() {
 
             <div className="mb-6">
               {currentQuestion.youtube_url && videoId ? (
-                <div className="relative w-full h-72 rounded-2xl overflow-hidden bg-black shadow-xl">
+                <div
+                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black shadow-xl ${!feedback ? "" : isCorrect ? "border-4 border-green-300 dark:border-green-600" : "border-4 border-red-300 dark:border-red-600"}`}
+                >
                   {/* 모바일 친화적 블라인드 UI */}
                   {!feedback && (
                     <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black dark:from-zinc-900 flex flex-col items-center justify-center z-10 p-6">
@@ -944,7 +954,7 @@ function QuizContent() {
                         <span>残り : {Math.ceil(audioTimeLeft)}秒</span>
                       </div>
 
-                      {/* 🚀 이 버튼을 눌러야만 모바일에서 음악이 켜짐! */}
+                      {/* 이 버튼을 눌러야만 모바일에서 음악이 켜짐 */}
                       <motion.button
                         onClick={() => {
                           if (isBuffering) return;
@@ -1029,6 +1039,53 @@ function QuizContent() {
                         // 그 외 (일시정지 등)
                         setIsPlaying(false);
                         setIsBuffering(false);
+                      }
+                    }}
+                    onError={(e) => {
+                      if (e.data === 150 || e.data === 101 || e.data === 100) {
+                        setIsPlaying(false);
+                        setIsBuffering(false);
+
+                        if (reserveQuestions.length > 0) {
+                          // [1] 예비군이 남아있을 때: 즉시 교체
+                          const nextReserve = reserveQuestions[0]; // 예비군 1번 대기
+
+                          // 예비군 명단에서 방금 투입한 곡 빼기
+                          setReserveQuestions((prev) => prev.slice(1));
+
+                          // 현재 문제를 예비군 곡으로 덮어쓰기
+                          setActiveQuestions((prev) => {
+                            const newActive = [...prev];
+                            newActive[currentIndex] = nextReserve;
+                            return newActive;
+                          });
+
+                          // 알림을 띄워도 되고, 자연스럽게 넘어가려면 알림 생략 가능
+                          showAlert({
+                            title: "代替曲へ変更 🔄",
+                            message:
+                              "再生できない動画だったため、予備の曲に自動で差し替えました！",
+                            type: "info",
+                          });
+                        } else {
+                          // [2] 예비군이 바닥났을 때: 어쩔 수 없이 다음 문제로 스킵
+                          showAlert({
+                            title: "再生スキップ",
+                            message:
+                              "予備の曲がもうありません。次の問題へスキップします 🥲",
+                            type: "info",
+                            onConfirm: () => {
+                              closeAlert();
+                              setUserInput("");
+                              if (currentIndex + 1 < activeQuestions.length) {
+                                setCurrentIndex(currentIndex + 1);
+                                setTimeLeft(timeLimit);
+                              } else {
+                                setIsFinished(true);
+                              }
+                            },
+                          });
+                        }
                       }
                     }}
                     className={`absolute inset-0 w-full h-full ${

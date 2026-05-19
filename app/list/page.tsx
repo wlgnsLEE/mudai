@@ -196,8 +196,8 @@ export default function QuizList() {
         });
 
         const neededCount = isRefillMode
-          ? targetCount - qsTracks.length
-          : targetCount;
+          ? targetCount + 10 - qsTracks.length
+          : targetCount + 10;
         const finalTracks = newUniqueTracks.slice(0, neededCount);
 
         if (isRefillMode) {
@@ -862,9 +862,7 @@ export default function QuizList() {
                   <div className="text-5xl sm:text-6xl mb-4">🎉</div>
                   <h3 className="text-lg sm:text-xl font-black text-gray-800 dark:text-zinc-200 mb-2">
                     「{qsArtist}」の曲を{" "}
-                    <span className="text-emerald-500">
-                      {qsTracks.length}曲
-                    </span>{" "}
+                    <span className="text-emerald-500">{qsCount}曲</span>{" "}
                     見つけました！
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-400 font-medium">
@@ -884,7 +882,7 @@ export default function QuizList() {
                     </span>
                   </motion.button>
 
-                  <motion.button
+                  {/* <motion.button
                     onClick={() => setIsReviewOpen(true)}
                     className="w-full bg-gray-100 dark:bg-zinc-500 hover:bg-gray-200 dark:hover:bg-zinc-300 text-gray-700 dark:text-zinc-200 dark:hover:text-zinc-800 font-bold text-base sm:text-lg py-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
                     whileHover={{ scale: 1.02 }}
@@ -892,7 +890,7 @@ export default function QuizList() {
                   >
                     <Eye className="w-5 h-5" />
                     問題を確認・編集する
-                  </motion.button>
+                  </motion.button> */}
 
                   <button
                     onClick={() => setQsTracks([])}
