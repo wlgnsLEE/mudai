@@ -393,7 +393,14 @@ function CreateQuizContent() {
           .getPublicUrl(fileName);
         finalThumbnailUrl = data.publicUrl;
       }
-      // 상황 B: 첫 번째 문제에 사진이 있는 경우 (자동 생성)
+      // 상황 B: Edit모드로 진입했을 때, 썸네일을 올리지는 않았지만 원래 쓰던 썸네일이 있을 때
+      else if (
+        thumbnailPreview.startsWith("http") ||
+        thumbnailPreview == questions[0].image_text
+      ) {
+        finalThumbnailUrl = thumbnailPreview;
+      }
+      // 상황 C: 첫 번째 문제에 사진이 있는 경우 (자동 생성)
       else if (
         questions.length > 0 &&
         questions[0].image_text.startsWith("http")

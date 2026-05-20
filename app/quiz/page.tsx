@@ -930,7 +930,7 @@ function QuizContent() {
             <div className="mb-6">
               {currentQuestion.youtube_url && videoId ? (
                 <div
-                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black shadow-xl ${!feedback ? "" : isCorrect ? "border-4 border-green-300 dark:border-green-600" : "border-4 border-red-300 dark:border-red-600"}`}
+                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black shadow-xl ${!feedback ? "" : isCorrect ? "border-4 border-green-500 dark:border-green-600" : "border-4 border-red-500 dark:border-red-600"}`}
                 >
                   {/* 모바일 친화적 블라인드 UI */}
                   {!feedback && (
@@ -1108,7 +1108,7 @@ function QuizContent() {
                 // 정답을 제출했고, 정답 이미지가 있을 때
                 <motion.div
                   key="answer-image"
-                  className={`w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-zinc-900 border-4 ${isCorrect ? "border-green-300 dark:border-green-600" : "border-red-300 dark:border-red-600"}`}
+                  className={`w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-zinc-900 border-4 ${isCorrect ? "border-green-500 dark:border-green-600" : "border-red-500 dark:border-red-600"}`}
                   initial={{ opacity: 0, rotateY: 90 }}
                   animate={{ opacity: 1, rotateY: 0 }}
                   transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}

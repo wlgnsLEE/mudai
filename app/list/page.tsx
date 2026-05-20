@@ -230,6 +230,7 @@ export default function QuizList() {
           qsType === "intro" ? "イントロ" : "ランダム"
         }, ${qsDuration}秒)`,
         timeLimit: 0,
+        questionCount: qsCount,
       };
 
       const quickQuestions = qsTracks.map((track, index) => {
