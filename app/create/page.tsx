@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, Suspense, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -59,6 +59,7 @@ function CreateQuizContent() {
       end_time: 0,
     },
   ]);
+  const pendingUploads = useRef<{ bucket: string; path: string }[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [description, setDescription] = useState("");
@@ -297,6 +298,8 @@ function CreateQuizContent() {
         .from("quiz-images")
         .getPublicUrl(filePath);
 
+      pendingUploads.current.push({ bucket: "quiz-images", path: filePath });
+
       updateQuestion(index, "image_text", data.publicUrl);
     } catch (error) {
       console.error("업로드 에러:", error);
@@ -335,6 +338,8 @@ function CreateQuizContent() {
       const { data } = supabase.storage
         .from("quiz-images")
         .getPublicUrl(filePath);
+
+      pendingUploads.current.push({ bucket: "quiz-images", path: filePath });
 
       // answer_image 필드에 URL 저장
       updateQuestion(index, "answer_image", data.publicUrl);
@@ -480,6 +485,8 @@ function CreateQuizContent() {
       const result = await response.json();
 
       if (result.status === "success") {
+        pendingUploads.current = [];
+
         const successMsg = editId
           ? "クイズを更新しました！ 🎉"
           : "クイズが完成しました！ 🎉";
@@ -528,6 +535,37 @@ function CreateQuizContent() {
       color: "from-orange-500 to-red-500",
     },
   ];
+
+  // 컴포넌트가 사라질 때(뒤로가기, 취소 등) 실행
+  useEffect(() => {
+    return () => {
+      const cleanupPendingFiles = async () => {
+        const uploads = pendingUploads.current;
+        if (uploads.length === 0) return;
+
+        try {
+          const BACKEND_URL =
+            process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+
+          await fetch(`${BACKEND_URL}/api/storage/cleanup`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            // 백엔드가 이해할 수 있게 { files: [...] } 형태로 보냄
+            body: JSON.stringify({ files: uploads }),
+
+            // 🚀 핵심: 페이지가 꺼지더라도 이 백그라운드 요청이 취소되지 않고 끝까지 가도록 보장합니다!
+            keepalive: true,
+          });
+        } catch (error) {
+          console.error("임시 파일 청소 실패:", error);
+        }
+      };
+
+      cleanupPendingFiles();
+    };
+  }, []);
 
   const selectedTypeOption = typeOptions.find((opt) => opt.value === type);
 
@@ -1012,7 +1050,7 @@ function CreateQuizContent() {
                               </span>
                             </label>
 
-                            <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-4 justify-center">
                               {q.isAnswerUploading ? (
                                 <div className="text-center py-4 w-full">
                                   <motion.div
@@ -1033,7 +1071,7 @@ function CreateQuizContent() {
                                   <img
                                     src={q.answer_image}
                                     alt="answer preview"
-                                    className="max-w-[150px] max-h-32 rounded-xl shadow-md border-2 border-green-300 dark:border-zinc-500"
+                                    className="max-w-xs max-h-48 rounded-xl shadow-md border-2 border-green-300 dark:border-zinc-500"
                                   />
                                   <button
                                     type="button"
