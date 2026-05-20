@@ -930,7 +930,7 @@ function QuizContent() {
             <div className="mb-6">
               {currentQuestion.youtube_url && videoId ? (
                 <div
-                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black shadow-xl ${!feedback ? "" : isCorrect ? "border-4 border-green-500 dark:border-green-600" : "border-4 border-red-500 dark:border-red-600"}`}
+                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black ${!feedback ? "" : isCorrect ? "shadow-[0_0_28px_6px_rgba(0,185,49,1.0)]" : "shadow-[0_0_28px_6px_rgba(220,0,0,1.0)]"}`}
                 >
                   {/* 모바일 친화적 블라인드 UI */}
                   {!feedback && (
@@ -1108,7 +1108,7 @@ function QuizContent() {
                 // 정답을 제출했고, 정답 이미지가 있을 때
                 <motion.div
                   key="answer-image"
-                  className={`w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-zinc-900 border-4 ${isCorrect ? "border-green-500 dark:border-green-600" : "border-red-500 dark:border-red-600"}`}
+                  className={`w-full h-72 relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 ${isCorrect ? "shadow-[0_0_28px_6px_rgba(0,185,49,1.0)]" : "shadow-[0_0_28px_6px_rgba(220,0,0,1.0)]"}`}
                   initial={{ opacity: 0, rotateY: 90 }}
                   animate={{ opacity: 1, rotateY: 0 }}
                   transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
@@ -1128,7 +1128,7 @@ function QuizContent() {
                 //문제가 이미지일 경우
                 <motion.div
                   key="question-image"
-                  className="w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-zinc-900 border-2 border-gray-100 dark:border-zinc-600"
+                  className="w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-zinc-900 "
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, rotateY: -90 }}
