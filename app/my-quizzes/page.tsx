@@ -17,7 +17,7 @@ import {
   Tag,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/dots_loader";
+import Loader from "@/components/my_list_loader";
 
 export default function MyQuizzesPage() {
   const router = useRouter();
@@ -157,37 +157,9 @@ export default function MyQuizzesPage() {
     動画: "from-blue-400 to-indigo-500",
   };
 
-  // 🎨 로딩 화면
+  //  로딩 화면
   if (loading) {
-    return (
-      <>
-        <div className="min-h-screen relative overflow-hidden bg-gradient-back flex items-center justify-center">
-          {/* <motion.div
-            className="text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          >
-            <motion.div
-              className="inline-block w-16 h-16 border-4 border-slate-700 border-t-slate-50 rounded-full mb-4"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-            />
-            <p className="text-slate-700 font-bold text-lg">読み込み中...</p>
-          </motion.div> */}
-          <Loader type="loading" message_main="読み込み中..." />
-        </div>
-
-        <CustomAlert
-          isOpen={alertConfig.isOpen}
-          onClose={closeAlert}
-          title={alertConfig.title}
-          message={alertConfig.message}
-          type={alertConfig.type}
-          showCancel={alertConfig.showCancel}
-          onConfirm={alertConfig.onConfirm}
-        />
-      </>
-    );
+    return <Loader />;
   }
 
   return (
@@ -234,7 +206,7 @@ export default function MyQuizzesPage() {
       <main className="relative z-10 px-3 sm:px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           {quizzes.length === 0 ? (
-            // 🎨 만든 퀴즈가 없을 때 화면
+            //  만든 퀴즈가 없을 때 화면
             <motion.div
               className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-14 sm:p-16 text-center dark:bg-zinc-700 dark:border-zinc-600"
               initial={{ y: 30, opacity: 0 }}
@@ -317,7 +289,7 @@ export default function MyQuizzesPage() {
                 </div>
               </motion.div>
 
-              {/* 🎨 퀴즈 리스트 */}
+              {/*  퀴즈 리스트 */}
               <motion.div
                 className="space-y-4"
                 initial={{ y: 20, opacity: 0 }}
