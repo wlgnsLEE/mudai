@@ -17,7 +17,7 @@ import {
   Tag,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/loader";
+import Loader from "@/components/dots_loader";
 
 export default function MyQuizzesPage() {
   const router = useRouter();
@@ -231,7 +231,7 @@ export default function MyQuizzesPage() {
       </motion.header>
 
       {/* Main Content */}
-      <main className="relative z-10 px-4 sm:px-6 pb-20">
+      <main className="relative z-10 px-3 sm:px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           {quizzes.length === 0 ? (
             // 🎨 만든 퀴즈가 없을 때 화면
@@ -274,15 +274,15 @@ export default function MyQuizzesPage() {
             </motion.div>
           ) : (
             <>
-              {/* 🎨 내 퀴즈 통계 대시보드 */}
+              {/* 내 퀴즈 통계 대시보드 */}
               <motion.div
                 className="grid grid-cols-3 md:grid-cols-3 gap-2 sm:gap-3 mb-8"
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.2 }}
               >
-                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
-                  <div className="flex items-center gap-2 sm:gap-3 mb-2">
+                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
+                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
                     <BookOpen className="w-3 h-3 sm:w-5 sm:h-5 " />
                     <span className="text-[11px] sm:text-sm font-medium">
                       総クイズ数
@@ -290,8 +290,8 @@ export default function MyQuizzesPage() {
                   </div>
                   <p className="text-3xl font-black">{quizzes.length}</p>
                 </div>
-                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
-                  <div className="flex items-center gap-2 sm:gap-3 mb-2">
+                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
+                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
                     <Play className="w-3 h-3 sm:w-5 sm:h-5" />
                     <span className="text-[11px] sm:text-sm font-medium">
                       総プレイ回数
@@ -301,8 +301,8 @@ export default function MyQuizzesPage() {
                     {quizzes.reduce((acc, q) => acc + (q.plays || 0), 0)}
                   </p>
                 </div>
-                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
-                  <div className="flex items-center gap-2 sm:gap-3 mb-2">
+                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
+                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
                     <Sparkles className="w-3 h-3 sm:w-5 sm:h-5" />
                     <span className="text-[11px] sm:text-sm font-medium">
                       平均プレイ回数
@@ -340,22 +340,31 @@ export default function MyQuizzesPage() {
                         <div className="flex-1">
                           <div className="flex items-start gap-4">
                             {/* Thumbnail */}
-                            {quiz.thumbnail_url ? (
-                              <img
-                                src={quiz.thumbnail_url}
-                                alt="thumbnail"
-                                className="w-48 h-28 object-contain relative z-10 rounded-xl bg-zinc-200 dark:bg-zinc-900"
-                              />
-                            ) : (
-                              <div
-                                className={`flex-shrink-0 w-48 h-28 rounded-xl bg-gradient-to-br ${
-                                  typeColors[quiz.type] ||
-                                  "from-gray-400 to-gray-500"
-                                } dark:from-zinc-400 dark:to-zinc-600 flex items-center justify-center text-2xl shadow-lg`}
-                              >
-                                {typeIcons[quiz.type] || "🎮"}
+                            <div className="relative overflow-hidden">
+                              {quiz.thumbnail_url ? (
+                                <img
+                                  src={quiz.thumbnail_url}
+                                  alt="thumbnail"
+                                  className="w-48 h-28 object-contain relative z-10 rounded-xl bg-zinc-200 dark:bg-zinc-900"
+                                />
+                              ) : (
+                                <div
+                                  className={`flex-shrink-0 w-48 h-28 rounded-xl bg-gradient-to-br ${
+                                    typeColors[quiz.type] ||
+                                    "from-gray-400 to-gray-500"
+                                  } dark:from-zinc-400 dark:to-zinc-600 flex items-center justify-center text-2xl shadow-lg`}
+                                >
+                                  {typeIcons[quiz.type] || "🎮"}
+                                </div>
+                              )}
+                              {/* Plays Badge */}
+                              <div className="absolute top-1 right-1 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 z-15">
+                                <Play className="w-3 h-3 text-white fill-current" />
+                                <span className="text-xs font-bold text-white">
+                                  {quiz.plays}
+                                </span>
                               </div>
-                            )}
+                            </div>
                             <div className="flex-1 min-w-0">
                               <h2 className="text-xl font-black text-gray-800 mb-2 line-clamp-1 dark:text-zinc-200">
                                 {quiz.title}
@@ -364,10 +373,6 @@ export default function MyQuizzesPage() {
                                 <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-sky-100 to-sky-200 text-cyan-700 px-3 py-1 rounded-full text-xs font-bold dark:from-zinc-300 dark:to-zinc-400 dark:text-zinc-800">
                                   <Tag className="w-3 h-3" />
                                   {quiz.type}
-                                </span>
-                                <span className="inline-flex items-center gap-1 sm:gap-1.5 text-gray-600 text-sm font-medium dark:text-zinc-400">
-                                  <Eye className="w-4 h-4" />
-                                  {quiz.plays}回プレイ
                                 </span>
                               </div>
                               {/* 태그 영역 */}

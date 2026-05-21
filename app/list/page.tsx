@@ -24,7 +24,8 @@ import {
   Dices,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/loader";
+import Loader from "@/components/dots_loader";
+import ListLoader from "@/components/list_loader";
 
 // 퀴즈 데이터 형태 정의
 type Quiz = {
@@ -331,7 +332,7 @@ export default function QuizList() {
       </motion.header>
 
       {/* Main Content */}
-      <main className="relative z-10 px-3 sm:px-6 pb-20">
+      <main className="relative z-10 px-2 sm:px-6 pb-20">
         <div className="max-w-7xl mx-auto">
           {/* Search & Filters */}
           <motion.div
@@ -559,10 +560,11 @@ export default function QuizList() {
             //   </p>
             // </div>
 
-            <Loader type="loading" message_main="データを読み込んでいます..." />
+            //<Loader type="loading" message_main="データを読み込んでいます..." />
+            <ListLoader />
           ) : (
             <motion.div
-              className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"
+              className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-6"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.3 }}
@@ -581,10 +583,10 @@ export default function QuizList() {
                     {/* Next.js Link 태그로 감싸서 페이지 전환 시 애니메이션 끊김 방지 */}
                     <Link
                       href={`/quiz?id=${quiz.id}`}
-                      className="group block bg-white dark:bg-zinc-800 rounded-3xl shadow-xl hover:shadow-2xl transition-shadow duration-300 overflow-hidden h-full"
+                      className="group block bg-white dark:bg-zinc-800 rounded-3xl shadow-xl hover:shadow-2xl dark:hover:shadow-[0_0_24px_4px_rgba(113,113,122,1.0)] transition-shadow duration-300 overflow-hidden h-full"
                     >
                       {/* Thumbnail */}
-                      <div className="relative h-40 overflow-hidden">
+                      <div className="relative h-44 overflow-hidden">
                         <div
                           className={`absolute inset-0 bg-gradient-to-br ${
                             typeColors[quiz.type] || "from-gray-400 to-gray-500"
@@ -605,7 +607,7 @@ export default function QuizList() {
                         )}
 
                         {/* Type Badge */}
-                        <div className="absolute top-3 left-3 bg-white/95 dark:bg-zinc-700 backdrop-blur-sm px-4 py-1.5 rounded-full flex items-center gap-2 shadow-lg z-15">
+                        <div className="absolute top-2 left-2 bg-white/95 dark:bg-zinc-700 backdrop-blur-sm px-4 py-1.5 rounded-full flex items-center gap-2 shadow-lg z-15">
                           <span className="text-sm">
                             {typeIcons[quiz.type]}
                           </span>
@@ -615,8 +617,8 @@ export default function QuizList() {
                         </div>
 
                         {/* Plays Badge */}
-                        <div className="absolute top-3 right-3 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 z-15">
-                          <Play className="w-3 h-3 text-white" />
+                        <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 z-15">
+                          <Play className="w-3 h-3 text-white fill-current" />
                           <span className="text-xs font-bold text-white">
                             {quiz.plays}
                           </span>
@@ -624,20 +626,20 @@ export default function QuizList() {
                       </div>
 
                       {/* Content */}
-                      <div className="p-5 flex flex-col h-[calc(100%-10rem)]">
-                        <h3 className="text-sm sm:text-lg font-black text-gray-800 dark:text-zinc-300 mb-2 group-hover:text-cyan-600 dark:group-hover:text-zinc-100 transition-colors line-clamp-2">
+                      <div className="px-2 py-1 flex flex-col h-22 sm:h-24">
+                        <h3 className="text-sm sm:text-base font-black text-gray-800 dark:text-zinc-200 mb-2.5 group-hover:text-cyan-600 dark:group-hover:text-zinc-100 transition-colors line-clamp-1">
                           {quiz.title}
                         </h3>
 
                         {quiz.description && (
-                          <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-200 mb-4 line-clamp-2 leading-relaxed">
+                          <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-300 sm:mb-4 line-clamp-2 leading-relaxed">
                             {quiz.description}
                           </p>
                         )}
 
                         {/* Tags */}
-                        {quiz.tags && quiz.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 mb-4">
+                        {/* {quiz.tags && quiz.tags.length > 0 && (
+                          <div className="hidden sm:block flex flex-wrap gap-1.5">
                             {quiz.tags.map((tag: string) => (
                               <span
                                 key={tag}
@@ -647,10 +649,10 @@ export default function QuizList() {
                               </span>
                             ))}
                           </div>
-                        )}
+                        )} */}
 
                         {/* Author */}
-                        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-zinc-200 font-medium pt-3 border-t border-gray-100 dark:border-zinc-400 mt-auto">
+                        {/* <div className="flex items-center justify-between text-xs text-gray-500 dark:text-zinc-200 font-medium pt-3 border-t border-gray-100 dark:border-zinc-400 mt-auto">
                           <div className="flex items-center gap-1.5">
                             <Users className="w-3.5 h-3.5" />
                             <span>{quiz.author}</span>
@@ -658,7 +660,7 @@ export default function QuizList() {
                           <div className="bg-cyan-50 dark:bg-zinc-600 text-cyan-600 dark:text-zinc-200 px-2.5 py-1 rounded-lg font-bold">
                             挑戦する →
                           </div>
-                        </div>
+                        </div> */}
                       </div>
                     </Link>
                   </motion.div>

@@ -25,7 +25,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/loader";
+import Loader from "@/components/dots_loader";
 
 function CreateQuizContent() {
   const router = useRouter();

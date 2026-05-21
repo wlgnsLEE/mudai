@@ -36,7 +36,7 @@ import {
   RotateCw,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/loader";
+import Loader from "@/components/dots_loader";
 import { supabase } from "@/lib/supabase";
 
 type Question = {
