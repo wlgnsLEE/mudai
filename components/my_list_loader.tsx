@@ -45,15 +45,15 @@ const MyListLoader = () => {
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.2 }}
           >
-            <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
+            <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-800 dark:border-zinc-800">
               <div className="flex flex-col w-3/5 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
               <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-xl animate-pulse" />
             </div>
-            <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
+            <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-800 dark:border-zinc-800">
               <div className="flex flex-col w-2/3 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
               <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-xl animate-pulse" />
             </div>
-            <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
+            <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-800 dark:border-zinc-800">
               <div className="flex flex-col w-5/6 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
               <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-xl animate-pulse" />
             </div>
@@ -67,7 +67,10 @@ const MyListLoader = () => {
           >
             <AnimatePresence mode="popLayout">
               {Array.from({ length: 3 }).map((_, index) => (
-                <motion.div className="bg-white backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all border border-white/50 overflow-hidden dark:bg-zinc-700 dark:border-zinc-600">
+                <motion.div
+                  key={index}
+                  className="bg-white backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all border border-white/50 overflow-hidden dark:bg-zinc-800 dark:border-zinc-800"
+                >
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between p-3 pr-6 gap-4">
                     {/* 퀴즈 정보 */}
                     <div className="flex-1">
@@ -77,14 +80,16 @@ const MyListLoader = () => {
                           <div className="w-48 h-28 object-contain relative z-10 rounded-xl bg-slate-300/80 dark:bg-zinc-600/80 animate-pulse" />
                         </div>
                         <div className="flex-1 min-w-0">
+                          {/* 퀴즈 제목 */}
                           <div className="flex flex-col w-3/5 h-8 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
                           <div className="flex flex-wrap items-center gap-3 mt-3">
-                            <div className="flex flex-col w-1/6 sm:w-1/8 h-5 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
+                            {/* 퀴즈 종류 */}
+                            <div className="flex flex-col min-w-10 w-1/6 sm:w-1/8 h-5 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
                           </div>
                           {/* 태그 영역 */}
                           <div className="flex flex-wrap gap-2 mt-3">
                             {Array.from({ length: 3 }).map((_, index) => (
-                              <div className="flex flex-col w-1/6 h-5 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
+                              <div className="flex flex-col min-w-8 w-1/6 h-5 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
                             ))}
                           </div>
                         </div>
