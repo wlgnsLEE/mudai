@@ -38,7 +38,7 @@ const MyListLoader = () => {
       {/* Main Content */}
       <main className="relative z-10 px-3 sm:px-6 pb-20">
         <div className="max-w-6xl mx-auto">
-          ({/* 내 퀴즈 통계 대시보드 */}
+          {/* 내 퀴즈 통계 대시보드 */}
           <motion.div
             className="grid grid-cols-3 md:grid-cols-3 gap-2 sm:gap-3 mb-8"
             initial={{ y: 20, opacity: 0 }}
@@ -124,7 +124,6 @@ const MyListLoader = () => {
               ))}
             </AnimatePresence>
           </motion.div>
-          )
         </div>
       </main>
 

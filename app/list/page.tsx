@@ -22,6 +22,10 @@ import {
   RefreshCw,
   CirclePlay,
   Dices,
+  ImageIcon,
+  PencilLine,
+  Video,
+  CircleSmall,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
@@ -289,14 +293,14 @@ export default function QuizList() {
   const typeIcons: Record<string, string> = {
     画像: "🖼️",
     一部表示: "🔍",
-    音楽: "🎵",
+    文字だけ: "🎵",
     動画: "🎬",
   };
 
   const typeColors: Record<string, string> = {
     画像: "from-blue-500 to-cyan-500",
     一部表示: "from-cyan-500 to-sky-500",
-    音楽: "from-teal-500 to-cyan-500",
+    文字だけ: "from-teal-500 to-cyan-500",
     動画: "from-blue-400 to-indigo-500",
   };
 
@@ -401,15 +405,23 @@ export default function QuizList() {
                           transition={{ duration: 0.2 }}
                         >
                           {[
-                            { label: "すべて", value: "すべて", icon: "📋" },
-                            { label: "画像", value: "画像", icon: "🖼️" },
+                            {
+                              label: "すべて",
+                              value: "すべて",
+                              icon: CircleSmall,
+                            },
+                            { label: "画像", value: "画像", icon: ImageIcon },
                             {
                               label: "一部表示",
                               value: "一部表示",
-                              icon: "🔍",
+                              icon: Eye,
                             },
-                            { label: "音楽", value: "音楽", icon: "🎵" },
-                            { label: "動画", value: "動画", icon: "🎬" },
+                            {
+                              label: "文字だけ",
+                              value: "文字だけ",
+                              icon: PencilLine,
+                            },
+                            { label: "動画", value: "動画", icon: Video },
                           ].map((cat) => (
                             <motion.button
                               key={cat.value}
@@ -423,7 +435,7 @@ export default function QuizList() {
                                   : "text-gray-700 hover:bg-gray-200 dark:text-zinc-400 dark:hover:bg-zinc-900"
                               }`}
                             >
-                              <span className="text-lg">{cat.icon}</span>
+                              <cat.icon className="text-lg" />
                               <span>{cat.label}</span>
                             </motion.button>
                           ))}
@@ -843,7 +855,7 @@ export default function QuizList() {
                       fetchYouTubeTracks(qsArtist, qsCount);
                     }}
                     disabled={isFetching}
-                    className="w-full bg-gradient-to-r from-cyan-400  to-blue-500 dark:from-zinc-100 dark:to-zinc-400 hover:from-cyan-600 hover:to-blue-700 dark:hover:from-zinc-50 dark:hover:to-zinc-100 text-white dark:text-zinc-700 font-black text-base sm:text-lg py-4 rounded-xl transition-all shadow-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 hover:from-cyan-600 hover:to-blue-700 dark:hover:from-zinc-50 dark:hover:to-zinc-100 text-white dark:text-zinc-700 font-black text-base sm:text-lg py-4 rounded-xl transition-all shadow-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     whileHover={{ scale: isFetching ? 1 : 1.02 }}
                     whileTap={{ scale: isFetching ? 1 : 0.98 }}
                   >

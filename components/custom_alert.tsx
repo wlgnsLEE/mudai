@@ -81,11 +81,11 @@ export function CustomAlert({
             {/* Content */}
             <div className="p-8">
               {title && (
-                <h3 className="text-xl font-black text-gray-800 mb-2 text-center dark:text-zinc-400">
+                <h3 className="text-lg sm:text-xl font-black text-gray-800 mb-2 text-center dark:text-zinc-400">
                   {title}
                 </h3>
               )}
-              <p className="text-lg text-gray-700 font-medium leading-relaxed mb-8 text-center whitespace-pre-wrap dark:text-zinc-500">
+              <p className="text-base sm:text-lg text-gray-700 font-medium leading-relaxed mb-8 text-center whitespace-pre-wrap dark:text-zinc-500">
                 {message}
               </p>
 

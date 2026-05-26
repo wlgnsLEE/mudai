@@ -146,14 +146,14 @@ export default function MyQuizzesPage() {
   const typeIcons: Record<string, string> = {
     画像: "🖼️",
     一部表示: "🔍",
-    音楽: "🎵",
+    文字だけ: "🎵",
     動画: "🎬",
   };
 
   const typeColors: Record<string, string> = {
     画像: "from-blue-500 to-cyan-500",
     一部表示: "from-cyan-500 to-sky-500",
-    音楽: "from-teal-500 to-cyan-500",
+    文字だけ: "from-teal-500 to-cyan-500",
     動画: "from-blue-400 to-indigo-500",
   };
 

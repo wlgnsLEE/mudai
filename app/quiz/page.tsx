@@ -216,7 +216,7 @@ function QuizContent() {
 
           // 1. 퀴즈 정보 설정
           setQuiz(quizData);
-          if (quizData.type === "動画" || quizData.type === "音楽") {
+          if (quizData.type === "動画" || quizData.type === "文字だけ") {
             setTimeLimit(0);
           }
 
@@ -595,8 +595,8 @@ function QuizContent() {
                   />
                 </div>
               </div>
-              {/* 動画 또는 音楽 타입이 아닐 때만 제한 시간 설정 표시 */}
-              {quiz.type !== "動画" && quiz.type !== "音楽" && (
+              {/* 動画 또는 文字だけ 타입이 아닐 때만 제한 시간 설정 표시 */}
+              {quiz.type !== "動画" && quiz.type !== "文字だけ" && (
                 <div>
                   <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2 flex items-center gap-2">
                     <Clock className="w-4 h-4" />
