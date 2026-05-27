@@ -317,7 +317,7 @@ export default function MyQuizzesPage() {
                                 <img
                                   src={quiz.thumbnail_url}
                                   alt="thumbnail"
-                                  className="w-48 h-28 object-contain relative z-10 rounded-xl bg-zinc-200 dark:bg-zinc-900"
+                                  className="w-48 h-28 object-cover relative z-10 rounded-xl bg-zinc-200 dark:bg-zinc-900"
                                 />
                               ) : (
                                 <div

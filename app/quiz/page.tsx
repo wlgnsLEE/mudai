@@ -546,7 +546,7 @@ function QuizContent() {
                   <img
                     src={quiz.thumbnail_url}
                     alt={quiz.title}
-                    className="w-full h-full object-contain mb-2 shadow-lg rounded-2xl p-2"
+                    className="w-full h-full max-h-64 object-cover mb-2 shadow-lg rounded-2xl p-2"
                   />
                 </div>
               ) : (
@@ -930,7 +930,7 @@ function QuizContent() {
             <div className="mb-6">
               {currentQuestion.youtube_url && videoId ? (
                 <div
-                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black ${!feedback ? "" : isCorrect ? "shadow-[0_0_28px_6px_rgba(0,185,49,1.0)]" : "shadow-[0_0_28px_6px_rgba(220,0,0,1.0)]"}`}
+                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black ${!feedback ? "" : isCorrect ? "shadow-[0_0_12px_0px_rgba(0,185,49,1.0)]" : "shadow-[0_0_12px_0px_rgba(220,0,0,1.0)]"}`}
                 >
                   {/* 모바일 친화적 블라인드 UI */}
                   {!feedback && (
@@ -1108,7 +1108,7 @@ function QuizContent() {
                 // 정답을 제출했고, 정답 이미지가 있을 때
                 <motion.div
                   key="answer-image"
-                  className={`w-full h-72 relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 ${isCorrect ? "shadow-[0_0_28px_6px_rgba(0,185,49,1.0)]" : "shadow-[0_0_28px_6px_rgba(220,0,0,1.0)]"}`}
+                  className={`w-full h-72 relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 ${isCorrect ? "shadow-[0_0_12px_0px_rgba(0,185,49,1.0)]" : "shadow-[0_0_12px_0px_rgba(220,0,0,1.0)]"}`}
                   initial={{ opacity: 0, rotateY: 90 }}
                   animate={{ opacity: 1, rotateY: 0 }}
                   transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
