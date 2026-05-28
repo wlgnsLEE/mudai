@@ -352,13 +352,13 @@ export default function QuizList() {
               >
                 {/* Search Bar */}
                 <div className="flex-1 relative">
-                  <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 ease-in-out" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="タイトル、作成者で検索..."
-                    className="w-full pl-14 pr-5 py-4 bg-gray-50 dark:bg-zinc-600 border-2 dark:border-1 border-gray-100 dark:border-zinc-500 focus:border-sky-400 dark:focus:border-zinc-400 rounded-2xl outline-none font-medium text-gray-700 dark:text-zinc-300  transition-all"
+                    className="w-full pl-14 focus:pl-5 pr-5 py-4 bg-gray-50 dark:bg-zinc-900 border-2 dark:border-1 border-gray-100 dark:border-zinc-900 focus:border-b-sky-400 rounded-2xl outline-none font-medium text-gray-700 dark:text-zinc-300 transition-all shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500"
                   />
                 </div>
 
@@ -371,7 +371,7 @@ export default function QuizList() {
                         setIsCategoryMenuOpen(!isCategoryMenuOpen);
                         setIsTagMenuOpen(false);
                       }}
-                      // 🚀 w-full과 justify-between을 추가해서 모바일에서 버튼이 꽉 차고 화살표가 우측에 붙게 만듦!
+                      //  w-full과 justify-between을 추가해서 모바일에서 버튼이 꽉 차고 화살표가 우측에 붙게 만듦!
                       className={`flex items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer rounded-2xl font-bold border-2 dark:border-1 transition-all whitespace-nowrap ${
                         selectedCategory !== "すべて"
                           ? "bg-sky-50 border-sky-300 text-sky-700 dark:text-zinc-300 dark:border-zinc-400 dark:bg-zinc-500"
@@ -451,7 +451,7 @@ export default function QuizList() {
                         setIsTagMenuOpen(!isTagMenuOpen);
                         setIsCategoryMenuOpen(false);
                       }}
-                      // 🚀 여기도 똑같이 w-full과 justify-between 적용!
+                      //  여기도 똑같이 w-full과 justify-between 적용!
                       className={`flex items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer rounded-2xl font-bold border-2 dark:border-1 transition-all whitespace-nowrap ${
                         selectedFilterTags.length > 0
                           ? "bg-sky-50 border-sky-300 text-sky-700 dark:text-zinc-300 dark:border-zinc-400 dark:bg-zinc-500"
@@ -751,7 +751,7 @@ export default function QuizList() {
                       value={qsArtist}
                       onChange={(e) => setQsArtist(e.target.value)}
                       placeholder="例: 米津玄師, Vaundy..."
-                      className="w-full text-base dark:text-zinc-300 bg-gray-50 dark:bg-zinc-600 border-2 border-gray-100 dark:border-zinc-500 focus:border-sky-400 dark:focus:border-zinc-200 rounded-xl px-4 py-3 outline-none font-medium transition-all"
+                      className="w-full text-base dark:text-zinc-300 bg-gray-50 dark:bg-zinc-900 border-2 border-gray-100 dark:border-zinc-900 focus:border-b-sky-400 dark:focus:border-b-zinc-400 rounded-xl px-4 py-3 outline-none font-medium transition-all shadow-lg focus:shadow-2xl focus:-translate-y-1 ease-in-out duration-500"
                     />
                   </div>
 

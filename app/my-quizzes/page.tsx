@@ -255,7 +255,7 @@ export default function MyQuizzesPage() {
               >
                 <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
                   <div className="flex items-center gap-1 sm:gap-3 mb-2">
-                    <BookOpen className="w-3 h-3 sm:w-5 sm:h-5 " />
+                    <BookOpen className="w-3 h-3 sm:w-5 sm:h-5 fill-current" />
                     <span className="text-[11px] sm:text-sm font-medium">
                       総クイズ数
                     </span>
@@ -264,7 +264,7 @@ export default function MyQuizzesPage() {
                 </div>
                 <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
                   <div className="flex items-center gap-1 sm:gap-3 mb-2">
-                    <Play className="w-3 h-3 sm:w-5 sm:h-5" />
+                    <Play className="w-3 h-3 sm:w-5 sm:h-5 fill-current" />
                     <span className="text-[11px] sm:text-sm font-medium">
                       総プレイ回数
                     </span>
@@ -275,7 +275,7 @@ export default function MyQuizzesPage() {
                 </div>
                 <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
                   <div className="flex items-center gap-1 sm:gap-3 mb-2">
-                    <Sparkles className="w-3 h-3 sm:w-5 sm:h-5" />
+                    <Sparkles className="w-3 h-3 sm:w-5 sm:h-5 fill-current" />
                     <span className="text-[11px] sm:text-sm font-medium">
                       平均プレイ回数
                     </span>
