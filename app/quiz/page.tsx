@@ -4,11 +4,11 @@ import React, { useState, useEffect, Suspense, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import YouTube from "react-youtube"; // 🚀 유튜브 조종용 공식 패키지!
+import YouTube from "react-youtube"; //  유튜브 조종용 공식 패키지!
 import {
   Home,
   Play,
-  Pause, // 🚀 Pause 아이콘 추가
+  Pause,
   RotateCcw,
   Award,
   Flame,
@@ -378,39 +378,84 @@ function QuizContent() {
     const normalizedMainAnswer = normalizeAnswer(currentQuestion.answer);
 
     const altAnswersArray = currentQuestion.alt_answers
-      ? currentQuestion.alt_answers.split(",").map((a) => normalizeAnswer(a))
+      ? currentQuestion.alt_answers
+          .split(/\s*[、，,]\s*/) // 일본어 콤마에도 대응 가능
+          .map((a) => normalizeAnswer(a))
       : [];
 
     let isCorrect =
       normalizedInput === normalizedMainAnswer ||
       altAnswersArray.includes(normalizedInput);
 
-    // 🚀 2차 검사: 한자 등이 섞여서 1차에서 틀렸다면 백엔드 번역기 찬스 사용!
+    //  2차 검사: 한자 등이 섞여서 1차에서 틀렸다면 백엔드 번역기 찬스 사용
     if (!isCorrect) {
       try {
+        // const BACKEND_URL =
+        //   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+        // const response = await fetch(`${BACKEND_URL}/api/normalize`, {
+        //   method: "POST",
+        //   headers: { "Content-Type": "application/json" },
+        //   body: JSON.stringify({ text: userInput }),
+        // });
+
+        // const data = await response.json();
+
+        // // 서버가 "히라가나"로 바꿔준 발음을 프론트엔드 룰("가타카나")에 맞게 한 번 더 변환
+        // if (data.status === "success" && data.normalized) {
+        //   const backendNormalized = normalizeAnswer(data.normalized);
+        //   const backendRomaji = data.romaji
+        //     ? data.romaji.toLowerCase().trim()
+        //     : "";
+
+        //   if (
+        //     backendNormalized === normalizedMainAnswer ||
+        //     altAnswersArray.includes(backendNormalized) ||
+        //     (backendRomaji && altAnswersArray.includes(backendRomaji))
+        //   ) {
+        //     isCorrect = true; // 발음이 일치하면 정답 인정!
+        //   }
         const BACKEND_URL =
           process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-        const response = await fetch(`${BACKEND_URL}/api/normalize`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: userInput }),
-        });
 
-        const data = await response.json();
+        // 유저 입력값과 DB 정답을 동시에 서버로 보내서 둘 다 '발음'으로 변환받기
+        const [inputRes, answerRes] = await Promise.all([
+          fetch(`${BACKEND_URL}/api/normalize`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: userInput }),
+          }),
+          fetch(`${BACKEND_URL}/api/normalize`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: currentQuestion.answer }), // DB 정답도 같이 보냄!
+          }),
+        ]);
 
-        // 서버가 "히라가나"로 바꿔준 발음을 프론트엔드 룰("가타카나")에 맞게 한 번 더 변환
-        if (data.status === "success" && data.normalized) {
-          const backendNormalized = normalizeAnswer(data.normalized);
-          const backendRomaji = data.romaji
-            ? data.romaji.toLowerCase().trim()
+        const inputData = await inputRes.json();
+        const answerData = await answerRes.json();
+
+        // 두 요청이 모두 성공했을 때만 비교 진행
+        if (inputData.status === "success" && answerData.status === "success") {
+          // 1. 유저 입력값의 발음 데이터
+          const inputKana = normalizeAnswer(inputData.normalized);
+          const inputRomaji = inputData.romaji
+            ? inputData.romaji.toLowerCase().trim().replace(/'/g, "")
+            : "";
+
+          // 2. 실제 정답의 발음 데이터 (한자가 섞여 있어도 가타카나로 변환됨!)
+          const answerKana = normalizeAnswer(answerData.normalized);
+          const answerRomaji = answerData.romaji
+            ? answerData.romaji.toLowerCase().trim().replace(/'/g, "")
             : "";
 
           if (
-            backendNormalized === normalizedMainAnswer ||
-            altAnswersArray.includes(backendNormalized) ||
-            (backendRomaji && altAnswersArray.includes(backendRomaji))
+            (inputKana && inputKana === answerKana) || // 히라가나/가타카나 발음 일치!
+            (inputRomaji && inputRomaji === answerRomaji) || // 로마자(영어) 발음 일치!
+            // (기존) 사용자가 직접 등록해둔 alt_answers에 대한 검사도 유지
+            altAnswersArray.includes(inputKana) ||
+            (inputRomaji && altAnswersArray.includes(inputRomaji))
           ) {
-            isCorrect = true; // 발음이 일치하면 정답 인정!
+            isCorrect = true; // 세 조건 중 하나라도 맞으면 정답 인정!
           }
         }
       } catch (error) {
@@ -447,7 +492,7 @@ function QuizContent() {
     // 추후에 유저가 직접 만든 퀴즈(유튜브 재생 퀴즈)에도 적용시키고 싶을 시 아래 주석 참고
 
     // const selected = shuffled.slice(0, selectedCount); // 실전 투입
-    // const reserve = shuffled.slice(selectedCount);     // 🚀 선택받지 못한 나머지는 예비군으로!
+    // const reserve = shuffled.slice(selectedCount);     //  선택받지 못한 나머지는 예비군으로!
 
     // setActiveQuestions(selected);
     // setReserveQuestions(reserve);
@@ -930,7 +975,7 @@ function QuizContent() {
             <div className="mb-6">
               {currentQuestion.youtube_url && videoId ? (
                 <div
-                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black ${!feedback ? "" : isCorrect ? "shadow-[0_0_12px_0px_rgba(0,185,49,1.0)]" : "shadow-[0_0_12px_0px_rgba(220,0,0,1.0)]"}`}
+                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black ${!feedback ? "" : isCorrect ? "shadow-[0_0_12px_0px_rgba(0,140,29,1.0)]" : "shadow-[0_0_12px_0px_rgba(160,0,0,1.0)]"}`}
                 >
                   {/* 모바일 친화적 블라인드 UI */}
                   {!feedback && (
@@ -1017,7 +1062,7 @@ function QuizContent() {
                     </div>
                   )}
 
-                  {/* 🚀 react-youtube 플레이어 */}
+                  {/*  react-youtube 플레이어 */}
                   <YouTube
                     key={currentQuestion.id}
                     videoId={videoId}
@@ -1108,7 +1153,7 @@ function QuizContent() {
                 // 정답을 제출했고, 정답 이미지가 있을 때
                 <motion.div
                   key="answer-image"
-                  className={`w-full h-72 relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 ${isCorrect ? "shadow-[0_0_12px_0px_rgba(0,185,49,1.0)]" : "shadow-[0_0_12px_0px_rgba(220,0,0,1.0)]"}`}
+                  className={`w-full h-72 relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 ${isCorrect ? "shadow-[0_0_12px_0px_rgba(0,140,29,1.0)]" : "shadow-[0_0_12px_0px_rgba(160,0,0,1.0)]"}`}
                   initial={{ opacity: 0, rotateY: 90 }}
                   animate={{ opacity: 1, rotateY: 0 }}
                   transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}

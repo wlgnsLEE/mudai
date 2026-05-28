@@ -214,8 +214,8 @@ function CreateQuizContent() {
                 isAnswerUploading: false,
               })),
             );
-            setIsSettingsComplete(true);
-            setIsSettingsOpen(false);
+            // setIsSettingsComplete(true);
+            // setIsSettingsOpen(false);
           }
         } catch (error) {
           console.error("데이터 로딩 에러:", error);
@@ -656,7 +656,7 @@ function CreateQuizContent() {
             ) : (
               <>
                 <Save className="w-6 h-6" />
-                {editId ? "変更を保存する" : "クイズを公開する！"}
+                {editId || !isPublic ? "変更を保存する" : "クイズを公開する！"}
               </>
             )}
           </motion.button>
