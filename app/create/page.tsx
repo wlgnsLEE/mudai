@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense, useRef } from "react";
 import Link from "next/link";
+import YouTube from "react-youtube";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { supabase } from "@/lib/supabase"; // DB 연동
@@ -44,6 +45,75 @@ const getYoutubeThumbnail = (url: string) => {
   return null;
 };
 
+const TimeDurationInput = ({
+  value,
+  onChange,
+  maxSeconds,
+}: {
+  value: number | string;
+  onChange: (totalSeconds: number | "") => void;
+  maxSeconds?: number;
+}) => {
+  const isEmpty = value === "" || value === null || value === undefined;
+  const secNum = isEmpty ? 0 : Number(value);
+  const h = Math.floor(secNum / 3600)
+    .toString()
+    .padStart(2, "0");
+  const m = Math.floor((secNum % 3600) / 60)
+    .toString()
+    .padStart(2, "0");
+  const s = Math.floor(secNum % 60)
+    .toString()
+    .padStart(2, "0");
+
+  const handleChange = (type: "h" | "m" | "s", val: string) => {
+    let num = val === "" ? 0 : parseInt(val, 10);
+    if (isNaN(num)) num = 0;
+    if (type !== "h" && num > 59) num = 59; // 분과 초는 59까지만 입력 가능하도록 제한
+    if (num < 0) num = 0;
+
+    const newH = type === "h" ? num : parseInt(h, 10);
+    const newM = type === "m" ? num : parseInt(m, 10);
+    const newS = type === "s" ? num : parseInt(s, 10);
+
+    let newTotal = newH * 3600 + newM * 60 + newS;
+
+    if (maxSeconds && newTotal > maxSeconds) {
+      newTotal = maxSeconds;
+    }
+
+    onChange(newTotal);
+  };
+
+  return (
+    <div className="flex items-center justify-center gap-0.5 w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-2 py-3 dark:bg-zinc-900 dark:border-zinc-900 shadow-lg focus-within:-translate-y-1 focus-within:shadow-2xl dark:focus-within:border-b-zinc-400 ease-in-out duration-500 transition-all cursor-text">
+      <input
+        type="number"
+        value={isEmpty ? "" : h}
+        onChange={(e) => handleChange("h", e.target.value)}
+        className="w-8 text-center bg-transparent outline-none dark:text-zinc-200 font-bold"
+        placeholder="00"
+      />
+      <span className="font-bold text-gray-400 dark:text-zinc-600">:</span>
+      <input
+        type="number"
+        value={isEmpty ? "" : m}
+        onChange={(e) => handleChange("m", e.target.value)}
+        className="w-8 text-center bg-transparent outline-none dark:text-zinc-200 font-bold"
+        placeholder="00"
+      />
+      <span className="font-bold text-gray-400 dark:text-zinc-600">:</span>
+      <input
+        type="number"
+        value={isEmpty ? "" : s}
+        onChange={(e) => handleChange("s", e.target.value)}
+        className="w-8 text-center bg-transparent outline-none dark:text-zinc-200 font-bold"
+        placeholder="00"
+      />
+    </div>
+  );
+};
+
 function CreateQuizContent() {
   const router = useRouter();
   const TAG_LIST = [
@@ -74,8 +144,8 @@ function CreateQuizContent() {
       isUploading: false,
       isAnswerUploading: false,
       youtube_url: "",
-      start_time: 0,
-      end_time: 0,
+      start_time: "",
+      end_time: "",
     },
   ]);
 
@@ -87,6 +157,8 @@ function CreateQuizContent() {
   const [editingQuestionIndex, setEditingQuestionIndex] = useState<
     number | null
   >(null);
+  const [previewPlayer, setPreviewPlayer] = useState<any>(null);
+  const [videoDuration, setVideoDuration] = useState<number>(0);
 
   const pendingUploads = useRef<{ bucket: string; path: string }[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -128,6 +200,12 @@ function CreateQuizContent() {
       setSelectedTags([...selectedTags, tag]);
     }
   };
+
+  // 모달이 열리거나 다른 문제로 넘어갈 때 플레이어 상태 초기화
+  useEffect(() => {
+    setPreviewPlayer(null);
+    setVideoDuration(0);
+  }, [editingQuestionIndex]);
 
   // 모바일 및 접근 권한 체크 (기존 그대로 병합 유지)
   useEffect(() => {
@@ -236,8 +314,8 @@ function CreateQuizContent() {
       isUploading: false,
       isAnswerUploading: false,
       youtube_url: "",
-      start_time: 0,
-      end_time: 0,
+      start_time: "",
+      end_time: "",
     };
     setQuestions([...questions, newQuestion]);
     setEditingQuestionIndex(questions.length); // 방금 생성된 카드의 인덱스로 모달을 엶
@@ -507,7 +585,7 @@ function CreateQuizContent() {
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex flex-col">
             <h1 className="text-2xl sm:text-4xl font-black text-slate-700 dark:text-zinc-200 mb-1 -mx-3 sm:-mx-6">
               {isSettingsComplete ? `「 ${title} 」` : "クイズを作る"}
@@ -544,7 +622,7 @@ function CreateQuizContent() {
             : "blur-0 opacity-100 scale-100"
         }`}
       >
-        <div className="max-w-5xl mx-auto space-y-8">
+        <div className="max-w-7xl mx-auto space-y-8">
           <div className="bg-white/95 backdrop-blur-xl rounded-[2rem] p-6 shadow-2xl border dark:bg-zinc-700 dark:border-zinc-600">
             <h2 className="text-xl sm:text-2xl font-black text-gray-800 dark:text-zinc-200 mb-6 flex items-center gap-2">
               <CheckCircle className="w-6 h-6 text-sky-500 dark:text-zinc-200" />
@@ -555,7 +633,7 @@ function CreateQuizContent() {
             </h2>
 
             {/* 문제 카드 그리드 배치 */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
               {questions.map((q, index) => {
                 const ytThumb =
                   type === "動画" ? getYoutubeThumbnail(q.youtube_url) : null;
@@ -564,7 +642,7 @@ function CreateQuizContent() {
                   <motion.div
                     key={index}
                     onClick={() => setEditingQuestionIndex(index)} // 카드 클릭 시 모달 열기
-                    className="relative aspect-[3/4] rounded-2xl bg-gray-50 border-2 border-gray-200 p-3 flex flex-col justify-between shadow-md hover:shadow-xl hover:border-sky-400 transition-all cursor-pointer dark:bg-zinc-800 dark:border-zinc-800 dark:hover:border-zinc-300 group overflow-hidden"
+                    className="relative aspect-[3/4] rounded-2xl bg-gray-50 border-2 border-gray-200 p-3 flex flex-col justify-between shadow-lg hover:shadow-xl hover:border-sky-400 transition-all cursor-pointer dark:bg-zinc-800 dark:border-zinc-800 dark:hover:border-zinc-300 group overflow-hidden"
                     whileHover={{ y: -4 }}
                   >
                     {/* 카드 상단: 문제 번호 및 삭제 버튼 */}
@@ -678,7 +756,12 @@ function CreateQuizContent() {
 
             {/* 모달 박스 몸체 */}
             <motion.div
-              className="relative w-full max-w-4xl bg-white dark:bg-zinc-800 rounded-[1.5rem] shadow-2xl border border-white/20 z-10 max-h-[90vh] flex flex-col"
+              className={`relative w-full md:h-full bg-white dark:bg-zinc-800 rounded-[1.5rem] shadow-2xl border border-white/20 z-10 flex flex-col 
+                ${
+                  type === "文字だけ"
+                    ? "max-h-[90vh] md:max-h-[68vh] max-w-4xl"
+                    : "max-h-[90vh] md:max-h-[76vh] lg:max-h-[90vh] max-w-6xl"
+                }`}
               initial={{ scale: 0.95, y: 15, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.95, y: 15, opacity: 0 }}
@@ -702,7 +785,7 @@ function CreateQuizContent() {
               </div>
 
               {/* 중앙 컨텐츠 작성 구역 (스크롤 지원) */}
-              <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1">
+              <div className="p-6 sm:p-6 overflow-y-auto space-y-6 flex-1">
                 {/* 영상 / 텍스트 / 이미지 입력부 분기 처리 */}
                 {type === "動画" ? (
                   <div className="bg-white p-5 rounded-2xl border-2 border-blue-200 dark:bg-zinc-700 dark:border-zinc-700 shadow-xl">
@@ -722,51 +805,213 @@ function CreateQuizContent() {
                       placeholder="https://youtu.be/..."
                       className="w-full bg-gray-50 border-2 rounded-xl px-4 py-3 outline-none dark:bg-zinc-900 dark:border-zinc-900 dark:text-zinc-200 shadow-xl focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500 transition-all"
                     />
+
+                    {/* URL이 입력되면 유튜브 미리보기 플레이어 표시 */}
+                    {currentEditingQuestion.youtube_url &&
+                      (() => {
+                        const match = currentEditingQuestion.youtube_url.match(
+                          /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/,
+                        );
+                        const videoId =
+                          match && match[2].length === 11 ? match[2] : null;
+
+                        return videoId ? (
+                          <div className="mt-4 space-y-3">
+                            <div className="w-full aspect-video rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-zinc-600 relative bg-black">
+                              <YouTube
+                                videoId={videoId}
+                                opts={{
+                                  width: "100%",
+                                  height: "100%",
+                                  playerVars: {
+                                    autoplay: 0,
+                                    controls: 1,
+                                    rel: 0,
+                                  },
+                                }}
+                                onReady={(e) => {
+                                  setPreviewPlayer(e.target);
+                                  setVideoDuration(
+                                    Math.floor(e.target.getDuration() || 0),
+                                  ); //  영상 길이 측정!
+                                }}
+                                onStateChange={(e) => {
+                                  if (e.target.getDuration() > 0) {
+                                    setVideoDuration(
+                                      Math.floor(e.target.getDuration()),
+                                    );
+                                  }
+                                }}
+                                className="absolute inset-0 w-full h-full"
+                                iframeClassName="w-full h-full"
+                              />
+                            </div>
+                            <p className="text-xs text-gray-500 dark:text-zinc-400 font-bold px-1">
+                              💡
+                              動画を再生し、設定したい位置で下のボタンを押してください。
+                            </p>
+                          </div>
+                        ) : null;
+                      })()}
+
                     <div className="grid grid-cols-2 gap-4 mt-4">
-                      <input
-                        type="number"
-                        min="0"
-                        value={currentEditingQuestion.start_time ?? ""}
-                        onChange={(e) => {
-                          const rawValue = e.target.value;
+                      {/* 시작 시간 입력부 */}
+                      <div className="space-y-3">
+                        <label className="block text-xs font-bold text-gray-500 dark:text-zinc-400 pl-1">
+                          開始時間
+                        </label>
+                        <TimeDurationInput
+                          value={currentEditingQuestion.start_time ?? ""}
+                          maxSeconds={
+                            videoDuration > 0 ? videoDuration : undefined
+                          } //  제한값 부여
+                          onChange={(newStartTime) => {
+                            updateQuestion(
+                              editingQuestionIndex,
+                              "start_time",
+                              newStartTime,
+                            );
 
-                          Number(rawValue) >= currentEditingQuestion.end_time
-                            ? (currentEditingQuestion.end_time =
-                                Number(rawValue) + 1)
-                            : null;
+                            if (typeof newStartTime === "number") {
+                              const currentEndTime =
+                                currentEditingQuestion.end_time === ""
+                                  ? 0
+                                  : Number(currentEditingQuestion.end_time);
 
-                          updateQuestion(
-                            editingQuestionIndex,
-                            "start_time",
-                            rawValue === ""
-                              ? ""
-                              : Math.max(0, Number(rawValue)),
-                          );
-                        }}
-                        placeholder="開始(秒)"
-                        className="w-full bg-gray-50 border-2 rounded-xl px-4 py-3 text-center outline-none dark:bg-zinc-900 dark:border-zinc-900 dark:text-zinc-200 shadow-xl focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500 transition-all"
-                      />
-                      <input
-                        type="number"
-                        min="0"
-                        value={currentEditingQuestion.end_time || ""}
-                        onChange={(e) => {
-                          const rawValue = e.target.value;
+                              if (newStartTime >= currentEndTime) {
+                                let finalEndTime = newStartTime + 1;
+                                //  시작을 바꿨을 때 종료시간도 자동으로 밀리는데, 이게 영상 길이를 초과하지 않게 방어
+                                if (
+                                  videoDuration > 0 &&
+                                  finalEndTime > videoDuration
+                                )
+                                  finalEndTime = videoDuration;
+                                updateQuestion(
+                                  editingQuestionIndex,
+                                  "end_time",
+                                  finalEndTime,
+                                );
+                              }
+                            }
+                          }}
+                        />
+                        {/* 현재 시간 동기화 버튼 (URL이 있을 때만 보임) */}
+                        {currentEditingQuestion.youtube_url && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (previewPlayer) {
+                                const currentTime = Math.floor(
+                                  previewPlayer.getCurrentTime(),
+                                );
+                                updateQuestion(
+                                  editingQuestionIndex,
+                                  "start_time",
+                                  currentTime,
+                                );
 
-                          updateQuestion(
-                            editingQuestionIndex,
-                            "end_time",
-                            rawValue === ""
-                              ? ""
-                              : Number(rawValue) <=
-                                  currentEditingQuestion.start_time
-                                ? currentEditingQuestion.start_time + 1
-                                : Number(rawValue),
-                          );
-                        }}
-                        placeholder="終了(秒)"
-                        className="w-full bg-gray-50 border-2 rounded-xl px-4 py-3 text-center outline-none dark:bg-zinc-900 dark:border-zinc-900 dark:text-zinc-200 shadow-xl focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500 transition-all"
-                      />
+                                const currentEndTime =
+                                  currentEditingQuestion.end_time === ""
+                                    ? 0
+                                    : Number(currentEditingQuestion.end_time);
+                                if (currentTime >= currentEndTime) {
+                                  let finalEndTime = currentTime + 1;
+                                  if (
+                                    videoDuration > 0 &&
+                                    finalEndTime > videoDuration
+                                  )
+                                    finalEndTime = videoDuration;
+                                  updateQuestion(
+                                    editingQuestionIndex,
+                                    "end_time",
+                                    finalEndTime,
+                                  );
+                                }
+                              }
+                            }}
+                            className="w-full text-xs font-bold bg-blue-100 hover:bg-blue-200 text-blue-600 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 dark:text-blue-400 py-2.5 rounded-xl transition-all shadow-sm cursor-pointer"
+                          >
+                            今の時間を「開始」に
+                          </button>
+                        )}
+                      </div>
+
+                      {/* 종료 시간 입력부 */}
+                      <div className="space-y-3">
+                        <label className="block text-xs font-bold text-gray-500 dark:text-zinc-400 pl-1">
+                          終了時間
+                        </label>
+                        <TimeDurationInput
+                          value={currentEditingQuestion.end_time ?? ""}
+                          maxSeconds={
+                            videoDuration > 0 ? videoDuration : undefined
+                          } //  제한값 부여
+                          onChange={(newEndTime) => {
+                            const currentStartTime =
+                              currentEditingQuestion.start_time === ""
+                                ? 0
+                                : Number(currentEditingQuestion.start_time);
+
+                            let finalEndTime =
+                              newEndTime === "" ? "" : Number(newEndTime);
+                            // 종료 시간이 시작 시간보다 짧아지면 방어
+                            if (
+                              typeof finalEndTime === "number" &&
+                              finalEndTime <= currentStartTime
+                            ) {
+                              finalEndTime = currentStartTime + 1;
+                              if (
+                                videoDuration > 0 &&
+                                finalEndTime > videoDuration
+                              ) {
+                                finalEndTime = videoDuration; // 영상 길이 초과 방어
+                              }
+                            }
+
+                            updateQuestion(
+                              editingQuestionIndex,
+                              "end_time",
+                              finalEndTime,
+                            );
+                          }}
+                        />
+                        {/* 현재 시간 동기화 버튼 */}
+                        {currentEditingQuestion.youtube_url && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (previewPlayer) {
+                                const currentTime = Math.floor(
+                                  previewPlayer.getCurrentTime(),
+                                );
+                                const currentStartTime =
+                                  currentEditingQuestion.start_time === ""
+                                    ? 0
+                                    : Number(currentEditingQuestion.start_time);
+
+                                let finalTime =
+                                  currentTime <= currentStartTime
+                                    ? currentStartTime + 1
+                                    : currentTime;
+                                if (
+                                  videoDuration > 0 &&
+                                  finalTime > videoDuration
+                                )
+                                  finalTime = videoDuration;
+
+                                updateQuestion(
+                                  editingQuestionIndex,
+                                  "end_time",
+                                  finalTime,
+                                );
+                              }
+                            }}
+                            className="w-full text-xs font-bold bg-pink-100 hover:bg-pink-200 text-pink-600 dark:bg-pink-900/30 dark:hover:bg-pink-900/50 dark:text-pink-400 py-2.5 rounded-xl transition-all shadow-sm cursor-pointer"
+                          >
+                            今の時間を「終了」に
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ) : type === "文字だけ" ? (
@@ -785,7 +1030,7 @@ function CreateQuizContent() {
                         )
                       }
                       placeholder="ここに出題するテキストを入力してください"
-                      className="w-full min-h-36 bg-white border-2 rounded-2xl px-4 py-3 outline-none text-xl shadow-lg font-bold text-center dark:bg-zinc-900 dark:border-zinc-900 dark:text-zinc-200 focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500 transition-all resize-y"
+                      className="w-full min-h-36 md:min-h-48 bg-white border-2 rounded-2xl px-4 py-3 outline-none text-xl shadow-lg font-bold text-center dark:bg-zinc-900 dark:border-zinc-900 dark:text-zinc-200 focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500 transition-all resize-y"
                     />
                   </div>
                 ) : (
@@ -799,14 +1044,14 @@ function CreateQuizContent() {
                         "http",
                       ) && (
                         <label className="block cursor-pointer">
-                          <div className="min-h-42 group bg-sky-50 border-2 border-sky-200 border-dashed rounded-xl px-6 py-10 hover:bg-sky-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
+                          <div className="h-42 md:h-64 lg:h-92 group bg-sky-50 border-2 border-sky-200 border-dashed rounded-xl px-6 py-10 hover:bg-sky-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
                             {currentEditingQuestion.isUploading ? (
                               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500" />
                             ) : (
                               <div className="text-center">
                                 <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2 dark:text-zinc-400" />
                                 <p className="font-bold text-sky-700 text-sm dark:text-zinc-400">
-                                  クリックして画像をアップロード
+                                  クリックしてアップロード
                                 </p>
                               </div>
                             )}
@@ -826,11 +1071,11 @@ function CreateQuizContent() {
                         {currentEditingQuestion.image_text.startsWith(
                           "http",
                         ) ? (
-                          <div className="relative group">
+                          <div className="relative group w-full">
                             <img
                               src={currentEditingQuestion.image_text}
                               alt="preview"
-                              className="min-w-60 max-w-80 max-h-48 object-contain rounded-xl shadow-md bg-white dark:bg-zinc-900"
+                              className="h-42 md:h-64 lg:h-92 w-full object-cover rounded-xl shadow-md bg-white dark:bg-zinc-900"
                             />
                             <button
                               type="button"
@@ -858,11 +1103,11 @@ function CreateQuizContent() {
                       </label>
                       <div className="flex items-center gap-4 justify-center">
                         {currentEditingQuestion.answer_image ? (
-                          <div className="relative group">
+                          <div className="relative group w-full">
                             <img
                               src={currentEditingQuestion.answer_image}
                               alt="answer preview"
-                              className="min-w-60 max-w-80 max-h-48 object-contain rounded-xl shadow-md bg-white dark:bg-zinc-900"
+                              className="h-42 md:h-64 lg:h-92 w-full object-cover rounded-xl shadow-md bg-white dark:bg-zinc-900"
                             />
                             <button
                               type="button"
@@ -880,14 +1125,14 @@ function CreateQuizContent() {
                           </div>
                         ) : (
                           <label className="block cursor-pointer w-full">
-                            <div className="min-h-42 bg-sky-50 border-2 border-sky-200 border-dashed rounded-xl px-6 py-10 hover:bg-sky-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
+                            <div className="h-42 md:h-64 lg:h-92 bg-sky-50 border-2 border-sky-200 border-dashed rounded-xl px-6 py-10 hover:bg-sky-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
                               {currentEditingQuestion.isAnswerUploading ? (
                                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500" />
                               ) : (
                                 <div className="text-center">
                                   <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2 dark:text-zinc-400" />
                                   <p className="font-bold text-sky-700 text-sm dark:text-zinc-400">
-                                    クリックして正解画像をアップロード
+                                    クリックしてアップロード
                                   </p>
                                 </div>
                               )}
@@ -997,13 +1242,13 @@ function CreateQuizContent() {
             />
 
             <motion.div
-              className="relative w-full max-w-5xl bg-white dark:bg-zinc-800 rounded-[1.5rem] shadow-2xl overflow-hidden border border-white/20"
+              className="relative w-full max-w-5xl lg:min-h-170 bg-white dark:bg-zinc-800 rounded-[1.5rem] shadow-2xl overflow-hidden border border-white/20"
               initial={{ scale: 0.9, y: 20, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.9, y: 20, opacity: 0 }}
             >
-              <div className="p-8 sm:p-10 space-y-8">
-                <div className="flex items-center gap-3">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 p-4 pb-2 sm:p-6 sm:pb-3 border-b dark:border-zinc-700">
                   <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl dark:from-zinc-100 dark:to-zinc-500">
                     <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white dark:text-zinc-700" />
                   </div>
@@ -1017,9 +1262,9 @@ function CreateQuizContent() {
                   </div>
                 </div>
 
-                <div className="space-y-6">
+                <div className="space-y-4 px-4">
                   <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       <div>
                         <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
                           タイトル
@@ -1041,7 +1286,7 @@ function CreateQuizContent() {
                           onChange={(e) => setDescription(e.target.value)}
                           placeholder="クイズの説明を入力"
                           rows={3}
-                          className="w-full bg-gray-50 border-2 border-gray-100 focus:border-b-sky-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500"
+                          className="w-full lg:h-50 bg-gray-50 border-2 border-gray-100 focus:border-b-sky-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500"
                         />
                       </div>
                     </div>
@@ -1050,7 +1295,7 @@ function CreateQuizContent() {
                       <label className="block text-sm font-bold text-gray-700 mb-2 dark:text-zinc-200">
                         サムネイル
                       </label>
-                      <div className="w-full h-48 sm:h-56 aspect-video rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-zinc-800 dark:to-zinc-950 border-gray-300 flex items-center justify-center relative group dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
+                      <div className="w-full h-48 sm:h-56 lg:h-76 aspect-video rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-zinc-800 dark:to-zinc-950 border-gray-300 flex items-center justify-center relative group dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
                         {thumbnailPreview ? (
                           <>
                             <img
@@ -1069,7 +1314,7 @@ function CreateQuizContent() {
                           </>
                         ) : (
                           <label className="flex-1 text-center cursor-pointer">
-                            <div className="w-full h-48 sm:h-56 rounded-2xl px-6 py-4 text-sky-600 hover:bg-sky-100 transition-all flex flex-col justify-center items-center gap-3 dark:text-zinc-400 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
+                            <div className="w-full h-48 sm:h-56 lg:h-76 rounded-2xl px-6 py-4 text-sky-600 hover:bg-sky-100 transition-all flex flex-col justify-center items-center gap-3 dark:text-zinc-400 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
                               <Upload className="w-5 h-5" />
                               <p className="font-bold text-xs sm:text-sm">
                                 サムネイルをアップロード
@@ -1097,7 +1342,7 @@ function CreateQuizContent() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-3">
+                      <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
                         タイプ
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -1120,7 +1365,7 @@ function CreateQuizContent() {
                     <div>
                       {/* 공개/비공개 설정 */}
                       <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-3">
+                        <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
                           公開設定
                         </label>
                         <div className="flex gap-2">
@@ -1218,7 +1463,7 @@ function CreateQuizContent() {
                   </div>
                 </div>
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex gap-3 px-4 py-3 sm:px-6 sm:py-3 border-t dark:border-zinc-700">
                   <button
                     type="button"
                     disabled={!title}

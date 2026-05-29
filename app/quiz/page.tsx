@@ -34,6 +34,7 @@ import {
   Wand2,
   WandSparkles,
   RotateCw,
+  RefreshCw,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
@@ -119,13 +120,8 @@ function QuizContent() {
   // 퀴즈를 끝까지 완료했을 때 플레이 수 증가 로직
   useEffect(() => {
     // 퀴즈가 끝났고(isFinished), 데이터가 있고, 아직 카운트를 안 올렸을 때만 실행
-    if (
-      isFinished &&
-      quiz &&
-      mode !== "quickstart" &&
-      !hasRecordedPlay.current
-    ) {
-      hasRecordedPlay.current = true; // 한 번 실행되면 잠금 처리
+    if (isFinished && quiz && mode !== "quickstart") {
+      // hasRecordedPlay.current = true; // 한 번 실행되면 잠금 처리
 
       const recordPlay = async () => {
         try {
@@ -1290,7 +1286,7 @@ function QuizContent() {
                 >
                   {isCheckingAnswer ? (
                     <span className="flex items-center justify-center gap-2">
-                      <RefreshCcw className="w-6 h-6 animate-spin" />
+                      <RefreshCw className="w-6 h-6 animate-spin" />
                       処理中...
                     </span>
                   ) : (
