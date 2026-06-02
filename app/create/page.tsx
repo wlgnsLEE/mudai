@@ -161,6 +161,7 @@ function CreateQuizContent() {
   const [videoDuration, setVideoDuration] = useState<number>(0);
 
   const pendingUploads = useRef<{ bucket: string; path: string }[]>([]);
+  const accessTokenRef = useRef<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [description, setDescription] = useState("");
@@ -176,6 +177,22 @@ function CreateQuizContent() {
 
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
+
+  const createStorageFileName = (
+    userId: string,
+    prefix: string,
+    fileExt: string,
+  ) => {
+    const safeExt = fileExt || "png";
+
+    if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+      return `${userId}/${prefix}_${crypto.randomUUID()}.${safeExt}`;
+    }
+
+    return `${userId}/${prefix}_${Date.now()}_${Math.random()
+      .toString(36)
+      .substring(2)}.${safeExt}`;
+  };
 
   const closeAlert = () =>
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
@@ -259,6 +276,7 @@ function CreateQuizContent() {
             },
           );
         }
+        accessTokenRef.current = session.access_token;
         setUserId(session.user.id);
         setIsCheckingAuth(false);
       }
@@ -268,39 +286,115 @@ function CreateQuizContent() {
 
   // 수정 모드 데이터 불러오기 (기존 로직 완벽 보존)
   useEffect(() => {
-    if (editId) {
-      const fetchQuizData = async () => {
-        try {
-          const BACKEND_URL =
-            process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-          const response = await fetch(`${BACKEND_URL}/api/quizzes/${editId}`);
-          const result = await response.json();
+    if (!editId) return;
 
-          if (result.status === "success") {
-            const { quiz, questions: qData } = result;
-            setTitle(quiz.title);
-            setType(quiz.type);
-            setDescription(quiz.description || "");
-            setSelectedTags(quiz.tags || []);
-            setThumbnailPreview(quiz.thumbnail_url || "");
-            setIsPublic(quiz.is_public ?? true);
+    const fetchQuizData = async () => {
+      try {
+        const BACKEND_URL =
+          process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
 
-            setQuestions(
-              qData.map((q: any) => ({
-                ...q,
-                isUploading: false,
-                isAnswerUploading: false,
-              })),
-            );
-            // setIsSettingsComplete(true);
-            // setIsSettingsOpen(false);
-          }
-        } catch (error) {
-          console.error("데이터 로딩 에러:", error);
+        if (!session) {
+          showAlert(
+            "ログインが必要",
+            "クイズを編集するにはログインが必要です。",
+            "info",
+            () => {
+              closeAlert();
+              router.push("/login");
+            },
+          );
+          return;
         }
-      };
-      fetchQuizData();
-    }
+
+        const response = await fetch(
+          `${BACKEND_URL}/api/quizzes/${editId}/edit`,
+          {
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+          },
+        );
+
+        if (!response.ok) {
+          if (response.status === 403) {
+            showAlert(
+              "アクセスできません",
+              "このクイズを編集する権限がありません。",
+              "error",
+              () => {
+                closeAlert();
+                router.push("/my-quizzes");
+              },
+            );
+            return;
+          }
+
+          if (response.status === 404) {
+            showAlert(
+              "見つかりません",
+              "クイズが見つかりませんでした。",
+              "error",
+              () => {
+                closeAlert();
+                router.push("/my-quizzes");
+              },
+            );
+            return;
+          }
+
+          throw new Error("Failed to fetch quiz");
+        }
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          const { quiz, questions: qData } = result;
+
+          if (quiz.user_id !== session.user.id) {
+            showAlert(
+              "アクセスできません",
+              "このクイズを編集する権限がありません。",
+              "error",
+              () => {
+                closeAlert();
+                router.push("/my-quizzes");
+              },
+            );
+            return;
+          }
+
+          setTitle(quiz.title);
+          setType(quiz.type);
+          setDescription(quiz.description || "");
+          setSelectedTags(quiz.tags || []);
+          setThumbnailPreview(quiz.thumbnail_url || "");
+          setIsPublic(quiz.is_public ?? true);
+
+          setQuestions(
+            qData.map((q: any) => ({
+              ...q,
+              isUploading: false,
+              isAnswerUploading: false,
+            })),
+          );
+        }
+      } catch (error) {
+        console.error("データ読み込みエラー:", error);
+        showAlert(
+          "エラー",
+          "クイズ情報の読み込みに失敗しました。",
+          "error",
+          () => {
+            closeAlert();
+            router.push("/my-quizzes");
+          },
+        );
+      }
+    };
+    fetchQuizData();
   }, [editId]);
 
   // 문제 추가 버튼 클릭 시 -> 새 데이터 밀어넣고 해당 모달 즉시 열기
@@ -349,13 +443,24 @@ function CreateQuizContent() {
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!userId) {
+      showAlert(
+        "ログインが必要",
+        "画像をアップロードするにはログインが必要です。",
+        "error",
+      );
+      return;
+    }
+
     updateQuestion(index, "isUploading", true);
     try {
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const fileExt = file.name.split(".").pop() || "png";
+      const fileName = createStorageFileName(userId, "question", fileExt);
       const { error: uploadError } = await supabase.storage
         .from("quiz-images")
         .upload(fileName, file);
+
       if (uploadError) throw uploadError;
       const { data } = supabase.storage
         .from("quiz-images")
@@ -379,10 +484,18 @@ function CreateQuizContent() {
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!userId) {
+      showAlert(
+        "ログインが必要",
+        "画像をアップロードするにはログインが必要です。",
+        "error",
+      );
+      return;
+    }
     updateQuestion(index, "isAnswerUploading", true);
     try {
-      const fileExt = file.name.split(".").pop();
-      const fileName = `answer_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const fileExt = file.name.split(".").pop() || "png";
+      const fileName = createStorageFileName(userId, "answer", fileExt);
       const { error: uploadError } = await supabase.storage
         .from("quiz-images")
         .upload(fileName, file);
@@ -425,17 +538,23 @@ function CreateQuizContent() {
       let finalThumbnailUrl = "";
       if (thumbnailFile) {
         // 유저가 썸네일파일을 직접 업로드한 경우
-        const fileExt = thumbnailFile.name.split(".").pop();
-        const fileName = `thumb_${Date.now()}.${fileExt}`;
-        await supabase.storage
+        if (!userId) {
+          throw new Error("Missing userId");
+        }
+
+        const fileExt = thumbnailFile.name.split(".").pop() || "png";
+        const fileName = createStorageFileName(userId, "thumb", fileExt);
+        const { error: uploadError } = await supabase.storage
           .from("quiz-thumbnails")
           .upload(fileName, thumbnailFile);
+
+        if (uploadError) throw uploadError;
         finalThumbnailUrl = supabase.storage
           .from("quiz-thumbnails")
           .getPublicUrl(fileName).data.publicUrl;
       } else if (
         thumbnailPreview.startsWith("http") &&
-        thumbnailPreview == questions[0].image_text
+        !thumbnailPreview?.includes("auto_thumb")
       ) {
         // 유저가 썸네일파일을 직접 업로드 하지 않은 상태에서,
         // 사진 문제일 경우에 첫 번째 문제의 사진이 변함이 없을 때만
@@ -461,10 +580,18 @@ function CreateQuizContent() {
             const response = await fetch(firstQ.image_text);
             const blob = await response.blob();
             const ext = blob.type.split("/")[1] || "png";
-            const fileName = `auto_thumb_${Date.now()}.${ext}`;
-            await supabase.storage
+            if (!userId) {
+              throw new Error("Missing userId");
+            }
+
+            const fileName = createStorageFileName(userId, "auto_thumb", ext);
+
+            const { error: uploadError } = await supabase.storage
               .from("quiz-thumbnails")
               .upload(fileName, blob, { contentType: blob.type });
+
+            if (uploadError) throw uploadError;
+
             finalThumbnailUrl = supabase.storage
               .from("quiz-thumbnails")
               .getPublicUrl(fileName).data.publicUrl;
@@ -573,12 +700,23 @@ function CreateQuizContent() {
       const cleanupPendingFiles = async () => {
         const uploads = pendingUploads.current;
         if (uploads.length === 0) return;
+        const token = accessTokenRef.current;
+        if (!token) {
+          console.warn("cleanup skipped: missing access token");
+          return;
+        }
+
         try {
           const BACKEND_URL =
             process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
           await fetch(`${BACKEND_URL}/api/storage/cleanup`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              ...(accessTokenRef.current
+                ? { Authorization: `Bearer ${accessTokenRef.current}` }
+                : {}),
+            },
             body: JSON.stringify({ files: uploads }),
             keepalive: true,
           });

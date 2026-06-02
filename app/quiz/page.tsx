@@ -204,7 +204,44 @@ function QuizContent() {
       try {
         const BACKEND_URL =
           process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-        const response = await fetch(`${BACKEND_URL}/api/quizzes/${quizId}`);
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const headers: HeadersInit = {};
+
+        if (session?.access_token) {
+          headers.Authorization = `Bearer ${session.access_token}`;
+        }
+
+        const response = await fetch(`${BACKEND_URL}/api/quizzes/${quizId}`, {
+          headers,
+        });
+
+        if (!response.ok) {
+          if (response.status === 403) {
+            showAlert({
+              title: "アクセスできません",
+              message: "このクイズは非公開です。",
+              type: "error",
+              onConfirm: () => router.push("/list"),
+            });
+            return;
+          }
+
+          if (response.status === 404) {
+            showAlert({
+              title: "見つかりません",
+              message: "クイズが見つかりませんでした。",
+              type: "error",
+              onConfirm: () => router.push("/list"),
+            });
+            return;
+          }
+
+          throw new Error("Failed to fetch quiz");
+        }
+
         const result = await response.json();
 
         if (result.status === "success") {
