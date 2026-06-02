@@ -55,6 +55,14 @@ export default function QuizList() {
     "ネタ",
   ];
 
+  const PAGE_SIZE = 24;
+
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [nextCursor, setNextCursor] = useState<number | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const listRequestIdRef = useRef(0);
+
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("すべて");
   const [searchQuery, setSearchQuery] = useState("");
@@ -116,38 +124,109 @@ export default function QuizList() {
     };
   }, []);
 
-  // 1. 백엔드 서버와 통신하여 데이터 가져오기
   useEffect(() => {
-    const fetchQuizzes = async () => {
-      try {
-        const BACKEND_URL =
-          process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+    const timer = window.setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery.trim());
+    }, 300);
 
-        // 우리가 파이썬에 만든 /api/quizzes 엔드포인트를 찔러!
-        const response = await fetch(`${BACKEND_URL}/api/quizzes`);
-        const result = await response.json();
-
-        if (result.status === "success") {
-          // 파이썬 백엔드가 다듬어서 보내준 데이터를 상태에 저장
-          setQuizzes(result.data);
-        } else {
-          console.error("백엔드 에러:", result.message);
-          showAlert("エラー", "クイズ一覧を取得できませんでした。", "error");
-        }
-      } catch (error) {
-        console.error("서버 통신 에러:", error);
-        showAlert(
-          "エラー",
-          "サーバとの通信中にエラーが発生しました。",
-          "error",
-        );
-      } finally {
-        setIsLoading(false);
-      }
+    return () => {
+      window.clearTimeout(timer);
     };
+  }, [searchQuery]);
 
-    fetchQuizzes();
-  }, []);
+  // 1. 백엔드 서버와 통신하여 데이터 가져오기
+  const buildQuizListUrl = (cursor?: number | null) => {
+    const BACKEND_URL =
+      process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+
+    const params = new URLSearchParams();
+
+    params.set("limit", String(PAGE_SIZE));
+
+    if (cursor) {
+      params.set("cursor", String(cursor));
+    }
+
+    if (selectedCategory !== "すべて") {
+      params.set("type", selectedCategory);
+    }
+
+    if (debouncedSearchQuery) {
+      params.set("q", debouncedSearchQuery);
+    }
+
+    if (selectedFilterTags.length > 0) {
+      params.set("tags", selectedFilterTags.join(","));
+    }
+
+    return `${BACKEND_URL}/api/quizzes?${params.toString()}`;
+  };
+
+  const fetchQuizzes = async ({
+    cursor = null,
+    append = false,
+  }: {
+    cursor?: number | null;
+    append?: boolean;
+  } = {}) => {
+    const requestId = ++listRequestIdRef.current;
+
+    if (append) {
+      setIsLoadingMore(true);
+    } else {
+      setIsLoading(true);
+    }
+
+    try {
+      const response = await fetch(buildQuizListUrl(cursor));
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch quizzes: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      // 검색어/필터 변경 직후 늦게 도착한 이전 요청 무시
+      if (requestId !== listRequestIdRef.current) {
+        return;
+      }
+
+      if (result.status === "success") {
+        setQuizzes((prev) => {
+          if (!append) {
+            return result.data;
+          }
+
+          const existingIds = new Set(prev.map((quiz) => quiz.id));
+          const newItems = result.data.filter(
+            (quiz: Quiz) => !existingIds.has(quiz.id),
+          );
+
+          return [...prev, ...newItems];
+        });
+
+        setNextCursor(result.next_cursor ?? null);
+        setHasMore(Boolean(result.has_more));
+      } else {
+        throw new Error(result.message || "Failed to fetch quizzes");
+      }
+    } catch (error) {
+      console.error("서버 통신 에러:", error);
+      showAlert("エラー", "サーバとの通信中にエラーが発生しました。", "error");
+    } finally {
+      if (requestId === listRequestIdRef.current) {
+        setIsLoading(false);
+        setIsLoadingMore(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    fetchQuizzes({
+      cursor: null,
+      append: false,
+    });
+  }, [selectedCategory, debouncedSearchQuery, selectedFilterTags]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -193,10 +272,17 @@ export default function QuizList() {
 
       if (data.status === "success" && data.tracks) {
         const newUniqueTracks = data.tracks.filter((track: any) => {
-          if (seenIdsRef.current.has(track.videoId)) {
+          const videoId = track.id?.videoId;
+
+          if (!videoId) {
             return false;
           }
-          seenIdsRef.current.add(track.id.videoId);
+
+          if (seenIdsRef.current.has(videoId)) {
+            return false;
+          }
+
+          seenIdsRef.current.add(videoId);
           return true;
         });
 
@@ -271,24 +357,6 @@ export default function QuizList() {
       setIsFetching(false);
     }
   };
-
-  // 프론트엔드 필터링 로직
-  const filteredQuizzes = quizzes.filter((quiz) => {
-    const categoryMatch =
-      selectedCategory === "すべて" || quiz.type === selectedCategory;
-
-    const keyword = searchQuery.toLowerCase();
-    const textMatch =
-      !searchQuery ||
-      quiz.title?.toLowerCase().includes(keyword) ||
-      quiz.author?.toLowerCase().includes(keyword);
-
-    const tagMatch =
-      selectedFilterTags.length === 0 ||
-      selectedFilterTags.every((tag) => quiz.tags && quiz.tags.includes(tag));
-
-    return categoryMatch && textMatch && tagMatch;
-  });
 
   const typeIcons: Record<string, string> = {
     画像: "🖼️",
@@ -582,7 +650,7 @@ export default function QuizList() {
               transition={{ delay: 0.3 }}
             >
               <AnimatePresence mode="popLayout">
-                {filteredQuizzes.map((quiz, index) => (
+                {quizzes.map((quiz, index) => (
                   <motion.div
                     key={quiz.id}
                     layout
@@ -681,7 +749,34 @@ export default function QuizList() {
             </motion.div>
           )}
 
-          {filteredQuizzes.length === 0 && !isLoading && (
+          {hasMore && !isLoading && quizzes.length > 0 && (
+            <motion.div
+              className="mt-10 flex justify-center"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <motion.button
+                type="button"
+                onClick={() =>
+                  fetchQuizzes({
+                    cursor: nextCursor,
+                    append: true,
+                  })
+                }
+                disabled={isLoadingMore || !nextCursor}
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white/95 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-black shadow-xl border border-white/50 dark:border-zinc-600 hover:bg-sky-50 dark:hover:bg-zinc-600 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+                whileHover={isLoadingMore ? {} : { scale: 1.04 }}
+                whileTap={isLoadingMore ? {} : { scale: 0.96 }}
+              >
+                <RefreshCw
+                  className={`w-5 h-5 ${isLoadingMore ? "animate-spin" : ""}`}
+                />
+                <span>{isLoadingMore ? "読み込み中..." : "もっと見る"}</span>
+              </motion.button>
+            </motion.div>
+          )}
+
+          {quizzes.length === 0 && !isLoading && (
             // <motion.div
             //   className="text-center py-20"
             //   initial={{ opacity: 0 }}
