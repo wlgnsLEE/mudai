@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase"; // 🚀 진짜 DB 연동
+import { supabase } from "../../lib/supabase"; //  진짜 DB 연동
 import { motion, AnimatePresence } from "motion/react";
 import {
   Home,
@@ -54,43 +54,73 @@ export default function MyQuizzesPage() {
     });
   };
 
-  // 🚀 화면이 켜지면 내 퀴즈 목록 불러오기 (기존 로직 완벽 유지)
+  //  화면이 켜지면 내 퀴즈 목록 불러오기 (기존 로직 완벽 유지)
   useEffect(() => {
     fetchMyQuizzes();
   }, []);
 
   const fetchMyQuizzes = async () => {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    // 로그인 안 한 사람이 들어오면 입구컷!
-    if (!session) {
-      showAlert({
-        title: "ログインが必要",
-        message: "ログインが必要です。",
-        type: "info",
-        onConfirm: () => {
-          closeAlert();
-          router.push("/login");
-        },
-      });
-      return;
-    }
+    setLoading(true);
 
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session) {
+        setLoading(false);
+        showAlert({
+          title: "ログインが必要",
+          message: "ログインが必要です。",
+          type: "info",
+          onConfirm: () => {
+            closeAlert();
+            router.push("/login");
+          },
+        });
+        return;
+      }
+
       const BACKEND_URL =
         process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+
       const response = await fetch(`${BACKEND_URL}/api/my-quizzes`, {
-        headers: { Authorization: `Bearer ${session.access_token}` },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
       });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          showAlert({
+            title: "ログインが必要",
+            message: "もう一度ログインしてください。",
+            type: "info",
+            onConfirm: () => {
+              closeAlert();
+              router.push("/login");
+            },
+          });
+          return;
+        }
+
+        throw new Error(`Failed to fetch my quizzes: ${response.status}`);
+      }
+
       const result = await response.json();
 
       if (result.status === "success") {
         setQuizzes(result.data);
+      } else {
+        throw new Error(result.message || "Failed to fetch my quizzes");
       }
     } catch (error) {
       console.error("퀴즈 불러오기 에러:", error);
+      showAlert({
+        title: "エラー",
+        message: "クイズの読み込みに失敗しました。",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -98,18 +128,69 @@ export default function MyQuizzesPage() {
 
   const executeDelete = async (quizId: number) => {
     closeAlert();
+
     try {
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      const token = session?.access_token;
+
+      if (!session) {
+        showAlert({
+          title: "ログインが必要",
+          message: "もう一度ログインしてください。",
+          type: "info",
+          onConfirm: () => {
+            closeAlert();
+            router.push("/login");
+          },
+        });
+        return;
+      }
 
       const BACKEND_URL =
         process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+
       const response = await fetch(`${BACKEND_URL}/api/quizzes/${quizId}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
       });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          showAlert({
+            title: "ログインが必要",
+            message: "もう一度ログインしてください。",
+            type: "info",
+            onConfirm: () => {
+              closeAlert();
+              router.push("/login");
+            },
+          });
+          return;
+        }
+
+        if (response.status === 403) {
+          showAlert({
+            title: "アクセスできません",
+            message: "このクイズを削除する権限がありません。",
+            type: "error",
+          });
+          return;
+        }
+
+        if (response.status === 404) {
+          showAlert({
+            title: "見つかりません",
+            message: "クイズが見つかりませんでした。",
+            type: "error",
+          });
+          return;
+        }
+
+        throw new Error(`Failed to delete quiz: ${response.status}`);
+      }
 
       const result = await response.json();
 
@@ -119,11 +200,13 @@ export default function MyQuizzesPage() {
           message: "削除しました！",
           type: "success",
         });
-        fetchMyQuizzes(); // 목록 새로고침
+
+        fetchMyQuizzes();
       } else {
-        throw new Error(result.message);
+        throw new Error(result.message || "Failed to delete quiz");
       }
     } catch (error) {
+      console.error("削除エラー:", error);
       showAlert({
         title: "エラー",
         message: "削除に失敗しました。",
@@ -132,7 +215,7 @@ export default function MyQuizzesPage() {
     }
   };
 
-  // 🚀 🗑️ 퀴즈 삭제 함수 (문제부터 먼저 지우는 폭포수 삭제 로직 완벽 유지)
+  // 퀴즈 삭제 함수 (문제부터 먼저 지우는 폭포수 삭제 로직 완벽 유지)
   const handleDelete = async (quizId: number) => {
     showAlert({
       title: "クイズの削除",
