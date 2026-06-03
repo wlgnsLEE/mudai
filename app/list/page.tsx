@@ -267,7 +267,39 @@ export default function QuizList() {
       const url = `${BACKEND_URL}/api/search?artist=${encodeURIComponent(
         artist,
       )}&limit=80`;
-      const response = await fetch(url);
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => {
+        controller.abort();
+      }, 30000);
+
+      const response = await fetch(url, {
+        signal: controller.signal,
+      });
+
+      window.clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        if (response.status === 504) {
+          showAlert(
+            "検索に時間がかかっています。",
+            "少し時間を置いてからもう一度お試しください。",
+            "error",
+          );
+          return;
+        }
+
+        if (response.status === 502) {
+          showAlert(
+            "検索に失敗しました。",
+            "YouTube Musicから曲情報を取得できませんでした。",
+            "error",
+          );
+          return;
+        }
+
+        throw new Error(`Search failed: ${response.status}`);
+      }
+
       const data = await response.json();
 
       if (data.status === "success" && data.tracks) {
@@ -303,9 +335,22 @@ export default function QuizList() {
           "error",
         );
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("백엔드 검색 에러:", error);
-      showAlert("エラー", "サーバとの通信中にエラーが発生しました。", "error");
+
+      if (error?.name === "AbortError") {
+        showAlert(
+          "検索に時間がかかっています。",
+          "通信がタイムアウトしました。もう一度お試しください。",
+          "error",
+        );
+      } else {
+        showAlert(
+          "エラー",
+          "サーバとの通信中にエラーが発生しました。",
+          "error",
+        );
+      }
     } finally {
       setIsFetching(false);
     }
