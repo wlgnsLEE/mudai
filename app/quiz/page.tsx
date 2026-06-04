@@ -39,18 +39,12 @@ import {
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
 import { supabase } from "@/lib/supabase";
+import { ApiError } from "@/lib/api/client";
+import { getQuizDetail, recordQuizPlay } from "@/lib/api/quizzes";
+import { normalizeText } from "@/lib/api/normalize";
+import type { Question as ApiQuestion, Quiz } from "@/types/api";
 
-type Question = {
-  id: number;
-  answer: string;
-  alt_answers: string;
-  image_text: string;
-  hint: string;
-  youtube_url: string;
-  start_time: number;
-  end_time: number;
-  answer_image?: string;
-};
+type Question = ApiQuestion;
 
 function QuizContent() {
   const searchParams = useSearchParams();
@@ -70,7 +64,7 @@ function QuizContent() {
   const [isCorrect, setIsCorrect] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
 
-  const [quiz, setQuiz] = useState<any>(null);
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [selectedCount, setSelectedCount] = useState<number>(0);
@@ -119,34 +113,34 @@ function QuizContent() {
 
   // 퀴즈를 끝까지 완료했을 때 플레이 수 증가 로직
   useEffect(() => {
-    // 퀴즈가 끝났고(isFinished), 데이터가 있고, 아직 카운트를 안 올렸을 때만 실행
-    if (isFinished && quiz && mode !== "quickstart") {
-      // hasRecordedPlay.current = true; // 한 번 실행되면 잠금 처리
-
-      const recordPlay = async () => {
-        try {
-          // 1. 현재 접속 중인 유저 정보 가져오기 (비로그인이면 null)
-          const {
-            data: { session },
-          } = await supabase.auth.getSession();
-          const currentUserId = session?.user?.id;
-
-          // 2. 현재 유저가 '작성자(quiz.user_id)' 본인이 아닐 때만 API 호출
-          // (비로그인 유저는 currentUserId가 undefined이므로 당연히 통과됨)
-          if (currentUserId !== quiz.user_id) {
-            const BACKEND_URL =
-              process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-            await fetch(`${BACKEND_URL}/api/quizzes/${quiz.id}/play`, {
-              method: "POST",
-            });
-          }
-        } catch (error) {
-          console.error("プレイ回数エラー:", error);
-        }
-      };
-
-      recordPlay();
+    // quickstart는 DB에 저장된 퀴즈가 아니므로 play count를 올리지 않는다.
+    if (!isFinished || !quiz || mode === "quickstart") {
+      return;
     }
+
+    // 같은 플레이 세션에서 중복 증가를 막기 위한 잠금
+    // 일단 지금은 같은 플레이 세션에서의 중복 증가를 허용함
+    // hasRecordedPlay.current = true;
+
+    const recordPlay = async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const currentUserId = session?.user?.id;
+
+        // 작성자 본인이 테스트 플레이한 경우에는 조회수를 올리지 않는다.
+        if (currentUserId !== quiz.user_id) {
+          await recordQuizPlay(quiz.id);
+        }
+      } catch (error) {
+        // 플레이 수 기록 실패는 퀴즈 진행 자체를 막을 정도의 치명 오류는 아니므로 로그만 남긴다.
+        console.error("プレイ回数エラー:", error);
+      }
+    };
+
+    recordPlay();
   }, [isFinished, quiz, mode]);
 
   useEffect(() => {
@@ -202,65 +196,52 @@ function QuizContent() {
       }
 
       try {
-        const BACKEND_URL =
-          process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
         const {
           data: { session },
         } = await supabase.auth.getSession();
 
-        const headers: HeadersInit = {};
+        // 비공개 퀴즈의 작성자 테스트 플레이를 허용하기 위해,
+        // 세션이 있으면 token을 함께 보내고 없으면 공개 퀴즈 조회로 처리한다.
+        const result = await getQuizDetail(
+          quizId,
+          session?.access_token ?? null,
+        );
 
-        if (session?.access_token) {
-          headers.Authorization = `Bearer ${session.access_token}`;
+        const { quiz: quizData, questions: questionsData } = result;
+
+        // 퀴즈 정보 설정
+        setQuiz(quizData);
+
+        if (quizData.type === "動画" || quizData.type === "文字だけ") {
+          setTimeLimit(0);
         }
 
-        const response = await fetch(`${BACKEND_URL}/api/quizzes/${quizId}`, {
-          headers,
-        });
-
-        if (!response.ok) {
-          if (response.status === 403) {
-            showAlert({
-              title: "アクセスできません",
-              message: "このクイズは非公開です。",
-              type: "error",
-              onConfirm: () => router.push("/list"),
-            });
-            return;
-          }
-
-          if (response.status === 404) {
-            showAlert({
-              title: "見つかりません",
-              message: "クイズが見つかりませんでした。",
-              type: "error",
-              onConfirm: () => router.push("/list"),
-            });
-            return;
-          }
-
-          throw new Error("Failed to fetch quiz");
-        }
-
-        const result = await response.json();
-
-        if (result.status === "success") {
-          const { quiz: quizData, questions: questionsData } = result;
-
-          // 1. 퀴즈 정보 설정
-          setQuiz(quizData);
-          if (quizData.type === "動画" || quizData.type === "文字だけ") {
-            setTimeLimit(0);
-          }
-
-          // 2. 문제 정보 설정
-          setQuestions(questionsData);
-          setSelectedCount(questionsData.length);
-        } else {
-          throw new Error(result.message);
-        }
+        // 문제 정보 설정
+        setQuestions(questionsData);
+        setSelectedCount(questionsData.length);
       } catch (error) {
         console.error("문제 로딩 에러:", error);
+
+        if (error instanceof ApiError && error.status === 403) {
+          showAlert({
+            title: "アクセスできません",
+            message: "このクイズは非公開です。",
+            type: "error",
+            onConfirm: () => router.push("/list"),
+          });
+          return;
+        }
+
+        if (error instanceof ApiError && error.status === 404) {
+          showAlert({
+            title: "見つかりません",
+            message: "クイズが見つかりませんでした。",
+            type: "error",
+            onConfirm: () => router.push("/list"),
+          });
+          return;
+        }
+
         showAlert({
           title: "エラー",
           message: "クイズを読み込めませんでした。",
@@ -329,9 +310,14 @@ function QuizContent() {
   useEffect(() => {
     if (activeQuestions.length > 0) {
       const currentQ = activeQuestions[currentIndex];
-      const duration = currentQ.end_time
-        ? currentQ.end_time - currentQ.start_time
-        : 3;
+      if (!currentQ) return;
+
+      // DB 값이 null일 수도 있으므로 기본값을 안전하게 보정한다.
+      const startTime = currentQ.start_time ?? 0;
+      const endTime = currentQ.end_time ?? startTime + 3;
+
+      // 잘못된 값이 들어와도 최소 3초는 보장한다.
+      const duration = endTime - startTime;
       setAudioTimeLeft(duration);
       setIsPlaying(false);
       setYtPlayer(null); // 새 플레이어 맞을 준비
@@ -423,49 +409,12 @@ function QuizContent() {
     //  2차 검사: 한자 등이 섞여서 1차에서 틀렸다면 백엔드 번역기 찬스 사용
     if (!isCorrect) {
       try {
-        // const BACKEND_URL =
-        //   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-        // const response = await fetch(`${BACKEND_URL}/api/normalize`, {
-        //   method: "POST",
-        //   headers: { "Content-Type": "application/json" },
-        //   body: JSON.stringify({ text: userInput }),
-        // });
-
-        // const data = await response.json();
-
-        // // 서버가 "히라가나"로 바꿔준 발음을 프론트엔드 룰("가타카나")에 맞게 한 번 더 변환
-        // if (data.status === "success" && data.normalized) {
-        //   const backendNormalized = normalizeAnswer(data.normalized);
-        //   const backendRomaji = data.romaji
-        //     ? data.romaji.toLowerCase().trim()
-        //     : "";
-
-        //   if (
-        //     backendNormalized === normalizedMainAnswer ||
-        //     altAnswersArray.includes(backendNormalized) ||
-        //     (backendRomaji && altAnswersArray.includes(backendRomaji))
-        //   ) {
-        //     isCorrect = true; // 발음이 일치하면 정답 인정!
-        //   }
-        const BACKEND_URL =
-          process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-
-        // 유저 입력값과 DB 정답을 동시에 서버로 보내서 둘 다 '발음'으로 변환받기
-        const [inputRes, answerRes] = await Promise.all([
-          fetch(`${BACKEND_URL}/api/normalize`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: userInput }),
-          }),
-          fetch(`${BACKEND_URL}/api/normalize`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: currentQuestion.answer }), // DB 정답도 같이 보냄!
-          }),
+        // 유저 입력값과 DB 정답을 동시에 발음 변환해서 비교한다.
+        // Promise.all을 유지해서 2차 검사 지연을 최소화한다.
+        const [inputData, answerData] = await Promise.all([
+          normalizeText(userInput),
+          normalizeText(currentQuestion.answer),
         ]);
-
-        const inputData = await inputRes.json();
-        const answerData = await answerRes.json();
 
         // 두 요청이 모두 성공했을 때만 비교 진행
         if (inputData.status === "success" && answerData.status === "success") {
@@ -513,6 +462,11 @@ function QuizContent() {
   };
 
   const passCurrentQuestion = async () => {
+    // 현재 문제를 함수 내부에서 직접 가져와 undefined 참조를 방지한다.
+    const currentQuestion = activeQuestions[currentIndex];
+
+    if (!currentQuestion) return;
+
     setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
     setIsCorrect(false);
     setCombo(0);
@@ -1047,12 +1001,12 @@ function QuizContent() {
 
                           if (audioTimeLeft <= 0) {
                             ytPlayer?.seekTo(currentQuestion.start_time || 0);
-                            setAudioTimeLeft(
-                              currentQuestion.end_time
-                                ? currentQuestion.end_time -
-                                    currentQuestion.start_time
-                                : 3,
-                            );
+                            // DB 값이 null일 수도 있으므로 기본값을 안전하게 보정한다.
+                            const startTime = currentQuestion.start_time ?? 0;
+                            const endTime =
+                              currentQuestion.end_time ?? startTime + 3;
+
+                            setAudioTimeLeft(endTime ? endTime - startTime : 3);
                             ytPlayer?.playVideo();
                           } else {
                             if (isPlaying) ytPlayer?.pauseVideo();

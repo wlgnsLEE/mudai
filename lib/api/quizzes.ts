@@ -2,6 +2,7 @@ import { apiFetch } from "./client";
 import type {
   DeleteQuizResponse,
   MyQuizzesResponse,
+  PlayCountResponse,
   QuizDetailResponse,
   QuizListResponse,
 } from "@/types/api";
@@ -89,5 +90,14 @@ export const deleteQuiz = async (
   return apiFetch<DeleteQuizResponse>(`/api/quizzes/${quizId}`, {
     method: "DELETE",
     token,
+  });
+};
+
+export const recordQuizPlay = async (
+  quizId: number,
+): Promise<PlayCountResponse> => {
+  // 플레이 수 증가는 로그인 필수가 아니므로 token 없이 호출한다.
+  return apiFetch<PlayCountResponse>(`/api/quizzes/${quizId}/play`, {
+    method: "POST",
   });
 };

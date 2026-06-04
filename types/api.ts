@@ -72,3 +72,16 @@ export type SearchMusicResponse = ApiSuccess<{
   tracks: YoutubeTrack[];
   cached?: boolean;
 }>;
+
+export type NormalizeTextResponse = ApiSuccess<{
+  // 백엔드가 일본어 발음을 가타카나 기반 문자열로 내려주는 값
+  normalized: string;
+
+  // pykakasi를 거친 로마자 발음
+  romaji: string;
+}>;
+
+export type PlayCountResponse = ApiSuccess<{
+  // 증가 후 최신 플레이 수
+  plays: number;
+}>;
