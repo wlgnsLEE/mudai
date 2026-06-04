@@ -36,99 +36,21 @@ import { ApiError } from "@/lib/api/client";
 import { createQuiz, getQuizForEdit, updateQuiz } from "@/lib/api/quizzes";
 import { cleanupStorage } from "@/lib/api/storage";
 import type { CleanupFile, QuizMutationPayload } from "@/types/api";
-
-// 유튜브 URL에서 썸네일 추출하는 헬퍼 함수
-const getYoutubeThumbnail = (url: string) => {
-  if (!url) return null;
-  const regExp =
-    /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-  const match = url.match(regExp);
-  if (match && match[2].length === 11) {
-    return `https://img.youtube.com/vi/${match[2]}/mqdefault.jpg`;
-  }
-  return null;
-};
-
-const TimeDurationInput = ({
-  value,
-  onChange,
-  maxSeconds,
-}: {
-  value: number | string;
-  onChange: (totalSeconds: number | "") => void;
-  maxSeconds?: number;
-}) => {
-  const isEmpty = value === "" || value === null || value === undefined;
-  const secNum = isEmpty ? 0 : Number(value);
-  const h = Math.floor(secNum / 3600)
-    .toString()
-    .padStart(2, "0");
-  const m = Math.floor((secNum % 3600) / 60)
-    .toString()
-    .padStart(2, "0");
-  const s = Math.floor(secNum % 60)
-    .toString()
-    .padStart(2, "0");
-
-  const handleChange = (type: "h" | "m" | "s", val: string) => {
-    let num = val === "" ? 0 : parseInt(val, 10);
-    if (isNaN(num)) num = 0;
-    if (type !== "h" && num > 59) num = 59; // 분과 초는 59까지만 입력 가능하도록 제한
-    if (num < 0) num = 0;
-
-    const newH = type === "h" ? num : parseInt(h, 10);
-    const newM = type === "m" ? num : parseInt(m, 10);
-    const newS = type === "s" ? num : parseInt(s, 10);
-
-    let newTotal = newH * 3600 + newM * 60 + newS;
-
-    if (maxSeconds && newTotal > maxSeconds) {
-      newTotal = maxSeconds;
-    }
-
-    onChange(newTotal);
-  };
-
-  return (
-    <div className="flex items-center justify-center gap-0.5 w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-2 py-3 dark:bg-zinc-900 dark:border-zinc-900 shadow-lg focus-within:-translate-y-1 focus-within:shadow-2xl dark:focus-within:border-b-zinc-400 ease-in-out duration-500 transition-all cursor-text">
-      <input
-        type="number"
-        value={isEmpty ? "" : h}
-        onChange={(e) => handleChange("h", e.target.value)}
-        className="w-8 text-center bg-transparent outline-none dark:text-zinc-200 font-bold"
-        placeholder="00"
-      />
-      <span className="font-bold text-gray-400 dark:text-zinc-600">:</span>
-      <input
-        type="number"
-        value={isEmpty ? "" : m}
-        onChange={(e) => handleChange("m", e.target.value)}
-        className="w-8 text-center bg-transparent outline-none dark:text-zinc-200 font-bold"
-        placeholder="00"
-      />
-      <span className="font-bold text-gray-400 dark:text-zinc-600">:</span>
-      <input
-        type="number"
-        value={isEmpty ? "" : s}
-        onChange={(e) => handleChange("s", e.target.value)}
-        className="w-8 text-center bg-transparent outline-none dark:text-zinc-200 font-bold"
-        placeholder="00"
-      />
-    </div>
-  );
-};
+import { TimeDurationInput } from "@/features/quiz-create/components/TimeDurationInput";
+import { QUIZ_TAG_LIST } from "@/features/quiz-create/constants";
+import {
+  createEmptyQuestion,
+  type CreateQuestion,
+} from "@/features/quiz-create/types";
+import {
+  createStorageFileName,
+  getYoutubeThumbnail,
+  toSecondsNumber,
+} from "@/features/quiz-create/utils";
 
 function CreateQuizContent() {
   const router = useRouter();
-  const TAG_LIST = [
-    "ゲーム",
-    "放送",
-    "漫画",
-    "常識",
-    "人物",
-    "スポーツ",
-    "ネタ",
-  ];
+  const TAG_LIST = QUIZ_TAG_LIST;
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [title, setTitle] = useState("");
@@ -138,21 +60,9 @@ function CreateQuizContent() {
   const [isPublic, setIsPublic] = useState(true);
 
   // 전체 문제 리스트 상태
-  const [questions, setQuestions] = useState([
-    {
-      image_text: "",
-      answer: "",
-      alt_answers: "",
-      hint: "",
-      answer_image: "",
-      isUploading: false,
-      isAnswerUploading: false,
-      youtube_url: "",
-      start_time: "",
-      end_time: "",
-    },
+  const [questions, setQuestions] = useState<CreateQuestion[]>([
+    createEmptyQuestion(),
   ]);
-
   const [isSettingsOpen, setIsSettingsOpen] = useState(true); // 기본정보 모달 오픈 여부
   const [isSettingsComplete, setIsSettingsComplete] = useState(false); // 기본정보 설정 완료 여부
   const [isTagListOpen, setIsTagListOpen] = useState(false); // 태그목록 토글 상태
@@ -181,22 +91,6 @@ function CreateQuizContent() {
 
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
-
-  const createStorageFileName = (
-    userId: string,
-    prefix: string,
-    fileExt: string,
-  ) => {
-    const safeExt = fileExt || "png";
-
-    if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-      return `${userId}/${prefix}_${crypto.randomUUID()}.${safeExt}`;
-    }
-
-    return `${userId}/${prefix}_${Date.now()}_${Math.random()
-      .toString(36)
-      .substring(2)}.${safeExt}`;
-  };
 
   const closeAlert = () =>
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
@@ -390,20 +284,11 @@ function CreateQuizContent() {
 
   // 문제 추가 버튼 클릭 시 -> 새 데이터 밀어넣고 해당 모달 즉시 열기
   const handleAddNewQuestion = () => {
-    const newQuestion = {
-      image_text: "",
-      answer: "",
-      alt_answers: "",
-      hint: "",
-      answer_image: "",
-      isUploading: false,
-      isAnswerUploading: false,
-      youtube_url: "",
-      start_time: "",
-      end_time: "",
-    };
+    // 기본 문제 구조를 한 곳에서 생성해 필드 누락을 방지한다.
+    const newQuestion = createEmptyQuestion();
+
     setQuestions([...questions, newQuestion]);
-    setEditingQuestionIndex(questions.length); // 방금 생성된 카드의 인덱스로 모달을 엶
+    setEditingQuestionIndex(questions.length); // 방금 생성된 카드의 인덱스로 모달을 연다.
   };
 
   const removeQuestion = (index: number, e: React.MouseEvent) => {
@@ -415,18 +300,22 @@ function CreateQuizContent() {
     setQuestions(questions.filter((_, i) => i !== index));
   };
 
-  const updateQuestion = (
+  const updateQuestion = <K extends keyof CreateQuestion>(
     index: number,
-    field: string,
-    value: string | boolean | number,
+    field: K,
+    value: CreateQuestion[K],
   ) => {
     setQuestions((prevQuestions) => {
       const newQuestions = [...prevQuestions];
+
+      // 존재하지 않는 인덱스 업데이트를 방지
+      if (!newQuestions[index]) return prevQuestions;
+
       newQuestions[index] = { ...newQuestions[index], [field]: value };
+
       return newQuestions;
     });
   };
-
   // 이미지 업로드 로직 (기존 함수 바인딩 그대로 유지)
   const handleImageUpload = async (
     index: number,
@@ -447,7 +336,11 @@ function CreateQuizContent() {
     updateQuestion(index, "isUploading", true);
     try {
       const fileExt = file.name.split(".").pop() || "png";
-      const fileName = createStorageFileName(userId, "question", fileExt);
+      const fileName = createStorageFileName({
+        userId,
+        prefix: "question",
+        fileExt,
+      });
       const { error: uploadError } = await supabase.storage
         .from("quiz-images")
         .upload(fileName, file);
@@ -486,7 +379,11 @@ function CreateQuizContent() {
     updateQuestion(index, "isAnswerUploading", true);
     try {
       const fileExt = file.name.split(".").pop() || "png";
-      const fileName = createStorageFileName(userId, "answer", fileExt);
+      const fileName = createStorageFileName({
+        userId,
+        prefix: "answer",
+        fileExt,
+      });
       const { error: uploadError } = await supabase.storage
         .from("quiz-images")
         .upload(fileName, file);
@@ -534,7 +431,11 @@ function CreateQuizContent() {
         }
 
         const fileExt = thumbnailFile.name.split(".").pop() || "png";
-        const fileName = createStorageFileName(userId, "thumb", fileExt);
+        const fileName = createStorageFileName({
+          userId,
+          prefix: "thumb",
+          fileExt,
+        });
         const { error: uploadError } = await supabase.storage
           .from("quiz-thumbnails")
           .upload(fileName, thumbnailFile);
@@ -584,7 +485,11 @@ function CreateQuizContent() {
               throw new Error("Missing userId");
             }
 
-            const fileName = createStorageFileName(userId, "auto_thumb", ext);
+            const fileName = createStorageFileName({
+              userId,
+              prefix: "auto_thumb",
+              fileExt: ext,
+            });
 
             const { error: uploadError } = await supabase.storage
               .from("quiz-thumbnails")
@@ -626,8 +531,8 @@ function CreateQuizContent() {
             q.answer_image ||
             (q.image_text.startsWith("http") ? q.image_text : ""),
           youtube_url: q.youtube_url,
-          start_time: Number(q.start_time || 0),
-          end_time: Number(q.end_time || 0),
+          start_time: toSecondsNumber(q.start_time),
+          end_time: toSecondsNumber(q.end_time),
         })),
       };
 
