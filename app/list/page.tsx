@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
+import useSWRInfinite from "swr/infinite";
+import { buildQuizListPath, getQuizListFromPath } from "@/lib/api/quizzes";
+import { searchMusic } from "@/lib/api/search";
+import type { Quiz, QuizListResponse } from "@/types/api";
+import { ApiError } from "@/lib/api/client";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -31,19 +37,6 @@ import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
 import ListLoader from "@/components/list_loader";
 
-// 퀴즈 데이터 형태 정의
-type Quiz = {
-  id: number;
-  title: string;
-  type: string;
-  author: string;
-  user_id?: string;
-  tags: string[];
-  plays: number;
-  description?: string;
-  thumbnail_url?: string;
-};
-
 export default function QuizList() {
   const TAG_LIST = [
     "ゲーム",
@@ -58,18 +51,12 @@ export default function QuizList() {
   const PAGE_SIZE = 24;
 
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
-  const [nextCursor, setNextCursor] = useState<number | null>(null);
-  const [hasMore, setHasMore] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const listRequestIdRef = useRef(0);
 
-  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("すべて");
   const [searchQuery, setSearchQuery] = useState("");
   const [isTagMenuOpen, setIsTagMenuOpen] = useState(false);
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
   const [isQuickStartOpen, setIsQuickStartOpen] = useState(false);
   const [qsArtist, setQsArtist] = useState("");
@@ -134,99 +121,55 @@ export default function QuizList() {
     };
   }, [searchQuery]);
 
-  // 1. 백엔드 서버와 통신하여 데이터 가져오기
-  const buildQuizListUrl = (cursor?: number | null) => {
-    const BACKEND_URL =
-      process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-
-    const params = new URLSearchParams();
-
-    params.set("limit", String(PAGE_SIZE));
-
-    if (cursor) {
-      params.set("cursor", String(cursor));
+  const getQuizListKey = (
+    pageIndex: number,
+    previousPageData: QuizListResponse | null,
+  ) => {
+    if (previousPageData && !previousPageData.has_more) {
+      return null;
     }
 
-    if (selectedCategory !== "すべて") {
-      params.set("type", selectedCategory);
-    }
+    const cursor = pageIndex === 0 ? null : previousPageData?.next_cursor;
 
-    if (debouncedSearchQuery) {
-      params.set("q", debouncedSearchQuery);
-    }
-
-    if (selectedFilterTags.length > 0) {
-      params.set("tags", selectedFilterTags.join(","));
-    }
-
-    return `${BACKEND_URL}/api/quizzes?${params.toString()}`;
+    return buildQuizListPath({
+      limit: PAGE_SIZE,
+      cursor,
+      type: selectedCategory,
+      q: debouncedSearchQuery,
+      tags: selectedFilterTags,
+    });
   };
 
-  const fetchQuizzes = async ({
-    cursor = null,
-    append = false,
-  }: {
-    cursor?: number | null;
-    append?: boolean;
-  } = {}) => {
-    const requestId = ++listRequestIdRef.current;
+  const {
+    data: quizPages,
+    error: quizListError,
+    size,
+    setSize,
+    isLoading,
+    isValidating,
+  } = useSWRInfinite<QuizListResponse>(
+    getQuizListKey,
+    (path) => getQuizListFromPath(path),
+    {
+      revalidateFirstPage: false,
+      keepPreviousData: true,
+    },
+  );
 
-    if (append) {
-      setIsLoadingMore(true);
-    } else {
-      setIsLoading(true);
-    }
+  const quizzes = useMemo(() => {
+    return quizPages?.flatMap((page) => page.data) ?? [];
+  }, [quizPages]);
 
-    try {
-      const response = await fetch(buildQuizListUrl(cursor));
+  const lastPage = quizPages?.[quizPages.length - 1];
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch quizzes: ${response.status}`);
-      }
-
-      const result = await response.json();
-
-      // 검색어/필터 변경 직후 늦게 도착한 이전 요청 무시
-      if (requestId !== listRequestIdRef.current) {
-        return;
-      }
-
-      if (result.status === "success") {
-        setQuizzes((prev) => {
-          if (!append) {
-            return result.data;
-          }
-
-          const existingIds = new Set(prev.map((quiz) => quiz.id));
-          const newItems = result.data.filter(
-            (quiz: Quiz) => !existingIds.has(quiz.id),
-          );
-
-          return [...prev, ...newItems];
-        });
-
-        setNextCursor(result.next_cursor ?? null);
-        setHasMore(Boolean(result.has_more));
-      } else {
-        throw new Error(result.message || "Failed to fetch quizzes");
-      }
-    } catch (error) {
-      console.error("서버 통신 에러:", error);
-      showAlert("エラー", "サーバとの通信中にエラーが発生しました。", "error");
-    } finally {
-      if (requestId === listRequestIdRef.current) {
-        setIsLoading(false);
-        setIsLoadingMore(false);
-      }
-    }
-  };
+  const hasMore = Boolean(lastPage?.has_more);
+  const isLoadingMore = isValidating && Boolean(quizPages) && size > 0;
 
   useEffect(() => {
-    fetchQuizzes({
-      cursor: null,
-      append: false,
-    });
-  }, [selectedCategory, debouncedSearchQuery, selectedFilterTags]);
+    if (!quizListError) return;
+
+    showAlert("エラー", "サーバとの通信中にエラーが発生しました。", "error");
+  }, [quizListError]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -262,45 +205,18 @@ export default function QuizList() {
         seenIdsRef.current.clear();
       }
 
-      const BACKEND_URL =
-        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-      const url = `${BACKEND_URL}/api/search?artist=${encodeURIComponent(
-        artist,
-      )}&limit=80`;
       const controller = new AbortController();
       const timeoutId = window.setTimeout(() => {
         controller.abort();
       }, 30000);
 
-      const response = await fetch(url, {
+      const data = await searchMusic({
+        artist,
+        limit: 80,
         signal: controller.signal,
       });
 
       window.clearTimeout(timeoutId);
-
-      if (!response.ok) {
-        if (response.status === 504) {
-          showAlert(
-            "検索に時間がかかっています。",
-            "少し時間を置いてからもう一度お試しください。",
-            "error",
-          );
-          return;
-        }
-
-        if (response.status === 502) {
-          showAlert(
-            "検索に失敗しました。",
-            "YouTube Musicから曲情報を取得できませんでした。",
-            "error",
-          );
-          return;
-        }
-
-        throw new Error(`Search failed: ${response.status}`);
-      }
-
-      const data = await response.json();
 
       if (data.status === "success" && data.tracks) {
         const newUniqueTracks = data.tracks.filter((track: any) => {
@@ -342,6 +258,18 @@ export default function QuizList() {
         showAlert(
           "検索に時間がかかっています。",
           "通信がタイムアウトしました。もう一度お試しください。",
+          "error",
+        );
+      } else if (error instanceof ApiError && error.status === 504) {
+        showAlert(
+          "検索に時間がかかっています。",
+          "少し時間を置いてからもう一度お試しください。",
+          "error",
+        );
+      } else if (error instanceof ApiError && error.status === 502) {
+        showAlert(
+          "検索に失敗しました。",
+          "YouTube Musicから曲情報を取得できませんでした。",
           "error",
         );
       } else {
@@ -802,13 +730,8 @@ export default function QuizList() {
             >
               <motion.button
                 type="button"
-                onClick={() =>
-                  fetchQuizzes({
-                    cursor: nextCursor,
-                    append: true,
-                  })
-                }
-                disabled={isLoadingMore || !nextCursor}
+                onClick={() => setSize(size + 1)}
+                disabled={isLoadingMore || !hasMore}
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white/95 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-black shadow-xl border border-white/50 dark:border-zinc-600 hover:bg-sky-50 dark:hover:bg-zinc-600 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
                 whileHover={isLoadingMore ? {} : { scale: 1.04 }}
                 whileTap={isLoadingMore ? {} : { scale: 0.96 }}

@@ -1,5 +1,9 @@
 "use client";
 
+import useSWR from "swr";
+import { deleteQuiz, getMyQuizzes } from "@/lib/api/quizzes";
+import type { Quiz } from "@/types/api";
+import { ApiError } from "@/lib/api/client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,8 +25,8 @@ import Loader from "@/components/my_list_loader";
 
 export default function MyQuizzesPage() {
   const router = useRouter();
-  const [quizzes, setQuizzes] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -54,47 +58,17 @@ export default function MyQuizzesPage() {
     });
   };
 
-  //  화면이 켜지면 내 퀴즈 목록 불러오기 (기존 로직 완벽 유지)
   useEffect(() => {
-    fetchMyQuizzes();
-  }, []);
+    const checkSession = async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
 
-  const fetchMyQuizzes = async () => {
-    setLoading(true);
-
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        setLoading(false);
-        showAlert({
-          title: "ログインが必要",
-          message: "ログインが必要です。",
-          type: "info",
-          onConfirm: () => {
-            closeAlert();
-            router.push("/login");
-          },
-        });
-        return;
-      }
-
-      const BACKEND_URL =
-        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-
-      const response = await fetch(`${BACKEND_URL}/api/my-quizzes`, {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 401) {
+        if (!session) {
           showAlert({
             title: "ログインが必要",
-            message: "もう一度ログインしてください。",
+            message: "ログインが必要です。",
             type: "info",
             onConfirm: () => {
               closeAlert();
@@ -104,37 +78,63 @@ export default function MyQuizzesPage() {
           return;
         }
 
-        throw new Error(`Failed to fetch my quizzes: ${response.status}`);
+        setAccessToken(session.access_token);
+      } catch (error) {
+        console.error("session check error:", error);
+        showAlert({
+          title: "エラー",
+          message: "ログイン情報の確認に失敗しました。",
+          type: "error",
+        });
+      } finally {
+        setIsCheckingSession(false);
       }
+    };
 
-      const result = await response.json();
+    checkSession();
+  }, [router]);
 
-      if (result.status === "success") {
-        setQuizzes(result.data);
-      } else {
-        throw new Error(result.message || "Failed to fetch my quizzes");
-      }
-    } catch (error) {
-      console.error("퀴즈 불러오기 에러:", error);
+  const {
+    data: myQuizzesData,
+    error: myQuizzesError,
+    isLoading: isMyQuizzesLoading,
+    mutate: mutateMyQuizzes,
+  } = useSWR(
+    accessToken ? ["/api/my-quizzes", accessToken] : null,
+    ([, token]) => getMyQuizzes(token),
+  );
+
+  const quizzes: Quiz[] = myQuizzesData?.data ?? [];
+  const loading = isCheckingSession || isMyQuizzesLoading;
+
+  useEffect(() => {
+    if (!myQuizzesError) return;
+
+    if (myQuizzesError instanceof ApiError && myQuizzesError.status === 401) {
       showAlert({
-        title: "エラー",
-        message: "クイズの読み込みに失敗しました。",
-        type: "error",
+        title: "ログインが必要",
+        message: "もう一度ログインしてください。",
+        type: "info",
+        onConfirm: () => {
+          closeAlert();
+          router.push("/login");
+        },
       });
-    } finally {
-      setLoading(false);
+      return;
     }
-  };
+
+    showAlert({
+      title: "エラー",
+      message: "クイズの読み込みに失敗しました。",
+      type: "error",
+    });
+  }, [myQuizzesError, router]);
 
   const executeDelete = async (quizId: number) => {
     closeAlert();
 
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
+      if (!accessToken) {
         showAlert({
           title: "ログインが必要",
           message: "もう一度ログインしてください。",
@@ -147,52 +147,7 @@ export default function MyQuizzesPage() {
         return;
       }
 
-      const BACKEND_URL =
-        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-
-      const response = await fetch(`${BACKEND_URL}/api/quizzes/${quizId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          showAlert({
-            title: "ログインが必要",
-            message: "もう一度ログインしてください。",
-            type: "info",
-            onConfirm: () => {
-              closeAlert();
-              router.push("/login");
-            },
-          });
-          return;
-        }
-
-        if (response.status === 403) {
-          showAlert({
-            title: "アクセスできません",
-            message: "このクイズを削除する権限がありません。",
-            type: "error",
-          });
-          return;
-        }
-
-        if (response.status === 404) {
-          showAlert({
-            title: "見つかりません",
-            message: "クイズが見つかりませんでした。",
-            type: "error",
-          });
-          return;
-        }
-
-        throw new Error(`Failed to delete quiz: ${response.status}`);
-      }
-
-      const result = await response.json();
+      const result = await deleteQuiz(quizId, accessToken);
 
       if (result.status === "success") {
         showAlert({
@@ -201,12 +156,40 @@ export default function MyQuizzesPage() {
           type: "success",
         });
 
-        fetchMyQuizzes();
-      } else {
-        throw new Error(result.message || "Failed to delete quiz");
+        mutateMyQuizzes();
       }
     } catch (error) {
-      console.error("削除エラー:", error);
+      if (error instanceof ApiError && error.status === 401) {
+        showAlert({
+          title: "ログインが必要",
+          message: "もう一度ログインしてください。",
+          type: "info",
+          onConfirm: () => {
+            closeAlert();
+            router.push("/login");
+          },
+        });
+        return;
+      }
+
+      if (error instanceof ApiError && error.status === 403) {
+        showAlert({
+          title: "アクセスできません",
+          message: "このクイズを削除する権限がありません。",
+          type: "error",
+        });
+        return;
+      }
+
+      if (error instanceof ApiError && error.status === 404) {
+        showAlert({
+          title: "見つかりません",
+          message: "クイズが見つかりませんでした。",
+          type: "error",
+        });
+        return;
+      }
+
       showAlert({
         title: "エラー",
         message: "削除に失敗しました。",
