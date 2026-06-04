@@ -32,6 +32,10 @@ import {
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
+import { ApiError } from "@/lib/api/client";
+import { createQuiz, getQuizForEdit, updateQuiz } from "@/lib/api/quizzes";
+import { cleanupStorage } from "@/lib/api/storage";
+import type { CleanupFile, QuizMutationPayload } from "@/types/api";
 
 // 유튜브 URL에서 썸네일 추출하는 헬퍼 함수
 const getYoutubeThumbnail = (url: string) => {
@@ -160,7 +164,7 @@ function CreateQuizContent() {
   const [previewPlayer, setPreviewPlayer] = useState<any>(null);
   const [videoDuration, setVideoDuration] = useState<number>(0);
 
-  const pendingUploads = useRef<{ bucket: string; path: string }[]>([]);
+  const pendingUploads = useRef<CleanupFile[]>([]);
   const accessTokenRef = useRef<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -290,8 +294,6 @@ function CreateQuizContent() {
 
     const fetchQuizData = async () => {
       try {
-        const BACKEND_URL =
-          process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
         const {
           data: { session },
         } = await supabase.auth.getSession();
@@ -309,46 +311,8 @@ function CreateQuizContent() {
           return;
         }
 
-        const response = await fetch(
-          `${BACKEND_URL}/api/quizzes/${editId}/edit`,
-          {
-            headers: {
-              Authorization: `Bearer ${session.access_token}`,
-            },
-          },
-        );
-
-        if (!response.ok) {
-          if (response.status === 403) {
-            showAlert(
-              "アクセスできません",
-              "このクイズを編集する権限がありません。",
-              "error",
-              () => {
-                closeAlert();
-                router.push("/my-quizzes");
-              },
-            );
-            return;
-          }
-
-          if (response.status === 404) {
-            showAlert(
-              "見つかりません",
-              "クイズが見つかりませんでした。",
-              "error",
-              () => {
-                closeAlert();
-                router.push("/my-quizzes");
-              },
-            );
-            return;
-          }
-
-          throw new Error("Failed to fetch quiz");
-        }
-
-        const result = await response.json();
+        // 수정용 상세 API는 공개/비공개와 관계없이 작성자만 접근 가능하다.
+        const result = await getQuizForEdit(editId, session.access_token);
 
         if (result.status === "success") {
           const { quiz, questions: qData } = result;
@@ -383,6 +347,33 @@ function CreateQuizContent() {
         }
       } catch (error) {
         console.error("データ読み込みエラー:", error);
+
+        if (error instanceof ApiError && error.status === 403) {
+          showAlert(
+            "アクセスできません",
+            "このクイズを編集する権限がありません。",
+            "error",
+            () => {
+              closeAlert();
+              router.push("/my-quizzes");
+            },
+          );
+          return;
+        }
+
+        if (error instanceof ApiError && error.status === 404) {
+          showAlert(
+            "見つかりません",
+            "クイズが見つかりませんでした。",
+            "error",
+            () => {
+              closeAlert();
+              router.push("/my-quizzes");
+            },
+          );
+          return;
+        }
+
         showAlert(
           "エラー",
           "クイズ情報の読み込みに失敗しました。",
@@ -549,12 +540,21 @@ function CreateQuizContent() {
           .upload(fileName, thumbnailFile);
 
         if (uploadError) throw uploadError;
+
+        // 저장 실패나 페이지 이탈 시 방금 올린 썸네일도 cleanup 대상에 포함한다.
+        pendingUploads.current.push({
+          bucket: "quiz-thumbnails",
+          path: fileName,
+        });
+
         finalThumbnailUrl = supabase.storage
           .from("quiz-thumbnails")
           .getPublicUrl(fileName).data.publicUrl;
       } else if (
         thumbnailPreview.startsWith("http") &&
-        !thumbnailPreview?.includes("auto_thumb")
+        !thumbnailPreview?.includes("auto_thumb") &&
+        !thumbnailPreview?.includes("placehold") &&
+        !thumbnailPreview?.includes("img")
       ) {
         // 유저가 썸네일파일을 직접 업로드 하지 않은 상태에서,
         // 사진 문제일 경우에 첫 번째 문제의 사진이 변함이 없을 때만
@@ -592,6 +592,12 @@ function CreateQuizContent() {
 
             if (uploadError) throw uploadError;
 
+            // 첫 문제 이미지에서 자동 생성한 썸네일도 임시 파일로 추적한다.
+            pendingUploads.current.push({
+              bucket: "quiz-thumbnails",
+              path: fileName,
+            });
+
             finalThumbnailUrl = supabase.storage
               .from("quiz-thumbnails")
               .getPublicUrl(fileName).data.publicUrl;
@@ -601,7 +607,7 @@ function CreateQuizContent() {
           }
         }
       }
-      const quizPayload = {
+      const quizPayload: QuizMutationPayload = {
         title,
         type,
         author,
@@ -611,6 +617,7 @@ function CreateQuizContent() {
         thumbnail_url: finalThumbnailUrl,
         is_public: isPublic,
         questions: questions.map((q) => ({
+          // UI 상태를 제외하고 백엔드가 필요한 필드만 보낸다.
           image_text: q.image_text,
           answer: q.answer,
           alt_answers: q.alt_answers,
@@ -619,30 +626,36 @@ function CreateQuizContent() {
             q.answer_image ||
             (q.image_text.startsWith("http") ? q.image_text : ""),
           youtube_url: q.youtube_url,
-          start_time: Number(q.start_time),
-          end_time: Number(q.end_time),
+          start_time: Number(q.start_time || 0),
+          end_time: Number(q.end_time || 0),
         })),
       };
 
-      const BACKEND_URL =
-        process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      const response = await fetch(
-        editId
-          ? `${BACKEND_URL}/api/quizzes/${editId}`
-          : `${BACKEND_URL}/api/quizzes`,
-        {
-          method: editId ? "PUT" : "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session?.access_token}`,
+
+      const token = session?.access_token ?? accessTokenRef.current;
+
+      if (!token) {
+        showAlert(
+          "ログインが必要",
+          "もう一度ログインしてください。",
+          "info",
+          () => {
+            closeAlert();
+            router.push("/login");
           },
-          body: JSON.stringify(quizPayload),
-        },
-      );
-      const result = await response.json();
+        );
+        return;
+      }
+
+      // 최신 토큰을 cleanup에서도 재사용할 수 있게 보관한다.
+      accessTokenRef.current = token;
+
+      const result = editId
+        ? await updateQuiz(editId, quizPayload, token)
+        : await createQuiz(quizPayload, token);
 
       if (result.status === "success") {
         pendingUploads.current = [];
@@ -655,8 +668,32 @@ function CreateQuizContent() {
             router.push("/my-quizzes");
           },
         );
-      } else throw new Error(result.message);
+      }
     } catch (error) {
+      console.error("Quiz submit error:", error);
+
+      if (error instanceof ApiError && error.status === 401) {
+        showAlert(
+          "ログインが必要",
+          "もう一度ログインしてください。",
+          "info",
+          () => {
+            closeAlert();
+            router.push("/login");
+          },
+        );
+        return;
+      }
+
+      if (error instanceof ApiError && error.status === 403) {
+        showAlert(
+          "アクセスできません",
+          "このクイズを保存する権限がありません。",
+          "error",
+        );
+        return;
+      }
+
       showAlert(
         "エラー",
         "エラーが発生しました。もう一度お試しください。",
@@ -707,17 +744,10 @@ function CreateQuizContent() {
         }
 
         try {
-          const BACKEND_URL =
-            process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-          await fetch(`${BACKEND_URL}/api/storage/cleanup`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(accessTokenRef.current
-                ? { Authorization: `Bearer ${accessTokenRef.current}` }
-                : {}),
-            },
-            body: JSON.stringify({ files: uploads }),
+          await cleanupStorage({
+            files: uploads,
+            token,
+            // 페이지 이동/언마운트 중에도 브라우저가 요청을 최대한 유지하도록 한다.
             keepalive: true,
           });
         } catch (error) {

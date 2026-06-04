@@ -1,10 +1,13 @@
 import { apiFetch } from "./client";
 import type {
+  CreateQuizResponse,
   DeleteQuizResponse,
   MyQuizzesResponse,
   PlayCountResponse,
   QuizDetailResponse,
   QuizListResponse,
+  QuizMutationPayload,
+  UpdateQuizResponse,
 } from "@/types/api";
 
 export type QuizListParams = {
@@ -99,5 +102,30 @@ export const recordQuizPlay = async (
   // 플레이 수 증가는 로그인 필수가 아니므로 token 없이 호출한다.
   return apiFetch<PlayCountResponse>(`/api/quizzes/${quizId}/play`, {
     method: "POST",
+  });
+};
+
+export const createQuiz = async (
+  payload: QuizMutationPayload,
+  token: string,
+): Promise<CreateQuizResponse> => {
+  // 퀴즈 생성은 인증 필수 API이므로 access token을 함께 보낸다.
+  return apiFetch<CreateQuizResponse>("/api/quizzes", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+};
+
+export const updateQuiz = async (
+  quizId: number | string,
+  payload: QuizMutationPayload,
+  token: string,
+): Promise<UpdateQuizResponse> => {
+  // 수정은 작성자만 가능하므로 백엔드에서 token 기반 소유권 검사를 수행한다.
+  return apiFetch<UpdateQuizResponse>(`/api/quizzes/${quizId}`, {
+    method: "PUT",
+    token,
+    body: JSON.stringify(payload),
   });
 };
