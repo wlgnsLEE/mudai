@@ -28,3 +28,15 @@ export const createEmptyQuestion = (): CreateQuestion => ({
   isUploading: false,
   isAnswerUploading: false,
 });
+
+export type UpdateQuestion = <K extends keyof CreateQuestion>(
+  index: number,
+  field: K,
+  value: CreateQuestion[K],
+) => void;
+
+// react-youtube의 player 객체는 외부 라이브러리 객체라 필요한 메서드만 느슨하게 정의
+export type YoutubePreviewPlayer = {
+  getCurrentTime: () => number;
+  getDuration: () => number;
+};
