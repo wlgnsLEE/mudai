@@ -2,34 +2,17 @@
 
 import React, { useState, useEffect, Suspense, useRef } from "react";
 import Link from "next/link";
-import YouTube from "react-youtube";
 import { useRouter, useSearchParams } from "next/navigation";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { supabase } from "@/lib/supabase"; // DB 연동
-import {
-  Home,
-  Plus,
-  X,
-  Upload,
-  Image as ImageIcon,
-  Video,
-  Eye,
-  Save,
-  Tag as TagIcon,
-  FileText,
-  EyeOff,
-  ArrowRight,
-  Settings2,
-  PencilLine,
-} from "lucide-react";
+import { Home, Save, Settings2 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/dots_loader";
 import { ApiError } from "@/lib/api/client";
 import { createQuiz, getQuizForEdit, updateQuiz } from "@/lib/api/quizzes";
 import { cleanupStorage } from "@/lib/api/storage";
 import type { CleanupFile, QuizMutationPayload } from "@/types/api";
-import { TimeDurationInput } from "@/features/quiz-create/components/TimeDurationInput";
 import type { YoutubePreviewPlayer } from "@/features/quiz-create/types";
+import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
 import { QUIZ_TAG_LIST } from "@/features/quiz-create/constants";
@@ -605,33 +588,6 @@ function CreateQuizContent() {
     }
   };
 
-  const typeOptions = [
-    {
-      value: "画像",
-      label: "画像",
-      icon: ImageIcon,
-      color: "from-blue-500 to-cyan-500",
-    },
-    {
-      value: "一部表示",
-      label: "一部表示",
-      icon: Eye,
-      color: "from-purple-500 to-pink-500",
-    },
-    {
-      value: "文字だけ",
-      label: "文字だけ",
-      icon: PencilLine,
-      color: "from-green-500 to-emerald-500",
-    },
-    {
-      value: "動画",
-      label: "動画",
-      icon: Video,
-      color: "from-orange-500 to-red-500",
-    },
-  ];
-
   // 페이지 언마운트 시 임시파일 자동 청소 (기존 그대로 유지)
   useEffect(() => {
     return () => {
@@ -737,7 +693,6 @@ function CreateQuizContent() {
         </div>
       </main>
 
-      {/* 3. 개별 문제 작성 및 수정을 담당할 모달 (Overlay) */}
       {/* 개별 문제 편집 모달: 영상/이미지/텍스트 입력 UI는 별도 컴포넌트로 분리 */}
       <QuestionEditModal
         question={currentEditingQuestion}
@@ -753,257 +708,37 @@ function CreateQuizContent() {
         onVideoDurationChange={setVideoDuration}
       />
 
-      {/* 4. 기본 정보 & 공개 설정 모달 (Overlay) */}
-      <AnimatePresence>
-        {isSettingsOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            />
-
-            <motion.div
-              className="relative w-full max-w-5xl lg:min-h-170 bg-white dark:bg-zinc-800 rounded-[1.5rem] shadow-2xl overflow-hidden border border-white/20"
-              initial={{ scale: 0.9, y: 20, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.9, y: 20, opacity: 0 }}
-            >
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 p-4 pb-2 sm:p-6 sm:pb-3 border-b dark:border-zinc-700">
-                  <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl dark:from-zinc-100 dark:to-zinc-500">
-                    <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white dark:text-zinc-700" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-gray-800 dark:text-zinc-200">
-                      基本情報設定
-                    </h2>
-                    <p className="text-sm text-gray-500 dark:text-zinc-400">
-                      クイズの基本情報を入力してください
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-4 px-4">
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-3">
-                      <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
-                          タイトル
-                        </label>
-                        <input
-                          type="text"
-                          value={title}
-                          onChange={(e) => setTitle(e.target.value)}
-                          placeholder="タイトルを入力"
-                          className="w-full bg-gray-50 border-2 border-gray-100 focus:border-b-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
-                          説明
-                        </label>
-                        <textarea
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                          placeholder="クイズの説明を入力"
-                          rows={3}
-                          className="w-full lg:h-50 bg-gray-50 border-2 border-gray-100 focus:border-b-sky-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-2 dark:text-zinc-200">
-                        サムネイル
-                      </label>
-                      <div className="w-full h-48 sm:h-56 lg:h-76 aspect-video rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-zinc-800 dark:to-zinc-950 border-gray-300 flex items-center justify-center relative group dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
-                        {thumbnailPreview ? (
-                          <>
-                            <img
-                              src={thumbnailPreview}
-                              className="w-full h-full object-cover rounded-2xl"
-                            />
-                            <button
-                              onClick={() => {
-                                setThumbnailFile(null);
-                                setThumbnailPreview("");
-                              }}
-                              className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
-                          </>
-                        ) : (
-                          <label className="flex-1 text-center cursor-pointer">
-                            <div className="w-full h-48 sm:h-56 lg:h-76 rounded-2xl px-6 py-4 text-sky-600 hover:bg-sky-100 transition-all flex flex-col justify-center items-center gap-3 dark:text-zinc-400 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
-                              <Upload className="w-5 h-5" />
-                              <p className="font-bold text-xs sm:text-sm">
-                                サムネイルをアップロード
-                              </p>
-                            </div>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  setThumbnailFile(file);
-                                  setThumbnailPreview(
-                                    URL.createObjectURL(file),
-                                  );
-                                }
-                              }}
-                              className="hidden"
-                            />
-                          </label>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
-                        タイプ
-                      </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {typeOptions.map((opt) => (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => setType(opt.value)}
-                            className={`flex items-center justify-center gap-2 p-3 rounded-xl transition-all font-bold text-sm cursor-pointer bg-gradient-to-br ${
-                              type === opt.value
-                                ? "from-cyan-400 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700"
-                                : "bg-gray-100 dark:bg-zinc-700 text-gray-500 dark:text-zinc-400"
-                            }`}
-                          >
-                            <opt.icon className="w-4 h-4" /> {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      {/* 공개/비공개 설정 */}
-                      <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
-                          公開設定
-                        </label>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setIsPublic(true)}
-                            className={`cursor-pointer text-sm flex-1 flex items-center justify-center gap-2 p-3 rounded-xl font-bold transition-all bg-gradient-to-br ${
-                              isPublic
-                                ? "from-sky-400 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 shadow-md"
-                                : "bg-gray-100 dark:bg-zinc-700 text-gray-500"
-                            }`}
-                          >
-                            <Eye className="w-4 h-4" /> 公開
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setIsPublic(false)}
-                            className={`cursor-pointer text-sm flex-1 flex items-center justify-center gap-2 p-3 rounded-xl font-bold transition-all ${
-                              !isPublic
-                                ? "bg-zinc-800 text-white shadow-md"
-                                : "bg-gray-100 dark:bg-zinc-700 text-gray-500"
-                            }`}
-                          >
-                            <EyeOff className="w-4 h-4" /> 非公開
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* 태그 등록 구역 */}
-                      <div className="pt-2">
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setIsTagListOpen(!isTagListOpen)}
-                            className={`flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer ${selectedTags.length > 0 ? "bg-gradient-to-br from-sky-400 to-blue-500 text-white dark:from-zinc-200 dark:to-zinc-400 dark:text-zinc-700 dark:hover:bg-zinc-200" : "bg-gray-200 text-gray-600 hover:bg-gray-100 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"}`}
-                          >
-                            <Plus
-                              className={`w-4 h-4 transition-transform duration-300 ${isTagListOpen ? "rotate-45" : ""}`}
-                            />
-                            <span>
-                              タグを追加{" "}
-                              {selectedTags.length > 0 &&
-                                `(${selectedTags.length}/2)`}
-                            </span>
-                          </button>
-
-                          {/* 태그 창이 닫혀있을 때도 선택된 태그들을 뱃지로 하단 노출 */}
-                          {!isTagListOpen && selectedTags.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 mt-2 mb-2">
-                              {selectedTags.map((tag) => (
-                                <span
-                                  key={tag}
-                                  className="bg-sky-50 dark:bg-zinc-900 text-sky-600 dark:text-zinc-400 text-xs font-bold px-2.5 py-1 rounded-lg"
-                                >
-                                  #{tag}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* 애니메이션과 함께 열리는 태그 리스트 */}
-                        <AnimatePresence>
-                          {isTagListOpen && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="overflow-hidden mt-1"
-                            >
-                              <div className="flex flex-wrap gap-2 p-3 bg-gray-50 dark:bg-zinc-900 rounded-2xl border-2 border-dashed border-gray-200 dark:border-zinc-700">
-                                {TAG_LIST.map((tag) => {
-                                  const isSelected = selectedTags.includes(tag);
-                                  return (
-                                    <button
-                                      key={tag}
-                                      type="button"
-                                      onClick={() => toggleTag(tag)}
-                                      className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                                        isSelected
-                                          ? "bg-gradient-to-br from-sky-400 to-blue-500 text-white shadow-sm dark:from-zinc-400 dark:to-zinc-700"
-                                          : "bg-white border text-gray-500 hover:bg-gray-100 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-700"
-                                      }`}
-                                    >
-                                      #{tag}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-3 px-4 py-3 sm:px-6 sm:py-3 border-t dark:border-zinc-700">
-                  <button
-                    type="button"
-                    disabled={!title}
-                    onClick={() => {
-                      setIsSettingsComplete(true);
-                      setIsSettingsOpen(false);
-                    }}
-                    className="w-full bg-gradient-to-r from-sky-400 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 font-black py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 disabled:opacity-30 cursor-pointer"
-                  >
-                    問題を作成する <ArrowRight className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* 기본 정보 모달: 제목/설명/썸네일/타입/공개설정/태그 입력을 담당 */}
+      <BasicInfoModal
+        isOpen={isSettingsOpen}
+        title={title}
+        description={description}
+        thumbnailPreview={thumbnailPreview}
+        quizType={type}
+        isPublic={isPublic}
+        selectedTags={selectedTags}
+        tagList={TAG_LIST}
+        isTagListOpen={isTagListOpen}
+        onTitleChange={setTitle}
+        onDescriptionChange={setDescription}
+        onThumbnailSelect={(file) => {
+          // 실제 파일은 저장 시 Supabase Storage에 업로드되므로 여기서는 미리보기만 생성한다.
+          setThumbnailFile(file);
+          setThumbnailPreview(URL.createObjectURL(file));
+        }}
+        onThumbnailClear={() => {
+          setThumbnailFile(null);
+          setThumbnailPreview("");
+        }}
+        onQuizTypeChange={setType}
+        onPublicChange={setIsPublic}
+        onTagListOpenChange={setIsTagListOpen}
+        onToggleTag={toggleTag}
+        onComplete={() => {
+          setIsSettingsComplete(true);
+          setIsSettingsOpen(false);
+        }}
+      />
 
       <CustomAlert
         isOpen={alertConfig.isOpen}
