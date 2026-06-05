@@ -1,0 +1,228 @@
+import { useCallback } from "react";
+import type { MutableRefObject } from "react";
+import { supabase } from "@/lib/supabase";
+import { ApiError } from "@/lib/api/client";
+import { createQuiz, updateQuiz } from "@/lib/api/quizzes";
+import type { CleanupFile, QuizMutationPayload } from "@/types/api";
+import type { CreateQuestion } from "../types";
+import { toSecondsNumber } from "../utils";
+
+type AlertType = "success" | "error" | "info";
+
+type ShowAlert = (
+  title: string,
+  message: string,
+  type: AlertType,
+  onConfirm?: () => void,
+) => void;
+
+type UseQuizSubmitParams = {
+  editId: string | null;
+
+  title: string;
+  author: string;
+  userId: string | null;
+  quizType: string;
+  selectedTags: string[];
+  description: string;
+  isPublic: boolean;
+  questions: CreateQuestion[];
+
+  accessTokenRef: MutableRefObject<string | null>;
+  pendingUploads: MutableRefObject<CleanupFile[]>;
+
+  setIsSubmitting: (value: boolean) => void;
+  buildThumbnailUrl: () => Promise<string>;
+
+  showAlert: ShowAlert;
+
+  // 로그인 만료/누락 시 페이지 이동은 page.tsx가 담당하게 해서 hook의 역할을 줄인다.
+  onLoginRequired: () => void;
+
+  // 저장 성공 후 alert와 이동도 page.tsx에서 처리한다.
+  onSaveSuccess: (isEdit: boolean) => void;
+};
+
+const hasInvalidQuestion = ({
+  questions,
+  quizType,
+}: {
+  questions: CreateQuestion[];
+  quizType: string;
+}) => {
+  return questions.some((question) => {
+    if (!question.answer) return true;
+
+    // 動画 타입은 youtube_url이 필수, 나머지는 image_text가 필수다.
+    return quizType === "動画" ? !question.youtube_url : !question.image_text;
+  });
+};
+
+const buildQuizPayload = ({
+  title,
+  author,
+  userId,
+  quizType,
+  selectedTags,
+  description,
+  finalThumbnailUrl,
+  isPublic,
+  questions,
+}: {
+  title: string;
+  author: string;
+  userId: string | null;
+  quizType: string;
+  selectedTags: string[];
+  description: string;
+  finalThumbnailUrl: string;
+  isPublic: boolean;
+  questions: CreateQuestion[];
+}): QuizMutationPayload => {
+  return {
+    title,
+    type: quizType,
+    author,
+    user_id: userId,
+    tags: selectedTags,
+    description,
+    thumbnail_url: finalThumbnailUrl,
+    is_public: isPublic,
+    questions: questions.map((question) => ({
+      // UI 전용 상태(isUploading 등)는 제외하고 백엔드 schema에 맞는 값만 보낸다.
+      image_text: question.image_text,
+      answer: question.answer,
+      alt_answers: question.alt_answers,
+      hint: question.hint,
+      answer_image:
+        question.answer_image ||
+        (question.image_text.startsWith("http") ? question.image_text : ""),
+      youtube_url: question.youtube_url,
+      start_time: toSecondsNumber(question.start_time),
+      end_time: toSecondsNumber(question.end_time),
+    })),
+  };
+};
+
+export const useQuizSubmit = ({
+  editId,
+  title,
+  author,
+  userId,
+  quizType,
+  selectedTags,
+  description,
+  isPublic,
+  questions,
+  accessTokenRef,
+  pendingUploads,
+  setIsSubmitting,
+  buildThumbnailUrl,
+  showAlert,
+  onLoginRequired,
+  onSaveSuccess,
+}: UseQuizSubmitParams) => {
+  const handleSubmit = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault();
+
+      if (!title || !author || hasInvalidQuestion({ questions, quizType })) {
+        showAlert(
+          "入力確認",
+          "問題の内容(画像/URL)と答えをすべて入力してください。",
+          "error",
+        );
+        return;
+      }
+
+      setIsSubmitting(true);
+
+      try {
+        // 퀴즈 타입과 입력 상태에 맞춰 최종 thumbnail_url을 결정한다.
+        const finalThumbnailUrl = await buildThumbnailUrl();
+
+        const quizPayload = buildQuizPayload({
+          title,
+          author,
+          userId,
+          quizType,
+          selectedTags,
+          description,
+          finalThumbnailUrl,
+          isPublic,
+          questions,
+        });
+
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const token = session?.access_token ?? accessTokenRef.current;
+
+        if (!token) {
+          onLoginRequired();
+          return;
+        }
+
+        // 최신 토큰을 cleanup에서도 재사용할 수 있게 보관한다.
+        accessTokenRef.current = token;
+
+        const result = editId
+          ? await updateQuiz(editId, quizPayload, token)
+          : await createQuiz(quizPayload, token);
+
+        if (result.status === "success") {
+          // 저장이 성공하면 임시 업로드 파일은 더 이상 cleanup 대상이 아니다.
+          pendingUploads.current = [];
+          onSaveSuccess(Boolean(editId));
+        }
+      } catch (error) {
+        console.error("Quiz submit error:", error);
+
+        if (error instanceof ApiError && error.status === 401) {
+          onLoginRequired();
+          return;
+        }
+
+        if (error instanceof ApiError && error.status === 403) {
+          showAlert(
+            "アクセスできません",
+            "このクイズを保存する権限がありません。",
+            "error",
+          );
+          return;
+        }
+
+        showAlert(
+          "エラー",
+          "エラーが発生しました。もう一度お試しください。",
+          "error",
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [
+      accessTokenRef,
+      author,
+      buildThumbnailUrl,
+      description,
+      editId,
+      isPublic,
+      onLoginRequired,
+      onSaveSuccess,
+      pendingUploads,
+      questions,
+      quizType,
+      selectedTags,
+      setIsSubmitting,
+      showAlert,
+      title,
+      userId,
+    ],
+  );
+
+  return {
+    handleSubmit,
+  };
+};

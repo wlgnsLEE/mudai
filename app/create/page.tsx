@@ -13,13 +13,12 @@ import { motion } from "motion/react";
 import { supabase } from "@/lib/supabase"; // DB 연동
 import { Home, Save, Settings2 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import { ApiError } from "@/lib/api/client";
-import { createQuiz, updateQuiz } from "@/lib/api/quizzes";
 import { cleanupStorage } from "@/lib/api/storage";
-import type { CleanupFile, QuizMutationPayload } from "@/types/api";
+import type { CleanupFile } from "@/types/api";
 import type { YoutubePreviewPlayer } from "@/features/quiz-create/types";
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
 import { useQuizThumbnailBuilder } from "@/features/quiz-create/hooks/useQuizThumbnailBuilder";
+import { useQuizSubmit } from "@/features/quiz-create/hooks/useQuizSubmit";
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
 import { useQuizImageUpload } from "@/features/quiz-create/hooks/useQuizImageUpload";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
@@ -29,7 +28,6 @@ import {
   createEmptyQuestion,
   type CreateQuestion,
 } from "@/features/quiz-create/types";
-import { toSecondsNumber } from "@/features/quiz-create/utils";
 
 function CreateQuizContent() {
   const router = useRouter();
@@ -129,6 +127,33 @@ function CreateQuizContent() {
     setQuestions,
   });
 
+  const handleLoginRequired = useCallback(() => {
+    showAlert(
+      "ログインが必要",
+      "もう一度ログインしてください。",
+      "info",
+      () => {
+        closeAlert();
+        router.push("/login");
+      },
+    );
+  }, [closeAlert, router, showAlert]);
+
+  const handleSaveSuccess = useCallback(
+    (isEdit: boolean) => {
+      showAlert(
+        "完了",
+        isEdit ? "クイズを更新しました！ 🎉" : "クイズが完成しました！ 🎉",
+        "success",
+        () => {
+          closeAlert();
+          router.push("/my-quizzes");
+        },
+      );
+    },
+    [closeAlert, router, showAlert],
+  );
+
   // 문제 추가 버튼 클릭 시 -> 새 데이터 밀어넣고 해당 모달 즉시 열기
   const handleAddNewQuestion = () => {
     // 기본 문제 구조를 한 곳에서 생성해 필드 누락을 방지한다.
@@ -180,124 +205,25 @@ function CreateQuizContent() {
     pendingUploads,
   });
 
-  // 최종 제출 로직 (기존 로직 완벽 동일)
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const isInvalidQuestion = questions.some((q) => {
-      if (!q.answer) return true;
-      return type === "動画" ? !q.youtube_url : !q.image_text;
-    });
-
-    if (!title || !author || isInvalidQuestion) {
-      showAlert(
-        "入力確認",
-        "問題の内容(画像/URL)と答えをすべて入力してください。",
-        "error",
-      );
-      return;
-    }
-    setIsSubmitting(true);
-
-    try {
-      // 퀴즈 타입과 입력 상태에 맞춰 최종 썸네일 URL을 결정한다.
-      const finalThumbnailUrl = await buildThumbnailUrl();
-
-      const quizPayload: QuizMutationPayload = {
-        title,
-        type,
-        author,
-        user_id: userId,
-        tags: selectedTags,
-        description,
-        thumbnail_url: finalThumbnailUrl,
-        is_public: isPublic,
-        questions: questions.map((q) => ({
-          // UI 상태를 제외하고 백엔드가 필요한 필드만 보낸다.
-          image_text: q.image_text,
-          answer: q.answer,
-          alt_answers: q.alt_answers,
-          hint: q.hint,
-          answer_image:
-            q.answer_image ||
-            (q.image_text.startsWith("http") ? q.image_text : ""),
-          youtube_url: q.youtube_url,
-          start_time: toSecondsNumber(q.start_time),
-          end_time: toSecondsNumber(q.end_time),
-        })),
-      };
-
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      const token = session?.access_token ?? accessTokenRef.current;
-
-      if (!token) {
-        showAlert(
-          "ログインが必要",
-          "もう一度ログインしてください。",
-          "info",
-          () => {
-            closeAlert();
-            router.push("/login");
-          },
-        );
-        return;
-      }
-
-      // 최신 토큰을 cleanup에서도 재사용할 수 있게 보관한다.
-      accessTokenRef.current = token;
-
-      const result = editId
-        ? await updateQuiz(editId, quizPayload, token)
-        : await createQuiz(quizPayload, token);
-
-      if (result.status === "success") {
-        pendingUploads.current = [];
-        showAlert(
-          "完了",
-          editId ? "クイズを更新しました！ 🎉" : "クイズが完成しました！ 🎉",
-          "success",
-          () => {
-            closeAlert();
-            router.push("/my-quizzes");
-          },
-        );
-      }
-    } catch (error) {
-      console.error("Quiz submit error:", error);
-
-      if (error instanceof ApiError && error.status === 401) {
-        showAlert(
-          "ログインが必要",
-          "もう一度ログインしてください。",
-          "info",
-          () => {
-            closeAlert();
-            router.push("/login");
-          },
-        );
-        return;
-      }
-
-      if (error instanceof ApiError && error.status === 403) {
-        showAlert(
-          "アクセスできません",
-          "このクイズを保存する権限がありません。",
-          "error",
-        );
-        return;
-      }
-
-      showAlert(
-        "エラー",
-        "エラーが発生しました。もう一度お試しください。",
-        "error",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  // 최종 제출 로직
+  const { handleSubmit } = useQuizSubmit({
+    editId,
+    title,
+    author,
+    userId,
+    quizType: type,
+    selectedTags,
+    description,
+    isPublic,
+    questions,
+    accessTokenRef,
+    pendingUploads,
+    setIsSubmitting,
+    buildThumbnailUrl,
+    showAlert,
+    onLoginRequired: handleLoginRequired,
+    onSaveSuccess: handleSaveSuccess,
+  });
 
   // 페이지 언마운트 시 임시파일 자동 청소 (기존 그대로 유지)
   useEffect(() => {
