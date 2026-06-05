@@ -5,11 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CustomAlert } from "@/components/custom_alert";
 import type { CleanupFile } from "@/types/api";
 
-import { QUIZ_TAG_LIST } from "@/features/quiz-create/constants";
-
 // 각종 hook들
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
 import { useQuizThumbnailBuilder } from "@/features/quiz-create/hooks/useQuizThumbnailBuilder";
+import { useQuizTags } from "@/features/quiz-create/hooks/useQuizTags";
 import { useCreateQuestions } from "@/features/quiz-create/hooks/useCreateQuestions";
 import { useQuizSubmit } from "@/features/quiz-create/hooks/useQuizSubmit";
 import { usePendingUploadCleanup } from "@/features/quiz-create/hooks/usePendingUploadCleanup";
@@ -24,7 +23,6 @@ import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEdi
 
 function CreateQuizContent() {
   const router = useRouter();
-  const TAG_LIST = QUIZ_TAG_LIST;
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [title, setTitle] = useState("");
@@ -35,12 +33,10 @@ function CreateQuizContent() {
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(true); // 기본정보 모달 오픈 여부
   const [isSettingsComplete, setIsSettingsComplete] = useState(false); // 기본정보 설정 완료 여부
-  const [isTagListOpen, setIsTagListOpen] = useState(false); // 태그목록 토글 상태
 
   const pendingUploads = useRef<CleanupFile[]>([]);
   const accessTokenRef = useRef<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [description, setDescription] = useState("");
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState("");
@@ -71,18 +67,16 @@ function CreateQuizContent() {
     [closeAlert],
   );
 
-  const toggleTag = (tag: string) => {
-    if (selectedTags.includes(tag))
-      setSelectedTags(selectedTags.filter((t) => t !== tag));
-    else {
-      if (selectedTags.length >= 2) {
-        showAlert("制限", "タグは最大2つまで選択できます！", "info");
-        return;
-      }
-
-      setSelectedTags([...selectedTags, tag]);
-    }
-  };
+  const {
+    tagList,
+    selectedTags,
+    setSelectedTags,
+    isTagListOpen,
+    setIsTagListOpen,
+    toggleTag,
+  } = useQuizTags({
+    showAlert,
+  });
 
   const {
     questions,
@@ -248,7 +242,7 @@ function CreateQuizContent() {
         quizType={type}
         isPublic={isPublic}
         selectedTags={selectedTags}
-        tagList={TAG_LIST}
+        tagList={tagList}
         isTagListOpen={isTagListOpen}
         onTitleChange={setTitle}
         onDescriptionChange={setDescription}
