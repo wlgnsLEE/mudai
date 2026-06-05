@@ -38,6 +38,8 @@ import type { Question as ApiQuestion, Quiz } from "@/types/api";
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
 import { CountdownScreen } from "@/features/quiz-play/components/CountdownScreen";
 import { QuizResultScreen } from "@/features/quiz-play/components/QuizResultScreen";
+import { QuizPlayHeader } from "@/features/quiz-play/components/QuizPlayHeader";
+import { QuizProgressHeader } from "@/features/quiz-play/components/QuizProgressHeader";
 
 type Question = ApiQuestion;
 
@@ -568,46 +570,21 @@ function QuizContent() {
   return (
     <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
       <div className="min-h-screen flex flex-col items-center justify-center p-4 relative z-10 w-full">
-        <motion.div
-          className="w-full max-w-2xl flex justify-between items-center mb-6"
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-        >
-          <motion.button
-            onClick={() => {
-              showAlert({
-                title: "クイズの中断",
-                message: "クイズを中断して一覧に戻りますか？",
-                type: "info",
-                showCancel: true, // 취소 버튼 나오게 설정
-                onConfirm: () => {
-                  closeAlert();
-                  router.push("/list"); // 확인 누르면 진짜 이동
-                },
-              });
-            }}
-            className="group overflow-hidden flex items-center gap-2 bg-white dark:bg-zinc-700 backdrop-blur-lg px-4 py-2 rounded-full border border-white/30 dark:border-zinc-600 text-slate-700 dark:text-zinc-200 font-bold hover:bg-white/30 dark:hover:bg-zinc-400 dark:hover:text-zinc-700 transition-all shadow-lg cursor-pointer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[1.5em] group-hover:scale-160 group-hover:fill-current" />
-            <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
-              戻る
-            </span>
-          </motion.button>
-
-          {combo > 0 && (
-            <motion.div
-              className="flex items-center gap-2 bg-gradient-to-r from-blue-400 to-cyan-500 dark:from-zinc-300 dark:to-zinc-400 text-white dark:text-zinc-800 px-5 py-2 rounded-full shadow-lg"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              key={combo}
-            >
-              <Flame className="w-5 h-5" />
-              <span className="font-black">{combo} COMBO!</span>
-            </motion.div>
-          )}
-        </motion.div>
+        <QuizPlayHeader
+          combo={combo}
+          onBackClick={() => {
+            showAlert({
+              title: "クイズの中断",
+              message: "クイズを中断して一覧に戻りますか？",
+              type: "info",
+              showCancel: true,
+              onConfirm: () => {
+                closeAlert();
+                router.push("/list");
+              },
+            });
+          }}
+        />
 
         <motion.div
           className="max-w-2xl w-full bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/50 dark:border-zinc-600"
@@ -615,68 +592,16 @@ function QuizContent() {
           animate={{ scale: 1, opacity: 1 }}
           layout
         >
-          <div className="bg-gradient-to-r from-cyan-500 to-sky-500 dark:from-zinc-800 dark:to-zinc-950 h-2">
-            <motion.div
-              className="bg-white dark:bg-zinc-400 h-full shadow-md"
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.3 }}
-            />
-          </div>
+          <QuizProgressHeader
+            progress={progress}
+            currentIndex={currentIndex}
+            totalQuestions={activeQuestions.length}
+            score={score}
+            timeLimit={timeLimit}
+            timeLeft={timeLeft}
+          />
 
-          <div className="p-8">
-            <div className="flex justify-between items-center mb-6">
-              <div className="flex items-center gap-3">
-                <div className="bg-gradient-to-br from-cyan-500 to-sky-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 px-4 py-2 rounded-full font-black shadow-md">
-                  Q{currentIndex + 1}
-                </div>
-                <span className="text-gray-400 dark:text-zinc-300 text-sm font-medium">
-                  {currentIndex + 1} / {activeQuestions.length}
-                </span>
-              </div>
-
-              <div className="text-gray-500 dark:text-zinc-200 font-bold text-sm flex items-center gap-2 bg-gray-50 dark:bg-zinc-900 px-3 py-1.5 rounded-full">
-                <Award className="w-4 h-4" />
-                {score} 正解
-              </div>
-            </div>
-
-            {timeLimit > 0 && (
-              <motion.div
-                className="mb-6"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                <div className="flex items-center gap-3 mb-2">
-                  <Clock className="w-5 h-5 text-gray-400 dark:text-zinc-300" />
-                  <div className="flex-1 bg-gray-100 dark:bg-zinc-900 rounded-full h-3 overflow-hidden shadow-inner">
-                    <motion.div
-                      className={`h-full rounded-full transition-colors ${
-                        timeLeft <= 3
-                          ? "bg-gradient-to-r from-red-500 to-orange-500"
-                          : "bg-gradient-to-r from-blue-500 to-cyan-500 dark:from-zinc-100 dark:to-zinc-500"
-                      }`}
-                      // 1. style 대신 animate 사용
-                      animate={{
-                        width: `${(Math.max(0, timeLeft) / timeLimit) * 100}%`,
-                      }}
-                      // 2. 0.1초의 틈을 일정한 속도(linear)로 아주 부드럽게 이어줌
-                      transition={{
-                        width: { duration: 0.1, ease: "linear" },
-                      }}
-                    />
-                  </div>
-                  <motion.div
-                    className={`font-black text-xl w-12 text-right ${timeLeft <= 3 ? "text-red-500" : "text-blue-500 dark:text-zinc-300"}`}
-                    animate={timeLeft <= 3 ? { scale: [1, 1.2, 1] } : {}}
-                    transition={{ duration: 0.5, repeat: Infinity }}
-                  >
-                    {Math.ceil(timeLeft)}
-                  </motion.div>
-                </div>
-              </motion.div>
-            )}
-
+          <div className="px-8 pb-8">
             <div className="mb-6">
               {currentQuestion.youtube_url && videoId ? (
                 <div
