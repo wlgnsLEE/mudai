@@ -3,17 +3,7 @@
 import React, { useState, useEffect, Suspense, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "motion/react";
-import {
-  CheckCircle,
-  XCircle,
-  ArrowRight,
-  Trophy,
-  Lightbulb,
-  CornerDownRight,
-  WandSparkles,
-  RefreshCw,
-} from "lucide-react";
+import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
 import { supabase } from "@/lib/supabase";
@@ -29,6 +19,7 @@ import { QuizResultScreen } from "@/features/quiz-play/components/QuizResultScre
 import { QuizPlayHeader } from "@/features/quiz-play/components/QuizPlayHeader";
 import { QuizProgressHeader } from "@/features/quiz-play/components/QuizProgressHeader";
 import { QuestionPrompt } from "@/features/quiz-play/components/QuestionPrompt";
+import { AnswerPanel } from "@/features/quiz-play/components/AnswerPanel";
 
 type Question = ApiQuestion;
 
@@ -700,111 +691,18 @@ function QuizContent() {
               onYoutubeError={handleYoutubeError}
             />
 
-            <AnimatePresence mode="wait">
-              {feedback && (
-                <motion.div
-                  className={`mb-4 p-4 rounded-2xl font-bold text-center flex items-center justify-center gap-3 ${
-                    isCorrect
-                      ? "bg-green-50 text-green-600 border-2 border-green-200"
-                      : "bg-red-50 text-red-600 border-2 border-red-200"
-                  }`}
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                >
-                  {isCorrect ? (
-                    <CheckCircle className="w-6 h-6" />
-                  ) : (
-                    <XCircle className="w-6 h-6" />
-                  )}
-                  <span className="text-lg">{feedback}</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <input
-              type="text"
-              value={userInput}
-              onChange={(e) => setUserInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && !feedback && checkAnswer()}
-              disabled={feedback !== ""}
-              placeholder="答えを入力してね"
-              className="w-full bg-gray-50 border-2 border-gray-200 focus:border-sky-400 focus:bg-white rounded-2xl px-6 py-5 mb-4 outline-none transition-all text-center text-xl font-bold text-gray-700 placeholder-gray-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm dark:bg-zinc-800 dark:border-zinc-600 dark:focus:border-zinc-300 dark:focus:bg-zinc-800/70 dark:text-zinc-200"
+            <AnswerPanel
+              question={currentQuestion}
+              userInput={userInput}
+              feedback={feedback}
+              isCorrect={isCorrect}
+              isCheckingAnswer={isCheckingAnswer}
+              isLastQuestion={currentIndex + 1 >= activeQuestions.length}
+              onUserInputChange={setUserInput}
+              onSubmitAnswer={checkAnswer}
+              onPassQuestion={passCurrentQuestion}
+              onNextQuestion={goToNextQuestion}
             />
-
-            {currentQuestion.hint && (
-              <div className="mb-4 flex items-center justify-center gap-2 text-sm text-gray-500 bg-yellow-50 py-2 rounded-xl border border-yellow-100">
-                <Lightbulb className="w-4 h-4 text-yellow-500" />
-                <span className="font-medium">
-                  ヒント : {currentQuestion.hint}
-                </span>
-              </div>
-            )}
-
-            {feedback !== "" ? (
-              <motion.button
-                onClick={goToNextQuestion}
-                className="group w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 cursor-pointer dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700"
-                initial={{ scale: 0.9 }}
-                animate={{ scale: 1 }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                {currentIndex + 1 < activeQuestions.length ? (
-                  <>
-                    <ArrowRight className="w-6 h-6 group-hover:stroke-4" />
-                    次の問題へ
-                  </>
-                ) : (
-                  <>
-                    <Trophy className="w-6 h-6 group-hover:stroke-3" />
-                    結果を見る
-                  </>
-                )}
-              </motion.button>
-            ) : (
-              <div className="flex gap-2.5">
-                <motion.button
-                  onClick={passCurrentQuestion}
-                  className={`group w-1/3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold text-base sm:text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 cursor-pointer dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700 ${isCheckingAnswer ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`}
-                  whileHover={{
-                    scale: userInput || !isCheckingAnswer ? 1.02 : 1,
-                  }}
-                  whileTap={{
-                    scale: userInput || !isCheckingAnswer ? 0.98 : 1,
-                  }}
-                >
-                  <span className="flex items-center justify-center gap-2">
-                    <WandSparkles className="w-5 h-5 sm:w-6 sm:h-6" />
-                    パス！
-                  </span>
-                </motion.button>
-
-                <motion.button
-                  onClick={checkAnswer}
-                  disabled={!userInput}
-                  className={`group w-2/3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:from-gray-300 disabled:to-gray-400 text-white font-semibold text-base sm:text-lg py-5 rounded-2xl shadow-xl flex items-center justify-center gap-3 disabled:cursor-not-allowed cursor-pointer dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700 dark:disabled:from-zinc-800 dark:disabled:to-zinc-900 dark:disabled:text-zinc-400 ${isCheckingAnswer ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`}
-                  whileHover={{
-                    scale: userInput || !isCheckingAnswer ? 1.02 : 1,
-                  }}
-                  whileTap={{
-                    scale: userInput || !isCheckingAnswer ? 0.98 : 1,
-                  }}
-                >
-                  {isCheckingAnswer ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <RefreshCw className="w-6 h-6 animate-spin" />
-                      処理中...
-                    </span>
-                  ) : (
-                    <span className="flex items-center justify-center gap-2">
-                      <CornerDownRight className="w-6 h-6 group-hover:stroke-3" />
-                      解答する
-                    </span>
-                  )}
-                </motion.button>
-              </div>
-            )}
           </div>
         </motion.div>
       </div>
