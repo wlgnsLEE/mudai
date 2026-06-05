@@ -1,7 +1,8 @@
 import YouTube from "react-youtube";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Image as ImageIcon, Upload, Video, X } from "lucide-react";
+import { Check, Video, X } from "lucide-react";
 import { TimeDurationInput } from "./TimeDurationInput";
+import { ImageQuestionFields } from "./ImageQuestionFields";
 import { TextQuestionFields } from "./TextQuestionFields";
 import { AnswerFields } from "./AnswerFields";
 import type {
@@ -326,113 +327,14 @@ export const QuestionEditModal = ({
                   onUpdateQuestion={onUpdateQuestion}
                 />
               ) : (
-                /* 이미지(画像, 一部表示) 전용 UI */
-                <div className="grid sm:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-3 dark:text-zinc-200 flex items-center gap-1">
-                      <ImageIcon className="w-4 h-4" /> 画像アップロード
-                    </label>
-                    {!question.image_text.startsWith("http") && (
-                      <label className="block cursor-pointer">
-                        <div className="h-42 md:h-64 lg:h-92 group bg-sky-50 border-2 border-sky-200 border-dashed rounded-xl px-6 py-10 hover:bg-sky-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
-                          {question.isUploading ? (
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500" />
-                          ) : (
-                            <div className="text-center">
-                              <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2 dark:text-zinc-400" />
-                              <p className="font-bold text-sky-700 text-sm dark:text-zinc-400">
-                                クリックしてアップロード
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => onImageUpload(questionIndex, e)}
-                          disabled={question.isUploading}
-                          className="hidden"
-                        />
-                      </label>
-                    )}
-                    <div className="flex items-center justify-center mt-2">
-                      {question.image_text.startsWith("http") ? (
-                        <div className="relative group w-full">
-                          <img
-                            src={question.image_text}
-                            alt="preview"
-                            className="h-42 md:h-64 lg:h-92 w-full object-cover rounded-xl shadow-md bg-white dark:bg-zinc-900"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateQuestion(questionIndex, "image_text", "")
-                            }
-                            className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg transition-all cursor-pointer"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  {/* 정답 이미지 영역 */}
-                  <div className="sm:border-l border-gray-200 dark:border-zinc-700 sm:pl-6">
-                    <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-1 dark:text-zinc-200">
-                      <ImageIcon className="w-4 h-4 text-gray-700 dark:text-zinc-200" />
-                      正解の画像（任意）
-                    </label>
-                    <div className="flex items-center gap-4 justify-center">
-                      {question.answer_image ? (
-                        <div className="relative group w-full">
-                          <img
-                            src={question.answer_image}
-                            alt="answer preview"
-                            className="h-42 md:h-64 lg:h-92 w-full object-cover rounded-xl shadow-md bg-white dark:bg-zinc-900"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateQuestion(
-                                questionIndex,
-                                "answer_image",
-                                "",
-                              )
-                            }
-                            className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg transition-all cursor-pointer"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ) : (
-                        <label className="block cursor-pointer w-full">
-                          <div className="h-42 md:h-64 lg:h-92 bg-sky-50 border-2 border-sky-200 border-dashed rounded-xl px-6 py-10 hover:bg-sky-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
-                            {question.isAnswerUploading ? (
-                              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500" />
-                            ) : (
-                              <div className="text-center">
-                                <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2 dark:text-zinc-400" />
-                                <p className="font-bold text-sky-700 text-sm dark:text-zinc-400">
-                                  クリックしてアップロード
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) =>
-                              onAnswerImageUpload(questionIndex, e)
-                            }
-                            disabled={question.isAnswerUploading}
-                            className="hidden"
-                          />
-                        </label>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                /* 画像 / 一部表示 타입의 문제 이미지와 정답 이미지를 관리한다. */
+                <ImageQuestionFields
+                  question={question}
+                  questionIndex={questionIndex}
+                  onUpdateQuestion={onUpdateQuestion}
+                  onImageUpload={onImageUpload}
+                  onAnswerImageUpload={onAnswerImageUpload}
+                />
               )}
 
               {/* 정답 및 힌트 공통 기입 구역 */}
