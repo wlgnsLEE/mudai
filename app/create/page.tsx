@@ -19,6 +19,7 @@ import { cleanupStorage } from "@/lib/api/storage";
 import type { CleanupFile, QuizMutationPayload } from "@/types/api";
 import type { YoutubePreviewPlayer } from "@/features/quiz-create/types";
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
+import { useQuizThumbnailBuilder } from "@/features/quiz-create/hooks/useQuizThumbnailBuilder";
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
 import { useQuizImageUpload } from "@/features/quiz-create/hooks/useQuizImageUpload";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
@@ -28,11 +29,7 @@ import {
   createEmptyQuestion,
   type CreateQuestion,
 } from "@/features/quiz-create/types";
-import {
-  createStorageFileName,
-  getYoutubeThumbnail,
-  toSecondsNumber,
-} from "@/features/quiz-create/utils";
+import { toSecondsNumber } from "@/features/quiz-create/utils";
 
 function CreateQuizContent() {
   const router = useRouter();
@@ -174,6 +171,15 @@ function CreateQuizContent() {
     showAlert,
   });
 
+  const { buildThumbnailUrl } = useQuizThumbnailBuilder({
+    userId,
+    quizType: type,
+    thumbnailFile,
+    thumbnailPreview,
+    questions,
+    pendingUploads,
+  });
+
   // 최종 제출 로직 (기존 로직 완벽 동일)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -193,95 +199,9 @@ function CreateQuizContent() {
     setIsSubmitting(true);
 
     try {
-      let finalThumbnailUrl = "";
-      if (thumbnailFile) {
-        // 유저가 썸네일파일을 직접 업로드한 경우
-        if (!userId) {
-          throw new Error("Missing userId");
-        }
+      // 퀴즈 타입과 입력 상태에 맞춰 최종 썸네일 URL을 결정한다.
+      const finalThumbnailUrl = await buildThumbnailUrl();
 
-        const fileExt = thumbnailFile.name.split(".").pop() || "png";
-        const fileName = createStorageFileName({
-          userId,
-          prefix: "thumb",
-          fileExt,
-        });
-        const { error: uploadError } = await supabase.storage
-          .from("quiz-thumbnails")
-          .upload(fileName, thumbnailFile);
-
-        if (uploadError) throw uploadError;
-
-        // 저장 실패나 페이지 이탈 시 방금 올린 썸네일도 cleanup 대상에 포함한다.
-        pendingUploads.current.push({
-          bucket: "quiz-thumbnails",
-          path: fileName,
-        });
-
-        finalThumbnailUrl = supabase.storage
-          .from("quiz-thumbnails")
-          .getPublicUrl(fileName).data.publicUrl;
-      } else if (
-        thumbnailPreview.startsWith("http") &&
-        !thumbnailPreview?.includes("auto_thumb") &&
-        !thumbnailPreview?.includes("placehold") &&
-        !thumbnailPreview?.includes("img")
-      ) {
-        // 유저가 썸네일파일을 직접 업로드 하지 않은 상태에서,
-        // 사진 문제일 경우에 첫 번째 문제의 사진이 변함이 없을 때만
-        finalThumbnailUrl = thumbnailPreview;
-      } else if (questions.length > 0) {
-        // 썸네일이 없을 때, 문제 타입에 맞춰 첫 번째 문제로 자동 생성!
-        const firstQ = questions[0];
-
-        if (type === "動画" && firstQ.youtube_url) {
-          // [유튜브 퀴즈] 첫 번째 문제의 유튜브 썸네일 추출 (이미 만들어둔 함수 재활용!)
-          const ytThumb = getYoutubeThumbnail(firstQ.youtube_url);
-          if (ytThumb) finalThumbnailUrl = ytThumb;
-        } else if (type === "文字だけ" && firstQ.image_text) {
-          // [텍스트 퀴즈] 첫 문제의 텍스트(최대 15자)가 적힌 깔끔한 썸네일 이미지 자동 생성 API 사용 (일본어 완벽 지원)
-          const fallbackText = encodeURIComponent(
-            firstQ.image_text.substring(0, 15) +
-              (firstQ.image_text.length > 15 ? "..." : ""),
-          );
-          finalThumbnailUrl = `https://placehold.jp/40/38bdf8/ffffff/600x400.png?text=${fallbackText}`;
-        } else if (firstQ.image_text.startsWith("http")) {
-          // [사진 문제] 첫 번째 문제의 사진이 바뀌었을 때 새로 적용
-          try {
-            const response = await fetch(firstQ.image_text);
-            const blob = await response.blob();
-            const ext = blob.type.split("/")[1] || "png";
-            if (!userId) {
-              throw new Error("Missing userId");
-            }
-
-            const fileName = createStorageFileName({
-              userId,
-              prefix: "auto_thumb",
-              fileExt: ext,
-            });
-
-            const { error: uploadError } = await supabase.storage
-              .from("quiz-thumbnails")
-              .upload(fileName, blob, { contentType: blob.type });
-
-            if (uploadError) throw uploadError;
-
-            // 첫 문제 이미지에서 자동 생성한 썸네일도 임시 파일로 추적한다.
-            pendingUploads.current.push({
-              bucket: "quiz-thumbnails",
-              path: fileName,
-            });
-
-            finalThumbnailUrl = supabase.storage
-              .from("quiz-thumbnails")
-              .getPublicUrl(fileName).data.publicUrl;
-          } catch (copyError) {
-            console.error(copyError);
-            finalThumbnailUrl = firstQ.image_text;
-          }
-        }
-      }
       const quizPayload: QuizMutationPayload = {
         title,
         type,
