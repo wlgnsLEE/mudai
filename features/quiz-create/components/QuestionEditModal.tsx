@@ -3,13 +3,13 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   Check,
   Image as ImageIcon,
-  Lightbulb,
   PencilLine,
   Upload,
   Video,
   X,
 } from "lucide-react";
 import { TimeDurationInput } from "./TimeDurationInput";
+import { AnswerFields } from "./AnswerFields";
 import type {
   CreateQuestion,
   UpdateQuestion,
@@ -454,55 +454,11 @@ export const QuestionEditModal = ({
               )}
 
               {/* 정답 및 힌트 공통 기입 구역 */}
-              <div className="grid md:grid-cols-3 gap-4 pt-4 border-t dark:border-zinc-700">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-2 dark:text-zinc-200">
-                    答え（正解）
-                  </label>
-                  <input
-                    type="text"
-                    value={question.answer}
-                    onChange={(e) =>
-                      onUpdateQuestion(questionIndex, "answer", e.target.value)
-                    }
-                    placeholder="答えを入力"
-                    className="w-full outline-none bg-gray-50 border-gray-100 focus:border-b-sky-400 border-2 rounded-xl px-4 py-3 font-bold dark:bg-zinc-900 dark:border-zinc-900 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500 transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-2 dark:text-zinc-200">
-                    別解（カンマ区切り）
-                  </label>
-                  <input
-                    type="text"
-                    value={question.alt_answers}
-                    onChange={(e) =>
-                      onUpdateQuestion(
-                        questionIndex,
-                        "alt_answers",
-                        e.target.value,
-                      )
-                    }
-                    placeholder="別解１、別解２、。。。"
-                    className="w-full outline-none bg-gray-50 border-gray-100 focus:border-b-sky-400 border-2 rounded-xl px-4 py-3 font-bold dark:bg-zinc-900 dark:border-zinc-900 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500 transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-2 flex items-center gap-1 dark:text-zinc-200">
-                    <Lightbulb className="w-3 h-3" />
-                    ヒント（任意）
-                  </label>
-                  <input
-                    type="text"
-                    value={question.hint}
-                    onChange={(e) =>
-                      onUpdateQuestion(questionIndex, "hint", e.target.value)
-                    }
-                    placeholder="ヒントを入力"
-                    className="w-full outline-none bg-gray-50 border-gray-100 focus:border-b-sky-400 border-2 rounded-xl px-4 py-3 font-bold dark:bg-zinc-900 dark:border-zinc-900 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500 transition-all"
-                  />
-                </div>
-              </div>
+              <AnswerFields
+                question={question}
+                questionIndex={questionIndex}
+                onUpdateQuestion={onUpdateQuestion}
+              />
             </div>
             {/* 하단 확인 버튼 구역 */}
             <div className="p-4 border-t dark:border-zinc-700 flex justify-end">
