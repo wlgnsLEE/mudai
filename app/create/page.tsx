@@ -13,12 +13,12 @@ import { motion } from "motion/react";
 import { supabase } from "@/lib/supabase"; // DB 연동
 import { Home, Save, Settings2 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import { cleanupStorage } from "@/lib/api/storage";
 import type { CleanupFile } from "@/types/api";
 import type { YoutubePreviewPlayer } from "@/features/quiz-create/types";
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
 import { useQuizThumbnailBuilder } from "@/features/quiz-create/hooks/useQuizThumbnailBuilder";
 import { useQuizSubmit } from "@/features/quiz-create/hooks/useQuizSubmit";
+import { usePendingUploadCleanup } from "@/features/quiz-create/hooks/usePendingUploadCleanup";
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
 import { useQuizImageUpload } from "@/features/quiz-create/hooks/useQuizImageUpload";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
@@ -225,32 +225,10 @@ function CreateQuizContent() {
     onSaveSuccess: handleSaveSuccess,
   });
 
-  // 페이지 언마운트 시 임시파일 자동 청소 (기존 그대로 유지)
-  useEffect(() => {
-    return () => {
-      const cleanupPendingFiles = async () => {
-        const uploads = pendingUploads.current;
-        if (uploads.length === 0) return;
-        const token = accessTokenRef.current;
-        if (!token) {
-          console.warn("cleanup skipped: missing access token");
-          return;
-        }
-
-        try {
-          await cleanupStorage({
-            files: uploads,
-            token,
-            // 페이지 이동/언마운트 중에도 브라우저가 요청을 최대한 유지하도록 한다.
-            keepalive: true,
-          });
-        } catch (error) {
-          console.error("임시 파일 청소 실패:", error);
-        }
-      };
-      cleanupPendingFiles();
-    };
-  }, []);
+  usePendingUploadCleanup({
+    pendingUploads,
+    accessTokenRef,
+  });
 
   // 모달에서 현재 수정 중인 단일 문제 데이터 가리키기
   const currentEditingQuestion =
