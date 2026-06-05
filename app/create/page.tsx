@@ -1,22 +1,26 @@
 "use client";
 
 import React, { useState, Suspense, useRef, useCallback } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { motion } from "motion/react";
-import { Home, Save, Settings2 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import type { CleanupFile } from "@/types/api";
+
+import { QUIZ_TAG_LIST } from "@/features/quiz-create/constants";
+
+// 각종 hook들
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
 import { useQuizThumbnailBuilder } from "@/features/quiz-create/hooks/useQuizThumbnailBuilder";
 import { useCreateQuestions } from "@/features/quiz-create/hooks/useCreateQuestions";
 import { useQuizSubmit } from "@/features/quiz-create/hooks/useQuizSubmit";
 import { usePendingUploadCleanup } from "@/features/quiz-create/hooks/usePendingUploadCleanup";
+
+// 페이지 컴포넌트들
+import { CreateHeader } from "@/features/quiz-create/components/CreateHeader";
+import { SaveQuizButton } from "@/features/quiz-create/components/SaveQuizButton";
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
 import { useQuizImageUpload } from "@/features/quiz-create/hooks/useQuizImageUpload";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
-import { QUIZ_TAG_LIST } from "@/features/quiz-create/constants";
 
 function CreateQuizContent() {
   const router = useRouter();
@@ -187,39 +191,11 @@ function CreateQuizContent() {
   return (
     <div className="min-h-screen bg-gradient-back relative overflow-hidden">
       {/* Header (기본 정보 수정 모달이 열리지 않았을 때만 노출) */}
-      <motion.header
-        className="relative z-10 p-6"
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex flex-col">
-            <h1 className="text-2xl sm:text-4xl font-black text-slate-700 dark:text-zinc-200 mb-1 -mx-3 sm:-mx-6">
-              {isSettingsComplete ? `「 ${title} 」` : "クイズを作る"}
-            </h1>
-            {isSettingsComplete && (
-              <button
-                onClick={() => setIsSettingsOpen(true)}
-                className="flex items-center gap-1.5 text-sky-600 dark:text-zinc-300 font-bold text-sm hover:underline cursor-pointer w-fit"
-              >
-                <Settings2 className="w-4 h-4" /> 基本情報の編集
-              </button>
-            )}
-          </div>
-          <Link href="/">
-            <motion.div
-              className="group flex overflow-hidden items-center gap-2 bg-white px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all cursor-pointer dark:bg-zinc-700 dark:hover:bg-zinc-400 dark:border-zinc-600 dark:text-zinc-200"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3em] sm:group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
-              <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
-                キャンセル
-              </span>
-            </motion.div>
-          </Link>
-        </div>
-      </motion.header>
+      <CreateHeader
+        title={title}
+        isSettingsComplete={isSettingsComplete}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+      />
 
       {/* 메인 대시보드 (그리드 문제 카드 리스트) */}
       <main
@@ -239,22 +215,12 @@ function CreateQuizContent() {
           />
 
           {/* 최종 공개 저장 버튼 */}
-          <motion.button
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="w-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-black text-xl py-5 rounded-2xl shadow-2xl flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer dark:from-zinc-400 dark:to-zinc-600"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            {isSubmitting ? (
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white" />
-            ) : (
-              <>
-                <Save className="w-6 h-6" />
-                {editId || !isPublic ? "変更を保存する" : "クイズを公開する！"}
-              </>
-            )}
-          </motion.button>
+          <SaveQuizButton
+            isSubmitting={isSubmitting}
+            isEditMode={Boolean(editId)}
+            isPublic={isPublic}
+            onSubmit={handleSubmit}
+          />
         </div>
       </main>
 
