@@ -8,6 +8,7 @@ import type { AlertType } from "@/features/quiz-create/types";
 
 // 각종 hook들
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
+import { useQuizImageUpload } from "@/features/quiz-create/hooks/useQuizImageUpload";
 import { useQuizThumbnailBuilder } from "@/features/quiz-create/hooks/useQuizThumbnailBuilder";
 import { useQuizTags } from "@/features/quiz-create/hooks/useQuizTags";
 import { useCreateQuestions } from "@/features/quiz-create/hooks/useCreateQuestions";
@@ -18,7 +19,6 @@ import { usePendingUploadCleanup } from "@/features/quiz-create/hooks/usePending
 import { CreateHeader } from "@/features/quiz-create/components/CreateHeader";
 import { SaveQuizButton } from "@/features/quiz-create/components/SaveQuizButton";
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
-import { useQuizImageUpload } from "@/features/quiz-create/hooks/useQuizImageUpload";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
 

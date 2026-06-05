@@ -9,7 +9,6 @@ import {
   Home,
   Play,
   Pause,
-  RotateCcw,
   Award,
   Flame,
   Clock,
@@ -20,18 +19,9 @@ import {
   XCircle,
   ArrowRight,
   Trophy,
-  Target,
-  Zap,
-  ListMusic,
   Lightbulb,
-  ArrowLeft,
-  Check,
-  ArrowRightFromLine,
   CornerDownRight,
   RefreshCcw,
-  Meh,
-  Wand,
-  Wand2,
   WandSparkles,
   RotateCw,
   RefreshCw,
@@ -43,6 +33,9 @@ import { ApiError } from "@/lib/api/client";
 import { getQuizDetail, recordQuizPlay } from "@/lib/api/quizzes";
 import { normalizeText } from "@/lib/api/normalize";
 import type { Question as ApiQuestion, Quiz } from "@/types/api";
+
+import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
+import { CountdownScreen } from "@/features/quiz-play/components/CountdownScreen";
 
 type Question = ApiQuestion;
 
@@ -504,18 +497,6 @@ function QuizContent() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-back flex items-center justify-center">
-        {/* <motion.div
-          className="text-slate-700 text-xl font-bold flex flex-col items-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <motion.div
-            className="inline-block w-16 h-16 border-4 border-white/30 border-t-white rounded-full mb-4"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          />
-          <p>問題を読み込んでいます....</p>
-        </motion.div> */}
         <Loader type="loading" message_main="問題を読み込んでいます...." />
       </div>
     );
@@ -546,153 +527,21 @@ function QuizContent() {
 
   if (!isReady && quiz) {
     return (
-      <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
-        <motion.div
-          className="relative pt-4 pl-4 z-50"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <motion.button
-            onClick={() => router.push("/list")}
-            className="group flex items-center gap-2 bg-white/95 backdrop-blur-md border border-white/30 text-slate-700 dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300 font-bold px-5 py-2.5 rounded-full transition-all hover:bg-white/30 dark:hover:bg-zinc-400 dark:hover:text-zinc-700 shadow-lg cursor-pointer overflow-hidden"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <ArrowLeft className="w-5 h-5 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3.0em] group-hover:scale-160 group-hover:stroke-3" />
-            <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
-              一覧に戻る
-            </span>
-          </motion.button>
-        </motion.div>
-
-        <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
-          <motion.div
-            className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl max-w-lg w-full p-6 pt-4 sm:p-10 sm:pt-6 rounded-3xl shadow-2xl border border-white/50 dark:border-zinc-600"
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-          >
-            <div className="text-center mb-6 sm:mb-8">
-              {quiz.thumbnail_url ? (
-                <div className="inline w-96 h-60 dark:bg-zinc-900">
-                  <img
-                    src={quiz.thumbnail_url}
-                    alt={quiz.title}
-                    className="w-full h-full max-h-64 object-cover mb-2 shadow-lg rounded-2xl p-2"
-                  />
-                </div>
-              ) : (
-                <motion.div
-                  className="inline-block bg-gradient-to-br from-sky-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 p-4 rounded-3xl mb-2 flex items-center justify-center text-center relative"
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                >
-                  <Target className="w-12 h-12 text-white dark:text-zinc-700" />
-                </motion.div>
-              )}
-              <h1 className="text-3xl font-black text-gray-800 dark:text-zinc-100 mb-2">
-                {quiz.title}
-              </h1>
-              {quiz.description && (
-                <p className="text-gray-600 bg-sky-100/70 p-4 rounded-2xl shadow-md dark:text-zinc-200 dark:bg-zinc-800 font-medium">
-                  {quiz.description}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2 flex items-center gap-2">
-                  <ListMusic className="w-4 h-4" />
-                  出題数
-                </label>
-                <div className="bg-gradient-to-r from-sky-100/70 to-sky-100/70 p-4 rounded-2xl shadow-lg dark:from-zinc-800 dark:to-zinc-800">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-2xl font-black text-sky-600 dark:text-zinc-200">
-                      {selectedCount}
-                    </span>
-                    <span className="text-sm text-gray-500 dark:text-zinc-400 font-medium">
-                      / {questions.length} 問
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max={questions.length}
-                    value={selectedCount}
-                    onChange={(e) => {
-                      const newValue = Math.max(1, Number(e.target.value));
-                      setSelectedCount(newValue);
-                    }}
-                    className="w-full accent-sky-400 dark:accent-zinc-300 cursor-pointer"
-                  />
-                </div>
-              </div>
-              {/* 動画 또는 文字だけ 타입이 아닐 때만 제한 시간 설정 표시 */}
-              {quiz.type !== "動画" && quiz.type !== "文字だけ" && (
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2 flex items-center gap-2">
-                    <Clock className="w-4 h-4" />
-                    制限時間（1問あたり）
-                  </label>
-                  <select
-                    value={timeLimit}
-                    onChange={(e) => setTimeLimit(Number(e.target.value))}
-                    className="w-full bg-sky-100/70 shadow-lg border-2 border-transparent focus:border-sky-400 rounded-2xl px-5 py-4 outline-none font-bold text-gray-700 dark:bg-zinc-800 dark:border-transparent dark:focus:border-zinc-300 dark:text-zinc-200 cursor-pointer"
-                  >
-                    <option value={0}>制限なし</option>
-                    <option value={5}>5秒</option>
-                    <option value={10}>10秒</option>
-                    <option value={30}>30秒</option>
-                  </select>
-                </div>
-              )}
-
-              <motion.button
-                onClick={handleStartQuiz}
-                className="group w-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-600 hover:to-blue-700 text-white dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700 font-black text-xl py-5 rounded-2xl shadow-2xl flex items-center justify-center gap-3 overflow-hidden cursor-pointer"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Play className="w-7 h-7 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[4.5em] group-hover:rotate-120 group-hover:scale-140 group-hover:fill-current" />
-
-                <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-x-[15em]">
-                  クイズスタート！
-                </span>
-              </motion.button>
-            </div>
-          </motion.div>
-        </div>
-      </div>
+      <QuizStartScreen
+        quiz={quiz}
+        questions={questions}
+        selectedCount={selectedCount}
+        timeLimit={timeLimit}
+        onBackToList={() => router.push("/list")}
+        onSelectedCountChange={setSelectedCount}
+        onTimeLimitChange={setTimeLimit}
+        onStartQuiz={handleStartQuiz}
+      />
     );
   }
 
   if (countdown !== null && countdown > 0) {
-    return (
-      <div className="min-h-screen w-full bg-gradient-back flex items-center justify-center relative overflow-hidden">
-        {/* <motion.div
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1.5, opacity: 0 }}
-          transition={{ duration: 1, repeat: Infinity }}
-        >
-          <div className="w-96 h-96 bg-gradient-to-br from-blue-500/30 via-cyan-500/30 to-sky-500/30 rounded-full" />
-        </motion.div> */}
-
-        <motion.div
-          className="text-white relative z-10"
-          initial={{ scale: 0.1, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 1.5, opacity: 0 }}
-          key={countdown}
-        >
-          <div className="bg-transparent flex justify-center items-center">
-            <span className="text-[200px] font-black bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 dark:from-zinc-100 dark:via-zinc-400 dark:to-zinc-500 text-transparent bg-clip-text">
-              {countdown}
-            </span>
-          </div>
-        </motion.div>
-      </div>
-    );
+    return <CountdownScreen countdown={countdown} />;
   }
 
   if (isFinished) {
