@@ -1,22 +1,15 @@
 "use client";
 
-import React, {
-  useState,
-  useEffect,
-  Suspense,
-  useRef,
-  useCallback,
-} from "react";
+import React, { useState, Suspense, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
-import { supabase } from "@/lib/supabase"; // DB 연동
 import { Home, Save, Settings2 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import type { CleanupFile } from "@/types/api";
-import type { YoutubePreviewPlayer } from "@/features/quiz-create/types";
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
 import { useQuizThumbnailBuilder } from "@/features/quiz-create/hooks/useQuizThumbnailBuilder";
+import { useCreateQuestions } from "@/features/quiz-create/hooks/useCreateQuestions";
 import { useQuizSubmit } from "@/features/quiz-create/hooks/useQuizSubmit";
 import { usePendingUploadCleanup } from "@/features/quiz-create/hooks/usePendingUploadCleanup";
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
@@ -24,10 +17,6 @@ import { useQuizImageUpload } from "@/features/quiz-create/hooks/useQuizImageUpl
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
 import { QUIZ_TAG_LIST } from "@/features/quiz-create/constants";
-import {
-  createEmptyQuestion,
-  type CreateQuestion,
-} from "@/features/quiz-create/types";
 
 function CreateQuizContent() {
   const router = useRouter();
@@ -40,21 +29,9 @@ function CreateQuizContent() {
   const [type, setType] = useState("画像");
   const [isPublic, setIsPublic] = useState(true);
 
-  // 전체 문제 리스트 상태
-  const [questions, setQuestions] = useState<CreateQuestion[]>([
-    createEmptyQuestion(),
-  ]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(true); // 기본정보 모달 오픈 여부
   const [isSettingsComplete, setIsSettingsComplete] = useState(false); // 기본정보 설정 완료 여부
   const [isTagListOpen, setIsTagListOpen] = useState(false); // 태그목록 토글 상태
-
-  // 1. 현재 어떤 문제를 수정/추가 모달로 열어두고 있는지 제어할 인덱스 상태 (null 이면 모달 닫힘)
-  const [editingQuestionIndex, setEditingQuestionIndex] = useState<
-    number | null
-  >(null);
-  const [previewPlayer, setPreviewPlayer] =
-    useState<YoutubePreviewPlayer | null>(null);
-  const [videoDuration, setVideoDuration] = useState<number>(0);
 
   const pendingUploads = useRef<CleanupFile[]>([]);
   const accessTokenRef = useRef<string | null>(null);
@@ -103,11 +80,22 @@ function CreateQuizContent() {
     }
   };
 
-  // 모달이 열리거나 다른 문제로 넘어갈 때 플레이어 상태 초기화
-  useEffect(() => {
-    setPreviewPlayer(null);
-    setVideoDuration(0);
-  }, [editingQuestionIndex]);
+  const {
+    questions,
+    setQuestions,
+    editingQuestionIndex,
+    setEditingQuestionIndex,
+    previewPlayer,
+    setPreviewPlayer,
+    videoDuration,
+    setVideoDuration,
+    handleAddNewQuestion,
+    removeQuestion,
+    updateQuestion,
+    currentEditingQuestion,
+  } = useCreateQuestions({
+    showAlert,
+  });
 
   useCreateQuizBootstrap({
     editId,
@@ -154,40 +142,6 @@ function CreateQuizContent() {
     [closeAlert, router, showAlert],
   );
 
-  // 문제 추가 버튼 클릭 시 -> 새 데이터 밀어넣고 해당 모달 즉시 열기
-  const handleAddNewQuestion = () => {
-    // 기본 문제 구조를 한 곳에서 생성해 필드 누락을 방지한다.
-    const newQuestion = createEmptyQuestion();
-
-    setQuestions([...questions, newQuestion]);
-    setEditingQuestionIndex(questions.length); // 방금 생성된 카드의 인덱스로 모달을 연다.
-  };
-
-  const removeQuestion = (index: number, e: React.MouseEvent) => {
-    e.stopPropagation(); // 카드 클릭 이벤트와 겹치지 않게 방지
-    if (questions.length === 1) {
-      showAlert("注意", "最低1つの問題が必要です！", "error");
-      return;
-    }
-    setQuestions(questions.filter((_, i) => i !== index));
-  };
-
-  const updateQuestion = <K extends keyof CreateQuestion>(
-    index: number,
-    field: K,
-    value: CreateQuestion[K],
-  ) => {
-    setQuestions((prevQuestions) => {
-      const newQuestions = [...prevQuestions];
-
-      // 존재하지 않는 인덱스 업데이트를 방지
-      if (!newQuestions[index]) return prevQuestions;
-
-      newQuestions[index] = { ...newQuestions[index], [field]: value };
-
-      return newQuestions;
-    });
-  };
   // 이미지 업로드 로직
   const { handleImageUpload, handleAnswerImageUpload } = useQuizImageUpload({
     userId,
@@ -230,13 +184,9 @@ function CreateQuizContent() {
     accessTokenRef,
   });
 
-  // 모달에서 현재 수정 중인 단일 문제 데이터 가리키기
-  const currentEditingQuestion =
-    editingQuestionIndex !== null ? questions[editingQuestionIndex] : null;
-
   return (
     <div className="min-h-screen bg-gradient-back relative overflow-hidden">
-      {/* 1. Header (기본 정보 수정 모달이 열리지 않았을 때만 노출) */}
+      {/* Header (기본 정보 수정 모달이 열리지 않았을 때만 노출) */}
       <motion.header
         className="relative z-10 p-6"
         initial={{ y: -20, opacity: 0 }}
@@ -271,7 +221,7 @@ function CreateQuizContent() {
         </div>
       </motion.header>
 
-      {/* 2. 메인 대시보드 (그리드 문제 카드 리스트) */}
+      {/* 메인 대시보드 (그리드 문제 카드 리스트) */}
       <main
         className={`relative z-10 px-6 pb-20 transition-all duration-500 ${
           isSettingsOpen || editingQuestionIndex !== null

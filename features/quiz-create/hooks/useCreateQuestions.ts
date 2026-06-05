@@ -1,0 +1,115 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { YoutubePreviewPlayer } from "../types";
+import { createEmptyQuestion, type CreateQuestion } from "../types";
+
+type AlertType = "success" | "error" | "info";
+
+type ShowAlert = (
+  title: string,
+  message: string,
+  type: AlertType,
+  onConfirm?: () => void,
+) => void;
+
+type UseCreateQuestionsParams = {
+  showAlert: ShowAlert;
+};
+
+export const useCreateQuestions = ({ showAlert }: UseCreateQuestionsParams) => {
+  // 문제 배열은 create/edit 양쪽에서 공통으로 사용한다.
+  const [questions, setQuestions] = useState<CreateQuestion[]>([
+    createEmptyQuestion(),
+  ]);
+
+  // null이면 문제 편집 모달이 닫힌 상태다.
+  const [editingQuestionIndex, setEditingQuestionIndex] = useState<
+    number | null
+  >(null);
+
+  // 動画 타입 문제 편집 중 YouTube player와 영상 길이를 임시 보관한다.
+  const [previewPlayer, setPreviewPlayer] =
+    useState<YoutubePreviewPlayer | null>(null);
+  const [videoDuration, setVideoDuration] = useState(0);
+
+  // 다른 문제를 열거나 모달을 닫을 때 이전 YouTube player 상태를 초기화한다.
+  useEffect(() => {
+    setPreviewPlayer(null);
+    setVideoDuration(0);
+  }, [editingQuestionIndex]);
+
+  const handleAddNewQuestion = useCallback(() => {
+    // 기본 문제 구조를 한 곳에서 생성해 필드 누락을 방지한다.
+    const newQuestion = createEmptyQuestion();
+
+    setQuestions((prevQuestions) => {
+      setEditingQuestionIndex(prevQuestions.length);
+      return [...prevQuestions, newQuestion];
+    });
+  }, []);
+
+  const removeQuestion = useCallback(
+    (index: number, event: React.MouseEvent) => {
+      // 카드 클릭 이벤트와 삭제 버튼 이벤트가 겹치지 않게 막는다.
+      event.stopPropagation();
+
+      setQuestions((prevQuestions) => {
+        if (prevQuestions.length === 1) {
+          showAlert("注意", "最低1つの問題が必要です！", "error");
+          return prevQuestions;
+        }
+
+        return prevQuestions.filter(
+          (_, questionIndex) => questionIndex !== index,
+        );
+      });
+    },
+    [showAlert],
+  );
+
+  const updateQuestion = useCallback(
+    <K extends keyof CreateQuestion>(
+      index: number,
+      field: K,
+      value: CreateQuestion[K],
+    ) => {
+      setQuestions((prevQuestions) => {
+        const newQuestions = [...prevQuestions];
+
+        // 존재하지 않는 인덱스 업데이트를 방지한다.
+        if (!newQuestions[index]) return prevQuestions;
+
+        newQuestions[index] = {
+          ...newQuestions[index],
+          [field]: value,
+        };
+
+        return newQuestions;
+      });
+    },
+    [],
+  );
+
+  const currentEditingQuestion = useMemo(() => {
+    if (editingQuestionIndex === null) return null;
+
+    return questions[editingQuestionIndex] ?? null;
+  }, [editingQuestionIndex, questions]);
+
+  return {
+    questions,
+    setQuestions,
+
+    editingQuestionIndex,
+    setEditingQuestionIndex,
+
+    previewPlayer,
+    setPreviewPlayer,
+    videoDuration,
+    setVideoDuration,
+
+    handleAddNewQuestion,
+    removeQuestion,
+    updateQuestion,
+    currentEditingQuestion,
+  };
+};
