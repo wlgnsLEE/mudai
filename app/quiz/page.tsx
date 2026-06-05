@@ -4,26 +4,14 @@ import React, { useState, useEffect, Suspense, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import YouTube from "react-youtube"; //  유튜브 조종용 공식 패키지!
 import {
-  Home,
-  Play,
-  Pause,
-  Award,
-  Flame,
-  Clock,
-  Music,
-  Volume2,
-  VolumeX,
   CheckCircle,
   XCircle,
   ArrowRight,
   Trophy,
   Lightbulb,
   CornerDownRight,
-  RefreshCcw,
   WandSparkles,
-  RotateCw,
   RefreshCw,
 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
@@ -40,6 +28,7 @@ import { CountdownScreen } from "@/features/quiz-play/components/CountdownScreen
 import { QuizResultScreen } from "@/features/quiz-play/components/QuizResultScreen";
 import { QuizPlayHeader } from "@/features/quiz-play/components/QuizPlayHeader";
 import { QuizProgressHeader } from "@/features/quiz-play/components/QuizProgressHeader";
+import { QuestionPrompt } from "@/features/quiz-play/components/QuestionPrompt";
 
 type Question = ApiQuestion;
 
@@ -498,6 +487,7 @@ function QuizContent() {
     setIsCorrect(false);
   };
 
+  // 퀴즈 데이터 로징 중일 때
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-back flex items-center justify-center">
@@ -506,6 +496,7 @@ function QuizContent() {
     );
   }
 
+  // 퀴즈에 접근했는데, 문제가 하나도 없을 때
   if (questions.length === 0) {
     return (
       <div className="min-h-screen bg-gradient-back flex items-center justify-center p-4">
@@ -529,6 +520,7 @@ function QuizContent() {
     );
   }
 
+  // 퀴즈 설정 모달 출력
   if (!isReady && quiz) {
     return (
       <QuizStartScreen
@@ -544,10 +536,12 @@ function QuizContent() {
     );
   }
 
+  // 퀴즈 시작 전, 카운트다운
   if (countdown !== null && countdown > 0) {
     return <CountdownScreen countdown={countdown} />;
   }
 
+  // 퀴즈 종료 후, 결과 출력
   if (isFinished) {
     return (
       <QuizResultScreen
@@ -566,6 +560,96 @@ function QuizContent() {
   const videoId = currentQuestion.youtube_url?.match(
     /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/,
   )?.[1];
+
+  const handleToggleAudio = () => {
+    if (isBuffering) return;
+
+    if (audioTimeLeft <= 0) {
+      ytPlayer?.seekTo(currentQuestion.start_time || 0);
+
+      // DB 값이 null일 수도 있으므로 기본값을 안전하게 보정한다.
+      const startTime = currentQuestion.start_time ?? 0;
+      const endTime = currentQuestion.end_time ?? startTime + 3;
+
+      setAudioTimeLeft(endTime ? endTime - startTime : 3);
+      ytPlayer?.playVideo();
+      return;
+    }
+
+    if (isPlaying) {
+      ytPlayer?.pauseVideo();
+    } else {
+      ytPlayer?.playVideo();
+    }
+  };
+
+  const handleYoutubeReady = (event: any) => {
+    setYtPlayer(event.target);
+
+    // 데스크톱에서는 onReady에서 바로 재생을 시도한다.
+    event.target.playVideo();
+  };
+
+  const handleYoutubeStateChange = (event: any) => {
+    if (event.data === 1) {
+      // 1: 재생 중
+      setIsPlaying(true);
+      setIsBuffering(false);
+      return;
+    }
+
+    if (event.data === 3) {
+      // 3: 버퍼링 중
+      setIsBuffering(true);
+      return;
+    }
+
+    // 그 외 상태는 일시정지/종료 등으로 보고 재생 상태를 해제한다.
+    setIsPlaying(false);
+    setIsBuffering(false);
+  };
+
+  const handleYoutubeError = (event: any) => {
+    if (!(event.data === 150 || event.data === 101 || event.data === 100)) {
+      return;
+    }
+
+    setIsPlaying(false);
+    setIsBuffering(false);
+
+    if (reserveQuestions.length > 0) {
+      const nextReserve = reserveQuestions[0];
+
+      // 예비군 목록에서 방금 투입한 문제를 제거한다.
+      setReserveQuestions((prev) => prev.slice(1));
+
+      // 현재 문제를 예비군 문제로 교체해 유저 흐름을 끊지 않는다.
+      setActiveQuestions((prev) => {
+        const newActive = [...prev];
+        newActive[currentIndex] = nextReserve;
+        return newActive;
+      });
+
+      return;
+    }
+
+    showAlert({
+      title: "再生スキップ",
+      message: "予備の曲がもうありません。次の問題へスキップします",
+      type: "info",
+      onConfirm: () => {
+        closeAlert();
+        setUserInput("");
+
+        if (currentIndex + 1 < activeQuestions.length) {
+          setCurrentIndex(currentIndex + 1);
+          setTimeLeft(timeLimit);
+        } else {
+          setIsFinished(true);
+        }
+      },
+    });
+  };
 
   return (
     <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
@@ -602,230 +686,19 @@ function QuizContent() {
           />
 
           <div className="px-8 pb-8">
-            <div className="mb-6">
-              {currentQuestion.youtube_url && videoId ? (
-                <div
-                  className={`relative w-full h-72 rounded-2xl overflow-hidden bg-black ${!feedback ? "" : isCorrect ? "shadow-[0_0_12px_0px_rgba(0,140,29,1.0)]" : "shadow-[0_0_12px_0px_rgba(160,0,0,1.0)]"}`}
-                >
-                  {/* 모바일 친화적 블라인드 UI */}
-                  {!feedback && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black dark:from-zinc-900 flex flex-col items-center justify-center z-10 p-6">
-                      <motion.div
-                        className="text-6xl mb-4"
-                        animate={{ scale: [1, 1.1, 1] }}
-                        transition={{ duration: 1, repeat: Infinity }}
-                      >
-                        {audioTimeLeft <= 0 ? (
-                          <VolumeX className="w-16 h-16 text-gray-500 dark:text-zinc-600" />
-                        ) : isPlaying ? (
-                          <Volume2 className="w-16 h-16 text-sky-400 dark:text-zinc-100" />
-                        ) : (
-                          <VolumeX className="w-16 h-16 text-gray-300 dark:text-zinc-400" />
-                        )}
-                      </motion.div>
-                      <p className="text-white font-bold text-lg mb-2">
-                        {audioTimeLeft <= 0
-                          ? "再生終了"
-                          : isPlaying
-                            ? "再生中..."
-                            : "待機中"}
-                      </p>
-                      <div
-                        className={`flex items-center gap-2 ${isPlaying ? "text-sky-400 dark:text-zinc-100" : "text-zinc-400"} text-sm mb-6`}
-                      >
-                        <Music className="w-4 h-4" />
-                        <span>残り : {Math.ceil(audioTimeLeft)}秒</span>
-                      </div>
-
-                      {/* 이 버튼을 눌러야만 모바일에서 음악이 켜짐 */}
-                      <motion.button
-                        onClick={() => {
-                          if (isBuffering) return;
-
-                          if (audioTimeLeft <= 0) {
-                            ytPlayer?.seekTo(currentQuestion.start_time || 0);
-                            // DB 값이 null일 수도 있으므로 기본값을 안전하게 보정한다.
-                            const startTime = currentQuestion.start_time ?? 0;
-                            const endTime =
-                              currentQuestion.end_time ?? startTime + 3;
-
-                            setAudioTimeLeft(endTime ? endTime - startTime : 3);
-                            ytPlayer?.playVideo();
-                          } else {
-                            if (isPlaying) ytPlayer?.pauseVideo();
-                            else ytPlayer?.playVideo();
-                          }
-                        }}
-                        disabled={isBuffering}
-                        className={`backdrop-blur-sm border-2 font-bold py-3 px-8 rounded-full transition-all flex items-center gap-2 shadow-lg cursor-pointer ${
-                          audioTimeLeft <= 0
-                            ? "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40 dark:border-white dark:text-white dark:bg-white/30"
-                            : isPlaying || isBuffering
-                              ? "border-white text-white bg-white/30 hover:bg-white/50 dark:border-zinc-500 dark:text-zinc-300 dark:bg-zinc-500/30"
-                              : "border-sky-400 text-sky-300 animate-pulse bg-sky-900/40 dark:border-white dark:text-white dark:bg-white/30"
-                        }`}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        {audioTimeLeft <= 0 ? (
-                          <>
-                            <RotateCw className="w-5 h-5" />
-                            もう一度聴く
-                          </>
-                        ) : isBuffering ? ( // 버퍼링 상태일 때 렌더링될 UI
-                          <>
-                            <RefreshCcw className="w-5 h-5 animate-spin" />
-                            読み込み中...
-                          </>
-                        ) : isPlaying ? (
-                          <>
-                            <Pause className="w-5 h-5" />
-                            一時停止
-                          </>
-                        ) : (
-                          <>
-                            <Play className="w-5 h-5 fill-current" />
-                            再生する
-                          </>
-                        )}
-                      </motion.button>
-                    </div>
-                  )}
-
-                  {/*  react-youtube 플레이어 */}
-                  <YouTube
-                    key={currentQuestion.id}
-                    videoId={videoId}
-                    opts={{
-                      playerVars: {
-                        start: currentQuestion.start_time || 0,
-                        autoplay: 1, // 데스크톱용 자동재생
-                        controls: 0,
-                        disablekb: 1,
-                        rel: 0,
-                        playsinline: 1, // 모바일 전체화면 방지 필수!
-                      },
-                    }}
-                    onReady={(e) => {
-                      setYtPlayer(e.target);
-                      e.target.playVideo(); // 데스크톱은 여기서 바로 켜짐
-                    }}
-                    onStateChange={(e) => {
-                      if (e.data === 1) {
-                        // 1: 재생 중
-                        setIsPlaying(true);
-                        setIsBuffering(false); // 재생 시작되면 버퍼링 끝
-                      } else if (e.data === 3) {
-                        // 3: 버퍼링 중 (로딩)
-                        setIsBuffering(true);
-                      } else {
-                        // 그 외 (일시정지 등)
-                        setIsPlaying(false);
-                        setIsBuffering(false);
-                      }
-                    }}
-                    onError={(e) => {
-                      if (e.data === 150 || e.data === 101 || e.data === 100) {
-                        setIsPlaying(false);
-                        setIsBuffering(false);
-
-                        if (reserveQuestions.length > 0) {
-                          // [1] 예비군이 남아있을 때: 즉시 교체
-                          const nextReserve = reserveQuestions[0]; // 예비군 1번 대기
-
-                          // 예비군 명단에서 방금 투입한 곡 빼기
-                          setReserveQuestions((prev) => prev.slice(1));
-
-                          // 현재 문제를 예비군 곡으로 덮어쓰기
-                          setActiveQuestions((prev) => {
-                            const newActive = [...prev];
-                            newActive[currentIndex] = nextReserve;
-                            return newActive;
-                          });
-
-                          // 알림을 띄워도 되고, 자연스럽게 넘어가려면 알림 생략 가능
-                          // showAlert({
-                          //   title: "代替曲へ変更 🔄",
-                          //   message:
-                          //     "再生できない動画だったため、予備の曲に自動で差し替えました！",
-                          //   type: "info",
-                          // });
-                        } else {
-                          // [2] 예비군이 바닥났을 때: 어쩔 수 없이 다음 문제로 스킵
-                          showAlert({
-                            title: "再生スキップ",
-                            message:
-                              "予備の曲がもうありません。次の問題へスキップします",
-                            type: "info",
-                            onConfirm: () => {
-                              closeAlert();
-                              setUserInput("");
-                              if (currentIndex + 1 < activeQuestions.length) {
-                                setCurrentIndex(currentIndex + 1);
-                                setTimeLeft(timeLimit);
-                              } else {
-                                setIsFinished(true);
-                              }
-                            },
-                          });
-                        }
-                      }
-                    }}
-                    className={`absolute inset-0 w-full h-full ${
-                      !feedback
-                        ? "opacity-0 pointer-events-none"
-                        : "opacity-100 transition-opacity duration-500"
-                    }`}
-                    iframeClassName="w-full h-full"
-                  />
-                </div>
-              ) : feedback !== "" && currentQuestion.answer_image ? (
-                // 정답을 제출했고, 정답 이미지가 있을 때
-                <motion.div
-                  key="answer-image"
-                  className={`w-full h-72 relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 ${isCorrect ? "shadow-[0_0_12px_0px_rgba(0,140,29,1.0)]" : "shadow-[0_0_12px_0px_rgba(160,0,0,1.0)]"}`}
-                  initial={{ opacity: 0, rotateY: 90 }}
-                  animate={{ opacity: 1, rotateY: 0 }}
-                  transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
-                >
-                  <div
-                    className={`absolute top-3 left-3 text-white text-xs font-black px-3 py-1.5 rounded-lg z-10 shadow-md ${isCorrect ? "bg-green-500 dark:bg-green-800" : "bg-red-500 dark:bg-red-800"}`}
-                  >
-                    正解画像
-                  </div>
-                  <img
-                    src={currentQuestion.answer_image}
-                    alt="正解画像"
-                    className="object-contain w-full h-full"
-                  />
-                </motion.div>
-              ) : currentQuestion.image_text.startsWith("http") ? (
-                //문제가 이미지일 경우
-                <motion.div
-                  key="question-image"
-                  className="w-full h-72 relative rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-zinc-900 "
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, rotateY: -90 }}
-                >
-                  <img
-                    src={currentQuestion.image_text}
-                    alt="問題画像"
-                    className="object-contain w-full h-full"
-                  />
-                </motion.div>
-              ) : (
-                // 문제가 텍스트일 경우
-                <motion.div
-                  className="w-full h-72 bg-sky-50 rounded-2xl flex items-center justify-center border-4 border-dashed border-sky-200 dark:bg-zinc-300 dark:border-zinc-600 shadow-inner"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  whileHover={{ scale: 1.05 }}
-                >
-                  <div className="text-9xl">{currentQuestion.image_text}</div>
-                </motion.div>
-              )}
-            </div>
+            <QuestionPrompt
+              question={currentQuestion}
+              videoId={videoId}
+              feedback={feedback}
+              isCorrect={isCorrect}
+              audioTimeLeft={audioTimeLeft}
+              isPlaying={isPlaying}
+              isBuffering={isBuffering}
+              onToggleAudio={handleToggleAudio}
+              onYoutubeReady={handleYoutubeReady}
+              onYoutubeStateChange={handleYoutubeStateChange}
+              onYoutubeError={handleYoutubeError}
+            />
 
             <AnimatePresence mode="wait">
               {feedback && (
