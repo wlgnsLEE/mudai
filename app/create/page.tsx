@@ -14,12 +14,13 @@ import { supabase } from "@/lib/supabase"; // DB 연동
 import { Home, Save, Settings2 } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import { ApiError } from "@/lib/api/client";
-import { createQuiz, getQuizForEdit, updateQuiz } from "@/lib/api/quizzes";
+import { createQuiz, updateQuiz } from "@/lib/api/quizzes";
 import { cleanupStorage } from "@/lib/api/storage";
 import type { CleanupFile, QuizMutationPayload } from "@/types/api";
 import type { YoutubePreviewPlayer } from "@/features/quiz-create/types";
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
+import { useQuizImageUpload } from "@/features/quiz-create/hooks/useQuizImageUpload";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
 import { QUIZ_TAG_LIST } from "@/features/quiz-create/constants";
@@ -165,93 +166,13 @@ function CreateQuizContent() {
       return newQuestions;
     });
   };
-  // 이미지 업로드 로직 (기존 함수 바인딩 그대로 유지)
-  const handleImageUpload = async (
-    index: number,
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!userId) {
-      showAlert(
-        "ログインが必要",
-        "画像をアップロードするにはログインが必要です。",
-        "error",
-      );
-      return;
-    }
-
-    updateQuestion(index, "isUploading", true);
-    try {
-      const fileExt = file.name.split(".").pop() || "png";
-      const fileName = createStorageFileName({
-        userId,
-        prefix: "question",
-        fileExt,
-      });
-      const { error: uploadError } = await supabase.storage
-        .from("quiz-images")
-        .upload(fileName, file);
-
-      if (uploadError) throw uploadError;
-      const { data } = supabase.storage
-        .from("quiz-images")
-        .getPublicUrl(fileName);
-      pendingUploads.current.push({ bucket: "quiz-images", path: fileName });
-      updateQuestion(index, "image_text", data.publicUrl);
-    } catch (error) {
-      showAlert(
-        "アップロード失敗",
-        "画像のアップロード中にエラーが発生しました。",
-        "error",
-      );
-    } finally {
-      updateQuestion(index, "isUploading", false);
-    }
-  };
-
-  const handleAnswerImageUpload = async (
-    index: number,
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!userId) {
-      showAlert(
-        "ログインが必要",
-        "画像をアップロードするにはログインが必要です。",
-        "error",
-      );
-      return;
-    }
-    updateQuestion(index, "isAnswerUploading", true);
-    try {
-      const fileExt = file.name.split(".").pop() || "png";
-      const fileName = createStorageFileName({
-        userId,
-        prefix: "answer",
-        fileExt,
-      });
-      const { error: uploadError } = await supabase.storage
-        .from("quiz-images")
-        .upload(fileName, file);
-      if (uploadError) throw uploadError;
-      const { data } = supabase.storage
-        .from("quiz-images")
-        .getPublicUrl(fileName);
-      pendingUploads.current.push({ bucket: "quiz-images", path: fileName });
-      updateQuestion(index, "answer_image", data.publicUrl);
-    } catch (error) {
-      showAlert(
-        "アップロード失敗",
-        "正解画像のアップロード中にエラーが発生しました。",
-        "error",
-      );
-    } finally {
-      updateQuestion(index, "isAnswerUploading", false);
-    }
-  };
+  // 이미지 업로드 로직
+  const { handleImageUpload, handleAnswerImageUpload } = useQuizImageUpload({
+    userId,
+    pendingUploads,
+    updateQuestion,
+    showAlert,
+  });
 
   // 최종 제출 로직 (기존 로직 완벽 동일)
   const handleSubmit = async (e: React.FormEvent) => {
