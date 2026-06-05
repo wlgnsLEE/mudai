@@ -2,17 +2,17 @@ import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { CheckCircle, AlertCircle, Info, X } from "lucide-react";
 
-// 🚀 1. 빠져있던 설정값들(props)을 완벽하게 추가!
+// 1. 빠져있던 설정값들(props)을 완벽하게 추가!
 interface CustomAlertProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
   message: string;
   type?: "success" | "error" | "info";
-  onConfirm?: () => void; // 👈 확인 버튼을 눌렀을 때 실행될 함수
-  confirmText?: string; // 👈 확인 버튼의 글자
-  cancelText?: string; // 👈 취소 버튼의 글자
-  showCancel?: boolean; // 👈 취소 버튼을 보여줄지 말지 결정
+  onConfirm?: () => void; // 확인 버튼을 눌렀을 때 실행될 함수
+  confirmText?: string; // 확인 버튼의 글자
+  cancelText?: string; // 취소 버튼의 글자
+  showCancel?: boolean; // 취소 버튼을 보여줄지 말지 결정
 }
 
 export function CustomAlert({
@@ -21,7 +21,7 @@ export function CustomAlert({
   title,
   message,
   type = "info",
-  // 🚀 2. 기본값 세팅
+  // 2. 기본값 세팅
   onConfirm,
   confirmText = "確認", // 기본값: "확인"
   cancelText = "キャンセル", // 기본값: "취소"
@@ -39,7 +39,7 @@ export function CustomAlert({
     info: "from-blue-500 to-sky-500",
   };
 
-  // 🚀 3. 확인 버튼을 눌렀을 때의 동작 정의
+  // 3. 확인 버튼을 눌렀을 때의 동작 정의
   const handleConfirm = () => {
     if (onConfirm) {
       onConfirm(); // 전달받은 함수가 있으면 실행 (예: 삭제 로직, 페이지 이동)
@@ -62,7 +62,7 @@ export function CustomAlert({
 
           {/* Modal Card */}
           <motion.div
-            className="relative bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden z-10 dark:bg-zinc-900"
+            className="relative bg-white w-full max-w-sm sm:max-w-md rounded-3xl shadow-2xl overflow-hidden z-10 dark:bg-zinc-900"
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -91,7 +91,7 @@ export function CustomAlert({
 
               {/* Action Buttons */}
               <div className="flex gap-3">
-                {/* 🚀 4. showCancel이 true일 때만 취소 버튼 등장 */}
+                {/* 4. showCancel이 true일 때만 취소 버튼 등장 */}
                 {showCancel && (
                   <motion.button
                     onClick={onClose}

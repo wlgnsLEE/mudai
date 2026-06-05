@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, Suspense, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  Suspense,
+  useRef,
+  useCallback,
+} from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
@@ -12,6 +18,7 @@ import { createQuiz, getQuizForEdit, updateQuiz } from "@/lib/api/quizzes";
 import { cleanupStorage } from "@/lib/api/storage";
 import type { CleanupFile, QuizMutationPayload } from "@/types/api";
 import type { YoutubePreviewPlayer } from "@/features/quiz-create/types";
+import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
@@ -71,16 +78,21 @@ function CreateQuizContent() {
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
 
-  const closeAlert = () =>
+  const closeAlert = useCallback(() => {
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
-  const showAlert = (
-    title: string,
-    message: string,
-    type: "success" | "error" | "info",
-    onConfirm = closeAlert,
-  ) => {
-    setAlertConfig({ isOpen: true, title, message, type, onConfirm });
-  };
+  }, []);
+
+  const showAlert = useCallback(
+    (
+      title: string,
+      message: string,
+      type: "success" | "error" | "info",
+      onConfirm = closeAlert,
+    ) => {
+      setAlertConfig({ isOpen: true, title, message, type, onConfirm });
+    },
+    [closeAlert],
+  );
 
   const toggleTag = (tag: string) => {
     if (selectedTags.includes(tag))
@@ -101,165 +113,23 @@ function CreateQuizContent() {
     setVideoDuration(0);
   }, [editingQuestionIndex]);
 
-  // 모바일 및 접근 권한 체크 (기존 그대로 병합 유지)
-  useEffect(() => {
-    const checkAccess = async () => {
-      const isWidthMobile = window.innerWidth < 512;
-      const isUserAgentMobile = /iPhone|iPad|iPod|Android/i.test(
-        navigator.userAgent,
-      );
-
-      if (isWidthMobile || isUserAgentMobile) {
-        showAlert(
-          "モバイルではご利用いただけません。",
-          "クイズの作成はPCで可能です！",
-          "info",
-          () => {
-            closeAlert();
-            router.push("/");
-          },
-        );
-        return;
-      }
-
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (!session) {
-        showAlert(
-          "ログインが必要",
-          "クイズを作るにはログインが必要です。",
-          "info",
-          () => {
-            closeAlert();
-            router.push("/login");
-          },
-        );
-      } else {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("nickname")
-          .eq("id", session.user.id)
-          .single();
-        if (profile && profile.nickname) setAuthor(profile.nickname);
-        else {
-          showAlert(
-            "エラー",
-            "サーバとの通信中にエラーが発生しました",
-            "error",
-            () => {
-              closeAlert();
-              router.push("../");
-            },
-          );
-        }
-        accessTokenRef.current = session.access_token;
-        setUserId(session.user.id);
-        setIsCheckingAuth(false);
-      }
-    };
-    checkAccess();
-  }, [router]);
-
-  // 수정 모드 데이터 불러오기 (기존 로직 완벽 보존)
-  useEffect(() => {
-    if (!editId) return;
-
-    const fetchQuizData = async () => {
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!session) {
-          showAlert(
-            "ログインが必要",
-            "クイズを編集するにはログインが必要です。",
-            "info",
-            () => {
-              closeAlert();
-              router.push("/login");
-            },
-          );
-          return;
-        }
-
-        // 수정용 상세 API는 공개/비공개와 관계없이 작성자만 접근 가능하다.
-        const result = await getQuizForEdit(editId, session.access_token);
-
-        if (result.status === "success") {
-          const { quiz, questions: qData } = result;
-
-          if (quiz.user_id !== session.user.id) {
-            showAlert(
-              "アクセスできません",
-              "このクイズを編集する権限がありません。",
-              "error",
-              () => {
-                closeAlert();
-                router.push("/my-quizzes");
-              },
-            );
-            return;
-          }
-
-          setTitle(quiz.title);
-          setType(quiz.type);
-          setDescription(quiz.description || "");
-          setSelectedTags(quiz.tags || []);
-          setThumbnailPreview(quiz.thumbnail_url || "");
-          setIsPublic(quiz.is_public ?? true);
-
-          setQuestions(
-            qData.map((q: any) => ({
-              ...q,
-              isUploading: false,
-              isAnswerUploading: false,
-            })),
-          );
-        }
-      } catch (error) {
-        console.error("データ読み込みエラー:", error);
-
-        if (error instanceof ApiError && error.status === 403) {
-          showAlert(
-            "アクセスできません",
-            "このクイズを編集する権限がありません。",
-            "error",
-            () => {
-              closeAlert();
-              router.push("/my-quizzes");
-            },
-          );
-          return;
-        }
-
-        if (error instanceof ApiError && error.status === 404) {
-          showAlert(
-            "見つかりません",
-            "クイズが見つかりませんでした。",
-            "error",
-            () => {
-              closeAlert();
-              router.push("/my-quizzes");
-            },
-          );
-          return;
-        }
-
-        showAlert(
-          "エラー",
-          "クイズ情報の読み込みに失敗しました。",
-          "error",
-          () => {
-            closeAlert();
-            router.push("/my-quizzes");
-          },
-        );
-      }
-    };
-    fetchQuizData();
-  }, [editId]);
+  useCreateQuizBootstrap({
+    editId,
+    router,
+    closeAlert,
+    showAlert,
+    accessTokenRef,
+    setIsCheckingAuth,
+    setAuthor,
+    setUserId,
+    setTitle,
+    setType,
+    setDescription,
+    setSelectedTags,
+    setThumbnailPreview,
+    setIsPublic,
+    setQuestions,
+  });
 
   // 문제 추가 버튼 클릭 시 -> 새 데이터 밀어넣고 해당 모달 즉시 열기
   const handleAddNewQuestion = () => {
