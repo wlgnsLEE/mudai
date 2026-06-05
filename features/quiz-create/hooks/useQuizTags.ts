@@ -1,14 +1,6 @@
 import { useCallback, useState } from "react";
 import { QUIZ_TAG_LIST } from "../constants";
-
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (
-  title: string,
-  message: string,
-  type: AlertType,
-  onConfirm?: () => void,
-) => void;
+import { ShowAlert } from "../types";
 
 type UseQuizTagsParams = {
   showAlert: ShowAlert;

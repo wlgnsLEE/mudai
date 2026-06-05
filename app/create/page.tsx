@@ -4,6 +4,7 @@ import React, { useState, Suspense, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CustomAlert } from "@/components/custom_alert";
 import type { CleanupFile } from "@/types/api";
+import type { AlertType } from "@/features/quiz-create/types";
 
 // 각종 hook들
 import { useCreateQuizBootstrap } from "@/features/quiz-create/hooks/useCreateQuizBootstrap";
@@ -44,7 +45,7 @@ function CreateQuizContent() {
     isOpen: false,
     title: "",
     message: "",
-    type: "info" as "success" | "error" | "info",
+    type: "info" as AlertType,
     onConfirm: () => {},
   });
 
@@ -59,7 +60,7 @@ function CreateQuizContent() {
     (
       title: string,
       message: string,
-      type: "success" | "error" | "info",
+      type: AlertType,
       onConfirm = closeAlert,
     ) => {
       setAlertConfig({ isOpen: true, title, message, type, onConfirm });

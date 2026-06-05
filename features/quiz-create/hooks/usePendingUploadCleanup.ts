@@ -1,11 +1,11 @@
 import { useEffect } from "react";
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 import { cleanupStorage } from "@/lib/api/storage";
 import type { CleanupFile } from "@/types/api";
 
 type UsePendingUploadCleanupParams = {
-  pendingUploads: MutableRefObject<CleanupFile[]>;
-  accessTokenRef: MutableRefObject<string | null>;
+  pendingUploads: RefObject<CleanupFile[]>;
+  accessTokenRef: RefObject<string | null>;
 };
 
 export const usePendingUploadCleanup = ({

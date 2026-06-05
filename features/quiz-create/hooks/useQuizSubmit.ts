@@ -1,20 +1,11 @@
 import { useCallback } from "react";
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 import { supabase } from "@/lib/supabase";
 import { ApiError } from "@/lib/api/client";
 import { createQuiz, updateQuiz } from "@/lib/api/quizzes";
 import type { CleanupFile, QuizMutationPayload } from "@/types/api";
-import type { CreateQuestion } from "../types";
+import type { CreateQuestion, ShowAlert } from "../types";
 import { toSecondsNumber } from "../utils";
-
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (
-  title: string,
-  message: string,
-  type: AlertType,
-  onConfirm?: () => void,
-) => void;
 
 type UseQuizSubmitParams = {
   editId: string | null;
@@ -28,8 +19,8 @@ type UseQuizSubmitParams = {
   isPublic: boolean;
   questions: CreateQuestion[];
 
-  accessTokenRef: MutableRefObject<string | null>;
-  pendingUploads: MutableRefObject<CleanupFile[]>;
+  accessTokenRef: RefObject<string | null>;
+  pendingUploads: RefObject<CleanupFile[]>;
 
   setIsSubmitting: (value: boolean) => void;
   buildThumbnailUrl: () => Promise<string>;

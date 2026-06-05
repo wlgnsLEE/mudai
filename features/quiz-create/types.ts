@@ -40,3 +40,12 @@ export type YoutubePreviewPlayer = {
   getCurrentTime: () => number;
   getDuration: () => number;
 };
+
+export type AlertType = "success" | "error" | "info";
+
+export type ShowAlert = (
+  title: string,
+  message: string,
+  type: AlertType,
+  onConfirm?: () => void,
+) => void;

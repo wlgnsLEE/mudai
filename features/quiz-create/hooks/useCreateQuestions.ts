@@ -1,15 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { YoutubePreviewPlayer } from "../types";
-import { createEmptyQuestion, type CreateQuestion } from "../types";
-
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (
-  title: string,
-  message: string,
-  type: AlertType,
-  onConfirm?: () => void,
-) => void;
+import { createEmptyQuestion, ShowAlert, type CreateQuestion } from "../types";
 
 type UseCreateQuestionsParams = {
   showAlert: ShowAlert;

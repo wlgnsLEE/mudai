@@ -1,18 +1,10 @@
 import { useEffect } from "react";
+import type { RefObject } from "react";
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { supabase } from "@/lib/supabase";
 import { ApiError } from "@/lib/api/client";
 import { getQuizForEdit } from "@/lib/api/quizzes";
-import type { CreateQuestion } from "../types";
-
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (
-  title: string,
-  message: string,
-  type: AlertType,
-  onConfirm?: () => void,
-) => void;
+import type { CreateQuestion, ShowAlert } from "../types";
 
 type UseCreateQuizBootstrapParams = {
   editId: string | null;
@@ -20,7 +12,7 @@ type UseCreateQuizBootstrapParams = {
   closeAlert: () => void;
   showAlert: ShowAlert;
 
-  accessTokenRef: React.MutableRefObject<string | null>;
+  accessTokenRef: RefObject<string | null>;
 
   setIsCheckingAuth: (value: boolean) => void;
   setAuthor: (value: string) => void;

@@ -1,22 +1,13 @@
 import { useCallback } from "react";
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 import { supabase } from "@/lib/supabase";
 import type { CleanupFile } from "@/types/api";
-import type { UpdateQuestion } from "../types";
+import type { UpdateQuestion, ShowAlert } from "../types";
 import { createStorageFileName } from "../utils";
-
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (
-  title: string,
-  message: string,
-  type: AlertType,
-  onConfirm?: () => void,
-) => void;
 
 type UseQuizImageUploadParams = {
   userId: string | null;
-  pendingUploads: MutableRefObject<CleanupFile[]>;
+  pendingUploads: RefObject<CleanupFile[]>;
   updateQuestion: UpdateQuestion;
   showAlert: ShowAlert;
 };
