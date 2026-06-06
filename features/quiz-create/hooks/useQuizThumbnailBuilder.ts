@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 import { supabase } from "@/lib/supabase";
 import type { CleanupFile } from "@/types/api";
 import type { CreateQuestion } from "../types";
@@ -11,7 +11,7 @@ type UseQuizThumbnailBuilderParams = {
   thumbnailFile: File | null;
   thumbnailPreview: string;
   questions: CreateQuestion[];
-  pendingUploads: MutableRefObject<CleanupFile[]>;
+  pendingUploads: RefObject<CleanupFile[]>;
 };
 
 const isExistingStoredThumbnail = (thumbnailPreview: string) => {

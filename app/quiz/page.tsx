@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, Suspense, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  Suspense,
+  useRef,
+  useCallback,
+} from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -11,6 +17,11 @@ import { ApiError } from "@/lib/api/client";
 import { getQuizDetail, recordQuizPlay } from "@/lib/api/quizzes";
 import { normalizeText } from "@/lib/api/normalize";
 import type { Question as ApiQuestion, Quiz } from "@/types/api";
+
+import type { QuizAlertOptions } from "@/features/quiz-play/types";
+
+// 각종 hook들
+import { useQuizLoader } from "@/features/quiz-play/hooks/useQuizLoader";
 
 // 페이지 컴포넌트들
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
@@ -68,25 +79,39 @@ function QuizContent() {
     onConfirm: () => {},
   });
 
-  const closeAlert = () =>
+  const closeAlert = useCallback(() => {
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+  }, []);
 
-  const showAlert = (options: {
-    title: string;
-    message: string;
-    type?: "success" | "error" | "info";
-    showCancel?: boolean;
-    onConfirm?: () => void;
-  }) => {
-    setAlertConfig({
-      isOpen: true,
-      title: options.title,
-      message: options.message,
-      type: options.type || "info",
-      showCancel: options.showCancel || false,
-      onConfirm: options.onConfirm || closeAlert,
-    });
-  };
+  const showAlert = useCallback(
+    (options: QuizAlertOptions) => {
+      setAlertConfig({
+        isOpen: true,
+        title: options.title,
+        message: options.message,
+        type: options.type || "info",
+        showCancel: options.showCancel || false,
+        onConfirm: options.onConfirm || closeAlert,
+      });
+    },
+    [closeAlert],
+  );
+
+  const renderCustomAlert = () => (
+    <CustomAlert
+      isOpen={alertConfig.isOpen}
+      onClose={closeAlert}
+      title={alertConfig.title}
+      message={alertConfig.message}
+      type={alertConfig.type}
+      showCancel={alertConfig.showCancel}
+      onConfirm={alertConfig.onConfirm}
+    />
+  );
+
+  const handleNavigateToList = useCallback(() => {
+    router.push("/list");
+  }, [router]);
 
   // 퀴즈를 끝까지 완료했을 때 플레이 수 증가 로직
   useEffect(() => {
@@ -120,118 +145,21 @@ function QuizContent() {
     recordPlay();
   }, [isFinished, quiz, mode]);
 
-  useEffect(() => {
-    const fetchQuestions = async () => {
-      if (mode === "quickstart") {
-        const storedQuiz = sessionStorage.getItem("quickStartQuiz");
-        const storedQuestions = sessionStorage.getItem("quickStartQuestions");
-
-        if (storedQuiz && storedQuestions) {
-          const parsedQuiz = JSON.parse(storedQuiz);
-          const parsedQuestions = JSON.parse(storedQuestions);
-
-          setQuiz(parsedQuiz);
-          setQuestions(parsedQuestions);
-
-          const shuffledQuestions = [...parsedQuestions].sort(
-            () => 0.5 - Math.random(),
-          );
-
-          const targetCount = parsedQuiz.questionCount || 10;
-          const selected = shuffledQuestions.slice(0, targetCount);
-          const reserve = shuffledQuestions.slice(targetCount);
-
-          setActiveQuestions(selected);
-          setReserveQuestions(reserve); // 퀵스타트 예비군 배정
-
-          //setActiveQuestions(shuffledQuestions);
-          setTimeLimit(parsedQuiz.timeLimit || 0);
-          setIsReady(true);
-          setCountdown(3);
-        } else {
-          showAlert({
-            title: "エラー",
-            message: "クイックスタートのデータが見つかりません。",
-            type: "error",
-            showCancel: false,
-            onConfirm: () => router.push("/list"),
-          });
-        }
-        setIsLoading(false);
-        return;
-      }
-
-      if (!quizId) {
-        setIsLoading(false);
-        showAlert({
-          title: "エラー",
-          message: "クイズIDが見つかりません。",
-          type: "error",
-          onConfirm: () => router.push("/list"),
-        });
-        return;
-      }
-
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        // 비공개 퀴즈의 작성자 테스트 플레이를 허용하기 위해,
-        // 세션이 있으면 token을 함께 보내고 없으면 공개 퀴즈 조회로 처리한다.
-        const result = await getQuizDetail(
-          quizId,
-          session?.access_token ?? null,
-        );
-
-        const { quiz: quizData, questions: questionsData } = result;
-
-        // 퀴즈 정보 설정
-        setQuiz(quizData);
-
-        if (quizData.type === "動画" || quizData.type === "文字だけ") {
-          setTimeLimit(0);
-        }
-
-        // 문제 정보 설정
-        setQuestions(questionsData);
-        setSelectedCount(questionsData.length);
-      } catch (error) {
-        console.error("문제 로딩 에러:", error);
-
-        if (error instanceof ApiError && error.status === 403) {
-          showAlert({
-            title: "アクセスできません",
-            message: "このクイズは非公開です。",
-            type: "error",
-            onConfirm: () => router.push("/list"),
-          });
-          return;
-        }
-
-        if (error instanceof ApiError && error.status === 404) {
-          showAlert({
-            title: "見つかりません",
-            message: "クイズが見つかりませんでした。",
-            type: "error",
-            onConfirm: () => router.push("/list"),
-          });
-          return;
-        }
-
-        showAlert({
-          title: "エラー",
-          message: "クイズを読み込めませんでした。",
-          type: "error",
-          onConfirm: () => router.push("/list"),
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchQuestions();
-  }, [quizId, mode, router]);
+  useQuizLoader({
+    quizId,
+    mode,
+    showAlert,
+    onNavigateToList: handleNavigateToList,
+    setQuiz,
+    setQuestions,
+    setActiveQuestions,
+    setReserveQuestions,
+    setSelectedCount,
+    setTimeLimit,
+    setIsReady,
+    setCountdown,
+    setIsLoading,
+  });
 
   // 카운트다운 로직
   useEffect(() => {
@@ -483,6 +411,17 @@ function QuizContent() {
     return (
       <div className="min-h-screen bg-gradient-back flex items-center justify-center">
         <Loader type="loading" message_main="問題を読み込んでいます...." />
+        {renderCustomAlert()}
+      </div>
+    );
+  }
+
+  // 로딩 실패/권한 없음/quizId 누락 등으로 alert가 열린 경우를 감지해서
+  // questions.length === 0블록보다 alert를 먼저 보여줌
+  if (alertConfig.isOpen) {
+    return (
+      <div className="min-h-screen bg-gradient-back flex items-center justify-center">
+        {renderCustomAlert()}
       </div>
     );
   }
@@ -706,15 +645,7 @@ function QuizContent() {
           </div>
         </motion.div>
       </div>
-      <CustomAlert
-        isOpen={alertConfig.isOpen}
-        onClose={closeAlert}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        type={alertConfig.type}
-        showCancel={alertConfig.showCancel}
-        onConfirm={alertConfig.onConfirm}
-      />
+      {renderCustomAlert()}
     </div>
   );
 }

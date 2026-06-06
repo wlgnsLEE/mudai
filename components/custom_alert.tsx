@@ -21,7 +21,6 @@ export function CustomAlert({
   title,
   message,
   type = "info",
-  // 2. 기본값 세팅
   onConfirm,
   confirmText = "確認", // 기본값: "확인"
   cancelText = "キャンセル", // 기본값: "취소"
