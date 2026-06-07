@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, Suspense, useCallback } from "react";
+import { useState, Suspense, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
@@ -9,6 +9,7 @@ import type { Question as ApiQuestion, Quiz } from "@/types/api";
 
 import type {
   QuizAlertOptions,
+  QuizAlertType,
   YoutubeQuizPlayer,
 } from "@/features/quiz-play/types";
 
@@ -72,7 +73,7 @@ function QuizContent() {
     isOpen: false,
     title: "",
     message: "",
-    type: "info" as "success" | "error" | "info",
+    type: "info" as QuizAlertType,
     showCancel: false,
     onConfirm: () => {},
   });
@@ -267,7 +268,7 @@ function QuizContent() {
         questions={questions}
         selectedCount={selectedCount}
         timeLimit={timeLimit}
-        onBackToList={() => router.push("/list")}
+        onBackToList={handleNavigateToList}
         onSelectedCountChange={setSelectedCount}
         onTimeLimitChange={setTimeLimit}
         onStartQuiz={handleStartQuiz}
