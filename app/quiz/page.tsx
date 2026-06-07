@@ -26,6 +26,7 @@ import { useQuizLoader } from "@/features/quiz-play/hooks/useQuizLoader";
 import { useQuizTimer } from "@/features/quiz-play/hooks/useQuizTimer";
 import { useYoutubeAudioTimer } from "@/features/quiz-play/hooks/useYoutubeAudioTimer";
 import { useAnswerChecker } from "@/features/quiz-play/hooks/useAnswerChecker";
+import { useQuizSessionControls } from "@/features/quiz-play/hooks/useQuizSessionControls";
 
 // 페이지 컴포넌트들
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
@@ -215,34 +216,24 @@ function QuizContent() {
       setIsCheckingAnswer,
     });
 
-  const handleStartQuiz = () => {
-    const shuffled = [...questions].sort(() => 0.5 - Math.random());
-    const selected = shuffled.slice(0, selectedCount);
-
-    // 추후에 유저가 직접 만든 퀴즈(유튜브 재생 퀴즈)에도 적용시키고 싶을 시 아래 주석 참고
-
-    // const selected = shuffled.slice(0, selectedCount); // 실전 투입
-    // const reserve = shuffled.slice(selectedCount);     //  선택받지 못한 나머지는 예비군으로!
-
-    // setActiveQuestions(selected);
-    // setReserveQuestions(reserve);
-
-    setActiveQuestions(selected);
-    setIsReady(true);
-    setCountdown(3);
-  };
-
-  const restartQuiz = () => {
-    mode === "quickstart" ? setCountdown(3) : setIsReady(false);
-    setCurrentIndex(0);
-    setCombo(0);
-    setMaxCombo(0);
-    setScore(0);
-    setIsFinished(false);
-    setUserInput("");
-    setFeedback("");
-    setIsCorrect(false);
-  };
+  const { handleStartQuiz, restartQuiz } = useQuizSessionControls({
+    mode,
+    questions,
+    selectedCount,
+    setActiveQuestions,
+    setIsReady,
+    setCountdown,
+    setCurrentIndex,
+    setCombo,
+    setMaxCombo,
+    setScore,
+    setIsFinished,
+    setUserInput,
+    setFeedback,
+    setIsCorrect,
+    setIsPlaying,
+    setIsBuffering,
+  });
 
   // 퀴즈 데이터 로징 중일 때
   if (isLoading) {
