@@ -10,6 +10,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { Question } from "@/types/api";
+import type { YoutubePlayerEvent } from "@/features/quiz-play/types";
 
 type QuestionPromptProps = {
   question: Question;
@@ -22,9 +23,9 @@ type QuestionPromptProps = {
   isBuffering: boolean;
 
   onToggleAudio: () => void;
-  onYoutubeReady: (event: any) => void;
-  onYoutubeStateChange: (event: any) => void;
-  onYoutubeError: (event: any) => void;
+  onYoutubeReady: (event: YoutubePlayerEvent) => void;
+  onYoutubeStateChange: (event: YoutubePlayerEvent) => void;
+  onYoutubeError: (event: YoutubePlayerEvent) => void;
 };
 
 export const QuestionPrompt = ({

@@ -27,6 +27,7 @@ import { useQuizTimer } from "@/features/quiz-play/hooks/useQuizTimer";
 import { useYoutubeAudioTimer } from "@/features/quiz-play/hooks/useYoutubeAudioTimer";
 import { useAnswerChecker } from "@/features/quiz-play/hooks/useAnswerChecker";
 import { useQuizSessionControls } from "@/features/quiz-play/hooks/useQuizSessionControls";
+import { useYoutubeQuestionPlayer } from "@/features/quiz-play/hooks/useYoutubeQuestionPlayer";
 
 // 페이지 컴포넌트들
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
@@ -235,6 +236,38 @@ function QuizContent() {
     setIsBuffering,
   });
 
+  const currentQuestion = activeQuestions[currentIndex] ?? null;
+
+  const {
+    videoId,
+    handleToggleAudio,
+    handleYoutubeReady,
+    handleYoutubeStateChange,
+    handleYoutubeError,
+  } = useYoutubeQuestionPlayer({
+    currentQuestion,
+    currentIndex,
+    activeQuestions,
+    reserveQuestions,
+    timeLimit,
+    audioTimeLeft,
+    isPlaying,
+    isBuffering,
+    ytPlayer,
+    showAlert,
+    closeAlert,
+    setYtPlayer,
+    setIsPlaying,
+    setIsBuffering,
+    setAudioTimeLeft,
+    setReserveQuestions,
+    setActiveQuestions,
+    setUserInput,
+    setCurrentIndex,
+    setTimeLeft,
+    setIsFinished,
+  });
+
   // 퀴즈 데이터 로징 중일 때
   if (isLoading) {
     return (
@@ -312,105 +345,16 @@ function QuizContent() {
     );
   }
 
-  const currentQuestion = activeQuestions[currentIndex];
+  if (!currentQuestion) {
+    return (
+      <div className="min-h-screen bg-gradient-back flex items-center justify-center">
+        <Loader type="loading" message_main="問題を準備しています...." />
+        {renderCustomAlert()}
+      </div>
+    );
+  }
+
   const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
-
-  // 유튜브 Video ID 파싱
-  const videoId = currentQuestion.youtube_url?.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/,
-  )?.[1];
-
-  const handleToggleAudio = () => {
-    if (isBuffering) return;
-
-    if (audioTimeLeft <= 0) {
-      ytPlayer?.seekTo(currentQuestion.start_time || 0);
-
-      // DB 값이 null일 수도 있으므로 기본값을 안전하게 보정한다.
-      const startTime = currentQuestion.start_time ?? 0;
-      const endTime = currentQuestion.end_time ?? startTime + 3;
-
-      setAudioTimeLeft(endTime ? endTime - startTime : 3);
-      ytPlayer?.playVideo();
-      return;
-    }
-
-    if (isPlaying) {
-      ytPlayer?.pauseVideo();
-    } else {
-      ytPlayer?.playVideo();
-    }
-  };
-
-  const handleYoutubeReady = (event: any) => {
-    const player = event.target as YoutubeQuizPlayer;
-
-    setYtPlayer(player);
-
-    // 데스크톱에서는 onReady에서 바로 재생을 시도한다.
-    player.playVideo();
-  };
-
-  const handleYoutubeStateChange = (event: any) => {
-    if (event.data === 1) {
-      // 1: 재생 중
-      setIsPlaying(true);
-      setIsBuffering(false);
-      return;
-    }
-
-    if (event.data === 3) {
-      // 3: 버퍼링 중
-      setIsBuffering(true);
-      return;
-    }
-
-    // 그 외 상태는 일시정지/종료 등으로 보고 재생 상태를 해제한다.
-    setIsPlaying(false);
-    setIsBuffering(false);
-  };
-
-  const handleYoutubeError = (event: any) => {
-    if (!(event.data === 150 || event.data === 101 || event.data === 100)) {
-      return;
-    }
-
-    setIsPlaying(false);
-    setIsBuffering(false);
-
-    if (reserveQuestions.length > 0) {
-      const nextReserve = reserveQuestions[0];
-
-      // 예비군 목록에서 방금 투입한 문제를 제거한다.
-      setReserveQuestions((prev) => prev.slice(1));
-
-      // 현재 문제를 예비군 문제로 교체해 유저 흐름을 끊지 않는다.
-      setActiveQuestions((prev) => {
-        const newActive = [...prev];
-        newActive[currentIndex] = nextReserve;
-        return newActive;
-      });
-
-      return;
-    }
-
-    showAlert({
-      title: "再生スキップ",
-      message: "予備の曲がもうありません。次の問題へスキップします",
-      type: "info",
-      onConfirm: () => {
-        closeAlert();
-        setUserInput("");
-
-        if (currentIndex + 1 < activeQuestions.length) {
-          setCurrentIndex(currentIndex + 1);
-          setTimeLeft(timeLimit);
-        } else {
-          setIsFinished(true);
-        }
-      },
-    });
-  };
 
   return (
     <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">

@@ -15,3 +15,8 @@ export type YoutubeQuizPlayer = {
   pauseVideo: () => void;
   seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
 };
+
+export type YoutubePlayerEvent = {
+  data: number;
+  target: YoutubeQuizPlayer;
+};
