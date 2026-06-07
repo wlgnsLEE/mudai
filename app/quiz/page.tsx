@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, Suspense, useCallback } from "react";
-import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
@@ -23,6 +22,7 @@ import { useYoutubeQuestionPlayer } from "@/features/quiz-play/hooks/useYoutubeQ
 import { useRecordQuizPlay } from "@/features/quiz-play/hooks/useRecordQuizPlay";
 
 // 페이지 컴포넌트들
+import { EmptyQuestionsScreen } from "@/features/quiz-play/components/EmptyQuestionsScreen";
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
 import { CountdownScreen } from "@/features/quiz-play/components/CountdownScreen";
 import { QuizResultScreen } from "@/features/quiz-play/components/QuizResultScreen";
@@ -256,26 +256,7 @@ function QuizContent() {
 
   // 퀴즈에 접근했는데, 문제가 하나도 없을 때
   if (questions.length === 0) {
-    return (
-      <div className="min-h-screen bg-gradient-back flex items-center justify-center p-4">
-        <motion.div
-          className="bg-white/95 border border-white/50 dark:bg-zinc-700 dark:border-zinc-600 backdrop-blur-xl p-12 pb-6 rounded-3xl shadow-2xl text-center max-w-md"
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-        >
-          <div className="text-6xl mb-4">🥲</div>
-          <h2 className="text-2xl font-black text-gray-800 dark:text-zinc-200 mb-8">
-            まだ問題がありません
-          </h2>
-          <Link
-            href="/list"
-            className="inline-block bg-gradient-to-r from-cyan-600 to-sky-600 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 font-bold py-3 px-10 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110"
-          >
-            一覧に戻る
-          </Link>
-        </motion.div>
-      </div>
-    );
+    return <EmptyQuestionsScreen />;
   }
 
   // 퀴즈 설정 모달 출력
