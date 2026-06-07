@@ -1,19 +1,11 @@
 "use client";
 
-import React, {
-  useState,
-  useEffect,
-  Suspense,
-  useRef,
-  useCallback,
-} from "react";
+import React, { useState, Suspense, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
-import { supabase } from "@/lib/supabase";
-import { recordQuizPlay } from "@/lib/api/quizzes";
 import type { Question as ApiQuestion, Quiz } from "@/types/api";
 
 import type {
@@ -28,6 +20,7 @@ import { useYoutubeAudioTimer } from "@/features/quiz-play/hooks/useYoutubeAudio
 import { useAnswerChecker } from "@/features/quiz-play/hooks/useAnswerChecker";
 import { useQuizSessionControls } from "@/features/quiz-play/hooks/useQuizSessionControls";
 import { useYoutubeQuestionPlayer } from "@/features/quiz-play/hooks/useYoutubeQuestionPlayer";
+import { useRecordQuizPlay } from "@/features/quiz-play/hooks/useRecordQuizPlay";
 
 // 페이지 컴포넌트들
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
@@ -69,7 +62,6 @@ function QuizContent() {
   const [reserveQuestions, setReserveQuestions] = useState<Question[]>([]);
 
   const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
-  const hasRecordedPlay = useRef(false);
 
   // 유튜브 조종을 위한 상태들
   const [ytPlayer, setYtPlayer] = useState<YoutubeQuizPlayer | null>(null);
@@ -119,37 +111,11 @@ function QuizContent() {
     router.push("/list");
   }, [router]);
 
-  // 퀴즈를 끝까지 완료했을 때 플레이 수 증가 로직
-  useEffect(() => {
-    // quickstart는 DB에 저장된 퀴즈가 아니므로 play count를 올리지 않는다.
-    if (!isFinished || !quiz || mode === "quickstart") {
-      return;
-    }
-
-    // 같은 플레이 세션에서 중복 증가를 막기 위한 잠금
-    // 일단 지금은 같은 플레이 세션에서의 중복 증가를 허용함
-    // hasRecordedPlay.current = true;
-
-    const recordPlay = async () => {
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        const currentUserId = session?.user?.id;
-
-        // 작성자 본인이 테스트 플레이한 경우에는 조회수를 올리지 않는다.
-        if (currentUserId !== quiz.user_id) {
-          await recordQuizPlay(quiz.id);
-        }
-      } catch (error) {
-        // 플레이 수 기록 실패는 퀴즈 진행 자체를 막을 정도의 치명 오류는 아니므로 로그만 남긴다.
-        console.error("プレイ回数エラー:", error);
-      }
-    };
-
-    recordPlay();
-  }, [isFinished, quiz, mode]);
+  useRecordQuizPlay({
+    isFinished,
+    quiz,
+    mode,
+  });
 
   useQuizLoader({
     quizId,
