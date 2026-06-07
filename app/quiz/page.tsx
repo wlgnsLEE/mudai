@@ -13,8 +13,7 @@ import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
 import { supabase } from "@/lib/supabase";
-import { ApiError } from "@/lib/api/client";
-import { getQuizDetail, recordQuizPlay } from "@/lib/api/quizzes";
+import { recordQuizPlay } from "@/lib/api/quizzes";
 import { normalizeText } from "@/lib/api/normalize";
 import type { Question as ApiQuestion, Quiz } from "@/types/api";
 
@@ -22,6 +21,7 @@ import type { QuizAlertOptions } from "@/features/quiz-play/types";
 
 // 각종 hook들
 import { useQuizLoader } from "@/features/quiz-play/hooks/useQuizLoader";
+import { useQuizTimer } from "@/features/quiz-play/hooks/useQuizTimer";
 
 // 페이지 컴포넌트들
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
@@ -161,55 +161,22 @@ function QuizContent() {
     setIsLoading,
   });
 
-  // 카운트다운 로직
-  useEffect(() => {
-    if (countdown === null || countdown <= 0) {
-      if (countdown === 0) {
-        setCountdown(null);
-        setTimeLeft(timeLimit);
-      }
-      return;
-    }
-    const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [countdown, timeLimit]);
-
-  // 전체 타이머 로직
-  useEffect(() => {
-    if (
-      !isReady ||
-      isFinished ||
-      timeLimit === 0 ||
-      feedback !== "" ||
-      countdown !== null ||
-      alertConfig.isOpen
-    )
-      return;
-
-    if (timeLeft < 0) {
-      setFeedback(
-        `時間切れ！正解は「${activeQuestions[currentIndex].answer}」⏳`,
-      );
-      setIsCorrect(false);
-      setCombo(0);
-      return;
-    }
-
-    const timerId = setInterval(() => {
-      setTimeLeft((prev) => prev - 0.1);
-    }, 100);
-
-    return () => clearInterval(timerId);
-  }, [
+  useQuizTimer({
+    countdown,
+    timeLimit,
+    timeLeft,
     isReady,
     isFinished,
-    timeLimit,
     feedback,
-    timeLeft,
+    isAlertOpen: alertConfig.isOpen,
     currentIndex,
     activeQuestions,
-    alertConfig.isOpen,
-  ]);
+    setCountdown,
+    setTimeLeft,
+    setFeedback,
+    setIsCorrect,
+    setCombo,
+  });
 
   // 문제 넘어갈 때 음악 타이머 최대치로 리셋
   useEffect(() => {
