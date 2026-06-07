@@ -14,7 +14,6 @@ import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
 import { supabase } from "@/lib/supabase";
 import { recordQuizPlay } from "@/lib/api/quizzes";
-import { normalizeText } from "@/lib/api/normalize";
 import type { Question as ApiQuestion, Quiz } from "@/types/api";
 
 import type {
@@ -26,6 +25,7 @@ import type {
 import { useQuizLoader } from "@/features/quiz-play/hooks/useQuizLoader";
 import { useQuizTimer } from "@/features/quiz-play/hooks/useQuizTimer";
 import { useYoutubeAudioTimer } from "@/features/quiz-play/hooks/useYoutubeAudioTimer";
+import { useAnswerChecker } from "@/features/quiz-play/hooks/useAnswerChecker";
 
 // 페이지 컴포넌트들
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
@@ -196,115 +196,24 @@ function QuizContent() {
     setYtPlayer,
   });
 
-  const normalizeAnswer = (str: string) => {
-    if (!str) return "";
-    const katakanaStr = str.replace(/[\u3041-\u3096]/g, (match) =>
-      String.fromCharCode(match.charCodeAt(0) + 0x60),
-    );
-    return katakanaStr
-      .toLowerCase()
-      .trim()
-      .replace(/[。.]/g, "")
-      .replace(/\s+/g, "");
-  };
-
-  const goToNextQuestion = () => {
-    setFeedback("");
-    setIsCorrect(false);
-    setUserInput("");
-    setIsPlaying(false);
-    if (currentIndex + 1 < activeQuestions.length) {
-      setCurrentIndex(currentIndex + 1);
-      setTimeLeft(timeLimit);
-    } else {
-      setIsFinished(true);
-    }
-  };
-
-  const checkAnswer = async () => {
-    if (!userInput) return;
-
-    setIsCheckingAnswer(true);
-
-    const currentQuestion = activeQuestions[currentIndex];
-    const normalizedInput = normalizeAnswer(userInput);
-    const normalizedMainAnswer = normalizeAnswer(currentQuestion.answer);
-
-    const altAnswersArray = currentQuestion.alt_answers
-      ? currentQuestion.alt_answers
-          .split(/\s*[、，,]\s*/) // 일본어 콤마에도 대응 가능
-          .map((a) => normalizeAnswer(a))
-      : [];
-
-    let isCorrect =
-      normalizedInput === normalizedMainAnswer ||
-      altAnswersArray.includes(normalizedInput);
-
-    //  2차 검사: 한자 등이 섞여서 1차에서 틀렸다면 백엔드 번역기 찬스 사용
-    if (!isCorrect) {
-      try {
-        // 유저 입력값과 DB 정답을 동시에 발음 변환해서 비교한다.
-        // Promise.all을 유지해서 2차 검사 지연을 최소화한다.
-        const [inputData, answerData] = await Promise.all([
-          normalizeText(userInput),
-          normalizeText(currentQuestion.answer),
-        ]);
-
-        // 두 요청이 모두 성공했을 때만 비교 진행
-        if (inputData.status === "success" && answerData.status === "success") {
-          // 1. 유저 입력값의 발음 데이터
-          const inputKana = normalizeAnswer(inputData.normalized);
-          const inputRomaji = inputData.romaji
-            ? inputData.romaji.toLowerCase().trim().replace(/'/g, "")
-            : "";
-
-          // 2. 실제 정답의 발음 데이터 (한자가 섞여 있어도 가타카나로 변환됨!)
-          const answerKana = normalizeAnswer(answerData.normalized);
-          const answerRomaji = answerData.romaji
-            ? answerData.romaji.toLowerCase().trim().replace(/'/g, "")
-            : "";
-
-          if (
-            (inputKana && inputKana === answerKana) || // 히라가나/가타카나 발음 일치!
-            (inputRomaji && inputRomaji === answerRomaji) || // 로마자(영어) 발음 일치!
-            // (기존) 사용자가 직접 등록해둔 alt_answers에 대한 검사도 유지
-            altAnswersArray.includes(inputKana) ||
-            (inputRomaji && altAnswersArray.includes(inputRomaji))
-          ) {
-            isCorrect = true; // 세 조건 중 하나라도 맞으면 정답 인정!
-          }
-        }
-      } catch (error) {
-        console.error("error-normalize(back):", error);
-      }
-    }
-
-    if (isCorrect) {
-      setFeedback("正解！🎉");
-      setIsCorrect(true);
-      const newCombo = combo + 1;
-      setCombo(newCombo);
-      setMaxCombo(Math.max(maxCombo, newCombo));
-      setScore(score + 1);
-    } else {
-      setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
-      setIsCorrect(false);
-      setCombo(0);
-    }
-
-    setIsCheckingAnswer(false);
-  };
-
-  const passCurrentQuestion = async () => {
-    // 현재 문제를 함수 내부에서 직접 가져와 undefined 참조를 방지한다.
-    const currentQuestion = activeQuestions[currentIndex];
-
-    if (!currentQuestion) return;
-
-    setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
-    setIsCorrect(false);
-    setCombo(0);
-  };
+  const { checkAnswer, passCurrentQuestion, goToNextQuestion } =
+    useAnswerChecker({
+      userInput,
+      currentIndex,
+      activeQuestions,
+      timeLimit,
+      setUserInput,
+      setFeedback,
+      setIsCorrect,
+      setCombo,
+      setMaxCombo,
+      setScore,
+      setCurrentIndex,
+      setTimeLeft,
+      setIsFinished,
+      setIsPlaying,
+      setIsCheckingAnswer,
+    });
 
   const handleStartQuiz = () => {
     const shuffled = [...questions].sort(() => 0.5 - Math.random());
