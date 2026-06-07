@@ -9,3 +9,9 @@ export type QuizAlertOptions = {
 };
 
 export type ShowQuizAlert = (options: QuizAlertOptions) => void;
+
+export type YoutubeQuizPlayer = {
+  playVideo: () => void;
+  pauseVideo: () => void;
+  seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
+};

@@ -17,11 +17,15 @@ import { recordQuizPlay } from "@/lib/api/quizzes";
 import { normalizeText } from "@/lib/api/normalize";
 import type { Question as ApiQuestion, Quiz } from "@/types/api";
 
-import type { QuizAlertOptions } from "@/features/quiz-play/types";
+import type {
+  QuizAlertOptions,
+  YoutubeQuizPlayer,
+} from "@/features/quiz-play/types";
 
 // 각종 hook들
 import { useQuizLoader } from "@/features/quiz-play/hooks/useQuizLoader";
 import { useQuizTimer } from "@/features/quiz-play/hooks/useQuizTimer";
+import { useYoutubeAudioTimer } from "@/features/quiz-play/hooks/useYoutubeAudioTimer";
 
 // 페이지 컴포넌트들
 import { QuizStartScreen } from "@/features/quiz-play/components/QuizStartScreen";
@@ -66,7 +70,7 @@ function QuizContent() {
   const hasRecordedPlay = useRef(false);
 
   // 유튜브 조종을 위한 상태들
-  const [ytPlayer, setYtPlayer] = useState<any>(null);
+  const [ytPlayer, setYtPlayer] = useState<YoutubeQuizPlayer | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
 
@@ -178,61 +182,19 @@ function QuizContent() {
     setCombo,
   });
 
-  // 문제 넘어갈 때 음악 타이머 최대치로 리셋
-  useEffect(() => {
-    if (activeQuestions.length > 0) {
-      const currentQ = activeQuestions[currentIndex];
-      if (!currentQ) return;
-
-      // DB 값이 null일 수도 있으므로 기본값을 안전하게 보정한다.
-      const startTime = currentQ.start_time ?? 0;
-      const endTime = currentQ.end_time ?? startTime + 3;
-
-      // 잘못된 값이 들어와도 최소 3초는 보장한다.
-      const duration = endTime - startTime;
-      setAudioTimeLeft(duration);
-      setIsPlaying(false);
-      setYtPlayer(null); // 새 플레이어 맞을 준비
-    }
-  }, [currentIndex, activeQuestions]);
-
-  // 음악이 '실제로' 재생 중일 때만 타이머가 깎임 (버퍼링 무시)
-  useEffect(() => {
-    if (
-      !isPlaying ||
-      feedback !== "" ||
-      countdown !== null ||
-      alertConfig.isOpen
-    )
-      return;
-
-    const timerId = setInterval(() => {
-      setAudioTimeLeft((prev) => {
-        if (prev <= 0.1) {
-          clearInterval(timerId);
-          ytPlayer?.pauseVideo(); // 시간 다 되면 알아서 정지!
-          setIsPlaying(false);
-          return 0;
-        }
-        return prev - 0.1;
-      });
-    }, 100);
-
-    return () => clearInterval(timerId);
-  }, [isPlaying, feedback, countdown, ytPlayer, alertConfig.isOpen]);
-
-  useEffect(() => {
-    if (alertConfig.isOpen && isPlaying && ytPlayer) {
-      ytPlayer.pauseVideo();
-    }
-  }, [alertConfig.isOpen, isPlaying, ytPlayer]);
-
-  // 정답 맞히면 음악을 끝까지 이어서 들려주는 기능
-  useEffect(() => {
-    if (feedback !== "" && ytPlayer) {
-      ytPlayer.playVideo();
-    }
-  }, [feedback, ytPlayer]);
+  useYoutubeAudioTimer({
+    activeQuestions,
+    currentIndex,
+    isPlaying,
+    feedback,
+    countdown,
+    isAlertOpen: alertConfig.isOpen,
+    ytPlayer,
+    setAudioTimeLeft,
+    setIsPlaying,
+    setIsBuffering,
+    setYtPlayer,
+  });
 
   const normalizeAnswer = (str: string) => {
     if (!str) return "";
@@ -481,10 +443,12 @@ function QuizContent() {
   };
 
   const handleYoutubeReady = (event: any) => {
-    setYtPlayer(event.target);
+    const player = event.target as YoutubeQuizPlayer;
+
+    setYtPlayer(player);
 
     // 데스크톱에서는 onReady에서 바로 재생을 시도한다.
-    event.target.playVideo();
+    player.playVideo();
   };
 
   const handleYoutubeStateChange = (event: any) => {
