@@ -1,15 +1,13 @@
 "use client";
 
-import { deleteQuiz } from "@/lib/api/quizzes";
-import { ApiError } from "@/lib/api/client";
 import { useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/my_list_loader";
 
 // 각종 hook들
 import { useMyQuizzes } from "@/features/my-quizzes/hooks/useMyQuizzes";
+import { useDeleteMyQuiz } from "@/features/my-quizzes/hooks/useDeleteMyQuiz";
 
 // 페이지 컴포넌트들
 import { MyQuizzesHeader } from "@/features/my-quizzes/components/MyQuizzesHeader";
@@ -18,8 +16,6 @@ import { MyQuizzesStats } from "@/features/my-quizzes/components/MyQuizzesStats"
 import { MyQuizzesList } from "@/features/my-quizzes/components/MyQuizzesList";
 
 export default function MyQuizzesPage() {
-  const router = useRouter();
-
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
     title: "",
@@ -62,84 +58,12 @@ export default function MyQuizzesPage() {
     closeAlert,
   });
 
-  const executeDelete = async (quizId: number) => {
-    closeAlert();
-
-    try {
-      if (!accessToken) {
-        showAlert({
-          title: "ログインが必要",
-          message: "もう一度ログインしてください。",
-          type: "info",
-          onConfirm: () => {
-            closeAlert();
-            router.push("/login");
-          },
-        });
-        return;
-      }
-
-      const result = await deleteQuiz(quizId, accessToken);
-
-      if (result.status === "success") {
-        showAlert({
-          title: "削除完了",
-          message: "削除しました！",
-          type: "success",
-        });
-
-        refreshMyQuizzes();
-      }
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        showAlert({
-          title: "ログインが必要",
-          message: "もう一度ログインしてください。",
-          type: "info",
-          onConfirm: () => {
-            closeAlert();
-            router.push("/login");
-          },
-        });
-        return;
-      }
-
-      if (error instanceof ApiError && error.status === 403) {
-        showAlert({
-          title: "アクセスできません",
-          message: "このクイズを削除する権限がありません。",
-          type: "error",
-        });
-        return;
-      }
-
-      if (error instanceof ApiError && error.status === 404) {
-        showAlert({
-          title: "見つかりません",
-          message: "クイズが見つかりませんでした。",
-          type: "error",
-        });
-        return;
-      }
-
-      showAlert({
-        title: "エラー",
-        message: "削除に失敗しました。",
-        type: "error",
-      });
-    }
-  };
-
-  // 퀴즈 삭제 함수 (문제부터 먼저 지우는 폭포수 삭제 로직 완벽 유지)
-  const handleDelete = async (quizId: number) => {
-    showAlert({
-      title: "クイズの削除",
-      message: "本当に削除しますか？",
-      type: "error",
-      showCancel: true, // 취소 버튼 표시
-      onConfirm: () => executeDelete(quizId), // 확인 시 진짜 삭제 실행
-    });
-  };
+  const { handleDelete } = useDeleteMyQuiz({
+    accessToken,
+    showAlert,
+    closeAlert,
+    refreshMyQuizzes,
+  });
 
   //  로딩 화면
   if (loading) {
@@ -169,7 +93,7 @@ export default function MyQuizzesPage() {
         </div>
       </main>
 
-      {/* Bottom Decorative Gradient */}
+      {/* 약간의 데코 요소 (하찮은 선 하나) */}
       <motion.div
         className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-cyan-300 via-blue-300 to-indigo-300 dark:from-zinc-300 dark:via-zinc-500 dark:to-zinc-800"
         initial={{ scaleX: 0 }}
