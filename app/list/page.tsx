@@ -6,20 +6,15 @@ import { buildQuizListPath, getQuizListFromPath } from "@/lib/api/quizzes";
 import { searchMusic } from "@/lib/api/search";
 import type { Quiz, QuizListResponse } from "@/types/api";
 import { ApiError } from "@/lib/api/client";
-
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "motion/react";
-import { Play, RefreshCw } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/dots_loader";
-import ListLoader from "@/components/list_loader";
 
 // 페이지 컴포넌트들
 import { ListHeader } from "@/features/quiz-list/components/ListHeader";
 import { QuizListFilters } from "@/features/quiz-list/components/QuizListFilters";
 import { QuickStartButton } from "@/features/quiz-list/components/QuickStartButton";
 import { QuickStartModal } from "@/features/quiz-list/components/QuickStartModal";
+import { QuizGrid } from "@/features/quiz-list/components/QuizGrid";
 
 export default function QuizList() {
   const TAG_LIST = [
@@ -313,20 +308,6 @@ export default function QuizList() {
     }
   };
 
-  const typeIcons: Record<string, string> = {
-    画像: "🖼️",
-    一部表示: "🔍",
-    文字だけ: "🎵",
-    動画: "🎬",
-  };
-
-  const typeColors: Record<string, string> = {
-    画像: "from-blue-500 to-cyan-500",
-    一部表示: "from-cyan-500 to-sky-500",
-    文字だけ: "from-teal-500 to-cyan-500",
-    動画: "from-blue-400 to-indigo-500",
-  };
-
   return (
     <div className="min-h-screen bg-gradient-back relative overflow-hidden">
       <ListHeader />
@@ -354,170 +335,14 @@ export default function QuizList() {
           <QuickStartButton onClick={() => setIsQuickStartOpen(true)} />
 
           {/* Quiz Grid */}
-          {isLoading ? (
-            // <div className="text-center py-20">
-            //   <motion.div
-            //     className="inline-block w-16 h-16 border-4 border-slate-200 border-t-white rounded-full"
-            //     animate={{ rotate: 360 }}
-            //     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-            //   />
-            //   <p className="text-slate-700 font-bold text-lg mt-4">
-            //     データを読み込んでいます...
-            //   </p>
-            // </div>
-
-            //<Loader type="loading" message_main="データを読み込んでいます..." />
-            <ListLoader />
-          ) : (
-            <motion.div
-              className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-6"
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.3 }}
-            >
-              <AnimatePresence mode="popLayout">
-                {quizzes.map((quiz, index) => (
-                  <motion.div
-                    key={quiz.id}
-                    layout
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ delay: 0.05 }}
-                    whileHover={isMobile ? {} : { y: -8, scale: 1.04 }}
-                  >
-                    {/* Next.js Link 태그로 감싸서 페이지 전환 시 애니메이션 끊김 방지 */}
-                    <Link
-                      href={`/quiz?id=${quiz.id}`}
-                      className="group block bg-white dark:bg-zinc-800 rounded-3xl shadow-xl hover:shadow-2xl dark:hover:shadow-[0_0_24px_4px_rgba(113,113,122,1.0)] transition-shadow duration-300 overflow-hidden h-full"
-                    >
-                      {/* Thumbnail */}
-                      <div className="relative h-44 overflow-hidden">
-                        <div
-                          className={`absolute inset-0 bg-gradient-to-br ${
-                            typeColors[quiz.type] || "from-gray-400 to-gray-500"
-                          }`}
-                        />
-                        {quiz.thumbnail_url ? (
-                          <img
-                            src={quiz.thumbnail_url}
-                            alt="thumbnail"
-                            className="w-full h-full object-cover relative z-10"
-                          />
-                        ) : (
-                          <div className="absolute inset-0 flex items-center justify-center z-10">
-                            <span className="text-7xl opacity-30 group-hover:scale-110 transition-transform">
-                              {typeIcons[quiz.type] || "🎮"}
-                            </span>
-                          </div>
-                        )}
-
-                        {/* Type Badge */}
-                        <div className="absolute top-2 left-2 bg-white/95 dark:bg-zinc-700 backdrop-blur-sm px-4 py-1.5 rounded-full flex items-center gap-2 shadow-lg z-15">
-                          <span className="text-sm">
-                            {typeIcons[quiz.type]}
-                          </span>
-                          <span className="text-xs font-bold text-gray-700 dark:text-zinc-100">
-                            {quiz.type}
-                          </span>
-                        </div>
-
-                        {/* Plays Badge */}
-                        <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 z-15">
-                          <Play className="w-3 h-3 text-white fill-current" />
-                          <span className="text-xs font-bold text-white">
-                            {quiz.plays}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Content */}
-                      <div className="px-2 py-1 flex flex-col h-22 sm:h-24">
-                        <h3 className="text-sm sm:text-base font-black text-gray-800 dark:text-zinc-200 mb-2.5 group-hover:text-cyan-600 dark:group-hover:text-zinc-100 transition-colors line-clamp-1">
-                          {quiz.title}
-                        </h3>
-
-                        {quiz.description && (
-                          <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-300 sm:mb-4 line-clamp-2 leading-relaxed">
-                            {quiz.description}
-                          </p>
-                        )}
-
-                        {/* Tags */}
-                        {/* {quiz.tags && quiz.tags.length > 0 && (
-                          <div className="hidden sm:block flex flex-wrap gap-1.5">
-                            {quiz.tags.map((tag: string) => (
-                              <span
-                                key={tag}
-                                className="text-xs font-bold bg-gradient-to-r from-cyan-100 to-sky-100 dark:from-zinc-600 dark:to-zinc-600 text-cyan-700 dark:text-zinc-100 px-3 py-1 rounded-full"
-                              >
-                                #{tag}
-                              </span>
-                            ))}
-                          </div>
-                        )} */}
-
-                        {/* Author */}
-                        {/* <div className="flex items-center justify-between text-xs text-gray-500 dark:text-zinc-200 font-medium pt-3 border-t border-gray-100 dark:border-zinc-400 mt-auto">
-                          <div className="flex items-center gap-1.5">
-                            <Users className="w-3.5 h-3.5" />
-                            <span>{quiz.author}</span>
-                          </div>
-                          <div className="bg-cyan-50 dark:bg-zinc-600 text-cyan-600 dark:text-zinc-200 px-2.5 py-1 rounded-lg font-bold">
-                            挑戦する →
-                          </div>
-                        </div> */}
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
-          )}
-
-          {hasMore && !isLoading && quizzes.length > 0 && (
-            <motion.div
-              className="mt-10 flex justify-center"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <motion.button
-                type="button"
-                onClick={() => setSize(size + 1)}
-                disabled={isLoadingMore || !hasMore}
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white/95 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-black shadow-xl border border-white/50 dark:border-zinc-600 hover:bg-sky-50 dark:hover:bg-zinc-600 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
-                whileHover={isLoadingMore ? {} : { scale: 1.04 }}
-                whileTap={isLoadingMore ? {} : { scale: 0.96 }}
-              >
-                <RefreshCw
-                  className={`w-5 h-5 ${isLoadingMore ? "animate-spin" : ""}`}
-                />
-                <span>{isLoadingMore ? "読み込み中..." : "もっと見る"}</span>
-              </motion.button>
-            </motion.div>
-          )}
-
-          {quizzes.length === 0 && !isLoading && (
-            // <motion.div
-            //   className="text-center py-20"
-            //   initial={{ opacity: 0 }}
-            //   animate={{ opacity: 1 }}
-            // >
-            //   <div className="text-6xl mb-4">🔍</div>
-            //   <p className="text-slate-700 text-xl font-bold">
-            //     クイズが見つかりませんでした
-            //   </p>
-            //   <p className="text-slate-700/70 mt-2">
-            //     検索条件を変更してみてください
-            //   </p>
-            // </motion.div>
-
-            <Loader
-              type="error"
-              message_main="データが見つかりませんでした"
-              message_sub="検索条件を変更してみてください"
-            />
-          )}
+          <QuizGrid
+            quizzes={quizzes}
+            isLoading={isLoading}
+            isMobile={isMobile}
+            hasMore={hasMore}
+            isLoadingMore={isLoadingMore}
+            onLoadMore={() => setSize(size + 1)}
+          />
         </div>
       </main>
 
