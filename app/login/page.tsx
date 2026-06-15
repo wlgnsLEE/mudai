@@ -1,24 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
-import {
-  Mail,
-  Lock,
-  User,
-  Home,
-  Sparkles,
-  LogIn,
-  UserPlus,
-  Upload,
-  Camera,
-  SquarePen,
-  ChevronsRight,
-  ChevronRight,
-} from "lucide-react";
+import { motion } from "motion/react";
+import { Home, LogIn } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 
 export default function LoginPage() {
@@ -75,11 +61,17 @@ export default function LoginPage() {
       });
 
       if (error) throw error;
-    } catch (error: any) {
+    } catch (error) {
       console.error("Social login error:", error);
+
+      const message =
+        error instanceof Error
+          ? error.message
+          : "ソーシャルログインに失敗しました。";
+
       showAlert({
         title: "エラー",
-        message: error.message || "ソーシャルログインに失敗しました。",
+        message,
         type: "error",
       });
     }
@@ -183,7 +175,7 @@ export default function LoginPage() {
 
               <button
                 type="button"
-                // 🚀 TS 에러를 막기 위해 'custom:line' as any 로 처리
+                // Supabase 커스텀 OAuth provider라 기본 Provider 타입에 없어서 캐스팅함
                 onClick={() => handleOAuthLogin("custom:line" as any)}
                 className="group flex items-center justify-center gap-3 w-full bg-[#06C755] text-white font-bold py-1.5 rounded-xl shadow-sm hover:bg-[#05b34d] transition-all duration-0 cursor-pointer"
               >

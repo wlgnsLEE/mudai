@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Sparkles,
   Brain,
   Trophy,
-  Users,
   LogOut,
-  Settings,
   BookOpen,
   ChevronDown,
   LogIn,
@@ -20,7 +18,6 @@ import { supabase } from "../lib/supabase";
 import { CustomAlert } from "@/components/custom_alert";
 import NicknameModal from "@/components/nickname_modal";
 import { ThemeToggle } from "@/components/theme_toggle";
-import BackGroundMain from "@/components/background_main";
 
 export default function Home() {
   const [user, setUser] = useState<any>(null);
