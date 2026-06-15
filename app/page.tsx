@@ -38,31 +38,6 @@ export default function Home() {
   const closeAlert = () => setAlertConfig({ ...alertConfig, isOpen: false });
 
   useEffect(() => {
-    // const getProfile = async () => {
-    //   const {
-    //     data: { session },
-    //   } = await supabase.auth.getSession();
-    //   if (session) {
-    //     const { data: profile } = await supabase
-    //       .from("profiles")
-    //       .select("*")
-    //       .eq("id", session.user.id)
-    //       .single();
-    //     setUser({ ...session.user, profile });
-
-    //     if (profile && !profile.is_initial_setup) {
-    //       setShowNicknameModal(true);
-    //     }
-    //   }
-    // };
-    // getProfile();
-
-    // const {
-    //   data: { subscription },
-    // } = supabase.auth.onAuthStateChange((_event, session) => {
-    //   setUser(session?.user ?? null);
-    // });
-
     // 1. 유저 정보와 프로필(닉네임)을 합쳐서 저장하는 함수
     const fetchAndSetProfile = async (sessionUser: any) => {
       if (!sessionUser) {
@@ -410,7 +385,7 @@ export default function Home() {
           onComplete={handleNicknameComplete}
         />
       )}
-      {/* Footer decorative element */}
+      {/* Footer decorate element */}
       {/* <motion.div
         className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r rom-cyan-300 via-blue-300 to-indigo-300"
         initial={{ scaleX: 0 }}
