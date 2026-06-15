@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import useSWRInfinite from "swr/infinite";
 import { buildQuizListPath, getQuizListFromPath } from "@/lib/api/quizzes";
 import { searchMusic } from "@/lib/api/search";
@@ -10,7 +10,7 @@ import { ApiError } from "@/lib/api/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Play, RefreshCw } from "lucide-react";
+import { Play, RefreshCw } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
 import ListLoader from "@/components/list_loader";
@@ -47,11 +47,9 @@ export default function QuizList() {
   const [qsCount, setQsCount] = useState<number>(10);
   const [qsType, setQsType] = useState<string>("intro");
   const [qsDuration, setQsDuration] = useState<number>(3);
-  const [qsTimeLimit, setQsTimeLimit] = useState<number>(0);
 
   const [isFetching, setIsFetching] = useState(false);
   const [qsTracks, setQsTracks] = useState<any[]>([]);
-  const [isReviewOpen, setIsReviewOpen] = useState(false);
 
   const [isMobile, setIsMobile] = useState(false);
 
@@ -553,106 +551,6 @@ export default function QuizList() {
         onResetTracks={() => setQsTracks([])}
       />
 
-      {/* Review Modal */}
-      <AnimatePresence>
-        {isReviewOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setIsReviewOpen(false)}
-          >
-            <motion.div
-              className="bg-white dark:bg-zinc-700 rounded-3xl p-6 max-w-lg w-full shadow-2xl relative flex flex-col max-h-[80vh]"
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                onClick={() => setIsReviewOpen(false)}
-                className="absolute top-3 right-3 text-gray-400 dark:text-zinc-300 hover:text-gray-600 dark:hover:text-zinc-100 hover:bg-gray-100 dark:hover:bg-zinc-900 p-2 rounded-full transition-all"
-              >
-                <X className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-
-              <h2 className="text-lg sm:text-xl font-black text-gray-800 dark:text-zinc-200 mb-2 mt-3">
-                「{qsArtist}」のリスト ({qsTracks.length} / {qsCount}問)
-              </h2>
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-200 mb-4 font-medium">
-                除外したい曲は「✕」を押してください。
-              </p>
-
-              <div className="flex-1 overflow-y-auto space-y-2 mb-4 pr-2 modal-scroll">
-                {qsTracks.map((track) => (
-                  <motion.div
-                    key={track.id.videoId}
-                    className="flex items-center gap-3 bg-gray-50 dark:bg-zinc-800 p-3 rounded-xl border border-gray-100 dark:border-zinc-600"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20 }}
-                  >
-                    <img
-                      src={track.snippet.thumbnails.default.url}
-                      alt="thumb"
-                      className="w-16 h-12 object-cover rounded-lg"
-                    />
-                    <div className="flex-1 overflow-hidden">
-                      <p className="text-sm font-bold text-gray-700 dark:text-zinc-200 truncate">
-                        {track.snippet.title}
-                      </p>
-                    </div>
-                    <motion.button
-                      onClick={() => {
-                        setQsTracks(
-                          qsTracks.filter(
-                            (t) => t.id.videoId !== track.id.videoId,
-                          ),
-                        );
-                      }}
-                      className="p-2 text-red-500 hover:text-red-700 hover:bg-red-200 rounded-lg transition-all cursor-pointer"
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      <X className="w-5 h-5" />
-                    </motion.button>
-                  </motion.div>
-                ))}
-              </div>
-
-              {qsTracks.length < qsCount && (
-                <motion.button
-                  onClick={() => fetchYouTubeTracks(qsArtist, qsCount, true)}
-                  disabled={isFetching}
-                  className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 dark:from-zinc-800 dark:to-zinc-900 hover:from-cyan-600 hover:to-blue-700 dark:hover:from-zinc-500 dark:hover:to-zinc-500 text-white font-bold py-3 rounded-xl transition-all mb-3 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {isFetching ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <RefreshCw className="w-5 h-5 animate-spin" />
-                      "検索中..."
-                    </span>
-                  ) : (
-                    `追加する (${qsCount - qsTracks.length}曲不足)`
-                  )}
-                </motion.button>
-              )}
-
-              <motion.button
-                onClick={handleStartQuickQuiz}
-                disabled={qsTracks.length < qsCount || isFetching}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black py-4 rounded-xl transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                この内容でクイズ開始！
-              </motion.button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
       <CustomAlert
         isOpen={alertConfig.isOpen}
         onClose={closeAlert}
