@@ -1,15 +1,15 @@
 "use client";
 
-import useSWR from "swr";
-import { deleteQuiz, getMyQuizzes } from "@/lib/api/quizzes";
-import type { Quiz } from "@/types/api";
+import { deleteQuiz } from "@/lib/api/quizzes";
 import { ApiError } from "@/lib/api/client";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase"; //  진짜 DB 연동
 import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/my_list_loader";
+
+// 각종 hook들
+import { useMyQuizzes } from "@/features/my-quizzes/hooks/useMyQuizzes";
 
 // 페이지 컴포넌트들
 import { MyQuizzesHeader } from "@/features/my-quizzes/components/MyQuizzesHeader";
@@ -19,8 +19,6 @@ import { MyQuizzesList } from "@/features/my-quizzes/components/MyQuizzesList";
 
 export default function MyQuizzesPage() {
   const router = useRouter();
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [isCheckingSession, setIsCheckingSession] = useState(true);
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -31,98 +29,38 @@ export default function MyQuizzesPage() {
     onConfirm: () => {},
   });
 
-  const closeAlert = () =>
-    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+  type AlertType = "success" | "error" | "info";
 
-  // 알림창 호출 헬퍼 함수
-  const showAlert = (options: {
+  type AlertOptions = {
     title?: string;
     message: string;
-    type?: "success" | "error" | "info";
+    type?: AlertType;
     showCancel?: boolean;
     onConfirm?: () => void;
-  }) => {
-    setAlertConfig({
-      isOpen: true,
-      title: options.title || "",
-      message: options.message,
-      type: options.type || "info",
-      showCancel: options.showCancel || false,
-      onConfirm: options.onConfirm || closeAlert,
-    });
   };
 
-  useEffect(() => {
-    const checkSession = async () => {
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
+  const closeAlert = useCallback(() => {
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+  }, []);
 
-        if (!session) {
-          showAlert({
-            title: "ログインが必要",
-            message: "ログインが必要です。",
-            type: "info",
-            onConfirm: () => {
-              closeAlert();
-              router.push("/login");
-            },
-          });
-          return;
-        }
-
-        setAccessToken(session.access_token);
-      } catch (error) {
-        console.error("session check error:", error);
-        showAlert({
-          title: "エラー",
-          message: "ログイン情報の確認に失敗しました。",
-          type: "error",
-        });
-      } finally {
-        setIsCheckingSession(false);
-      }
-    };
-
-    checkSession();
-  }, [router]);
-
-  const {
-    data: myQuizzesData,
-    error: myQuizzesError,
-    isLoading: isMyQuizzesLoading,
-    mutate: mutateMyQuizzes,
-  } = useSWR(
-    accessToken ? ["/api/my-quizzes", accessToken] : null,
-    ([, token]) => getMyQuizzes(token),
+  const showAlert = useCallback(
+    (options: AlertOptions) => {
+      setAlertConfig({
+        isOpen: true,
+        title: options.title || "",
+        message: options.message,
+        type: options.type || "info",
+        showCancel: options.showCancel || false,
+        onConfirm: options.onConfirm || closeAlert,
+      });
+    },
+    [closeAlert],
   );
 
-  const quizzes: Quiz[] = myQuizzesData?.data ?? [];
-  const loading = isCheckingSession || isMyQuizzesLoading;
-
-  useEffect(() => {
-    if (!myQuizzesError) return;
-
-    if (myQuizzesError instanceof ApiError && myQuizzesError.status === 401) {
-      showAlert({
-        title: "ログインが必要",
-        message: "もう一度ログインしてください。",
-        type: "info",
-        onConfirm: () => {
-          closeAlert();
-          router.push("/login");
-        },
-      });
-      return;
-    }
-
-    showAlert({
-      title: "エラー",
-      message: "クイズの読み込みに失敗しました。",
-      type: "error",
-    });
-  }, [myQuizzesError, router]);
+  const { accessToken, quizzes, loading, refreshMyQuizzes } = useMyQuizzes({
+    showAlert,
+    closeAlert,
+  });
 
   const executeDelete = async (quizId: number) => {
     closeAlert();
@@ -150,7 +88,7 @@ export default function MyQuizzesPage() {
           type: "success",
         });
 
-        mutateMyQuizzes();
+        refreshMyQuizzes();
       }
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
