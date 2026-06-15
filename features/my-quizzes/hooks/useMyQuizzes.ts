@@ -7,18 +7,10 @@ import { getMyQuizzes } from "@/lib/api/quizzes";
 import { supabase } from "@/lib/supabase";
 import type { Quiz } from "@/types/api";
 
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (options: {
-  title?: string;
-  message: string;
-  type?: AlertType;
-  showCancel?: boolean;
-  onConfirm?: () => void;
-}) => void;
+import type { ShowMyQuizzesAlert } from "../types";
 
 type UseMyQuizzesParams = {
-  showAlert: ShowAlert;
+  showAlert: ShowMyQuizzesAlert;
   closeAlert: () => void;
 };
 

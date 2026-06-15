@@ -5,6 +5,11 @@ import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/my_list_loader";
 
+import type {
+  MyQuizzesAlertConfig,
+  MyQuizzesAlertOptions,
+} from "@/features/my-quizzes/types";
+
 // 각종 hook들
 import { useMyQuizzes } from "@/features/my-quizzes/hooks/useMyQuizzes";
 import { useDeleteMyQuiz } from "@/features/my-quizzes/hooks/useDeleteMyQuiz";
@@ -16,31 +21,21 @@ import { MyQuizzesStats } from "@/features/my-quizzes/components/MyQuizzesStats"
 import { MyQuizzesList } from "@/features/my-quizzes/components/MyQuizzesList";
 
 export default function MyQuizzesPage() {
-  const [alertConfig, setAlertConfig] = useState({
+  const [alertConfig, setAlertConfig] = useState<MyQuizzesAlertConfig>({
     isOpen: false,
     title: "",
     message: "",
-    type: "info" as "success" | "error" | "info",
+    type: "info",
     showCancel: false,
     onConfirm: () => {},
   });
-
-  type AlertType = "success" | "error" | "info";
-
-  type AlertOptions = {
-    title?: string;
-    message: string;
-    type?: AlertType;
-    showCancel?: boolean;
-    onConfirm?: () => void;
-  };
 
   const closeAlert = useCallback(() => {
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
   }, []);
 
   const showAlert = useCallback(
-    (options: AlertOptions) => {
+    (options: MyQuizzesAlertOptions) => {
       setAlertConfig({
         isOpen: true,
         title: options.title || "",

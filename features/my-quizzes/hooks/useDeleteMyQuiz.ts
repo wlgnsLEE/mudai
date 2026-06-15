@@ -4,19 +4,11 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { deleteQuiz } from "@/lib/api/quizzes";
 
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (options: {
-  title?: string;
-  message: string;
-  type?: AlertType;
-  showCancel?: boolean;
-  onConfirm?: () => void;
-}) => void;
+import type { ShowMyQuizzesAlert } from "../types";
 
 type UseDeleteMyQuizParams = {
   accessToken: string | null;
-  showAlert: ShowAlert;
+  showAlert: ShowMyQuizzesAlert;
   closeAlert: () => void;
   refreshMyQuizzes: () => void | Promise<unknown>;
 };
