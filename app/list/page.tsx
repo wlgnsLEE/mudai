@@ -1,13 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, useRef, useMemo } from "react";
-import useSWRInfinite from "swr/infinite";
-import { buildQuizListPath, getQuizListFromPath } from "@/lib/api/quizzes";
-import type { Quiz, QuizListResponse } from "@/types/api";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { CustomAlert } from "@/components/custom_alert";
 
 // 각종 hook들
 import { useQuickStartQuiz } from "@/features/quiz-list/hooks/useQuickStartQuiz";
+import { useQuizList } from "@/features/quiz-list/hooks/useQuizList";
 
 // 페이지 컴포넌트들
 import { ListHeader } from "@/features/quiz-list/components/ListHeader";
@@ -26,10 +24,6 @@ export default function QuizList() {
     "スポーツ",
     "ネタ",
   ];
-
-  const PAGE_SIZE = 24;
-
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
 
   const [selectedCategory, setSelectedCategory] = useState("すべて");
   const [searchQuery, setSearchQuery] = useState("");
@@ -83,6 +77,13 @@ export default function QuizList() {
     showAlert,
   });
 
+  const { quizzes, isLoading, hasMore, isLoadingMore, loadMore } = useQuizList({
+    searchQuery,
+    selectedCategory,
+    selectedFilterTags,
+    showAlert,
+  });
+
   // 필터 외부 클릭 감지
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -100,66 +101,6 @@ export default function QuizList() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearchQuery(searchQuery.trim());
-    }, 300);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [searchQuery]);
-
-  const getQuizListKey = (
-    pageIndex: number,
-    previousPageData: QuizListResponse | null,
-  ) => {
-    if (previousPageData && !previousPageData.has_more) {
-      return null;
-    }
-
-    const cursor = pageIndex === 0 ? null : previousPageData?.next_cursor;
-
-    return buildQuizListPath({
-      limit: PAGE_SIZE,
-      cursor,
-      type: selectedCategory,
-      q: debouncedSearchQuery,
-      tags: selectedFilterTags,
-    });
-  };
-
-  const {
-    data: quizPages,
-    error: quizListError,
-    size,
-    setSize,
-    isLoading,
-    isValidating,
-  } = useSWRInfinite<QuizListResponse>(
-    getQuizListKey,
-    (path) => getQuizListFromPath(path),
-    {
-      revalidateFirstPage: false,
-      keepPreviousData: true,
-    },
-  );
-
-  const quizzes = useMemo(() => {
-    return quizPages?.flatMap((page) => page.data) ?? [];
-  }, [quizPages]);
-
-  const lastPage = quizPages?.[quizPages.length - 1];
-
-  const hasMore = Boolean(lastPage?.has_more);
-  const isLoadingMore = isValidating && Boolean(quizPages) && size > 0;
-
-  useEffect(() => {
-    if (!quizListError) return;
-
-    showAlert("エラー", "サーバとの通信中にエラーが発生しました。", "error");
-  }, [quizListError]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -214,7 +155,7 @@ export default function QuizList() {
             isMobile={isMobile}
             hasMore={hasMore}
             isLoadingMore={isLoadingMore}
-            onLoadMore={() => setSize(size + 1)}
+            onLoadMore={loadMore}
           />
         </div>
       </main>
