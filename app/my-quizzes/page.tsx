@@ -9,19 +9,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase"; //  진짜 DB 연동
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Home,
-  BookOpen,
-  Play,
-  Trash2,
-  Sparkles,
-  Plus,
-  Eye,
-  Edit2,
-  Tag,
-} from "lucide-react";
+import { Play, Trash2, Plus, Edit2, Tag } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/my_list_loader";
+
+// 페이지 컴포넌트들
+import { MyQuizzesHeader } from "@/features/my-quizzes/components/MyQuizzesHeader";
+import { EmptyMyQuizzesScreen } from "@/features/my-quizzes/components/EmptyMyQuizzesScreen";
+import { MyQuizzesStats } from "@/features/my-quizzes/components/MyQuizzesStats";
 
 export default function MyQuizzesPage() {
   const router = useRouter();
@@ -231,129 +226,18 @@ export default function MyQuizzesPage() {
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-back">
       {/* Header */}
-      <motion.header
-        className="relative z-10 p-6"
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-      >
-        <div className="max-w-6xl mx-auto flex items-center justify-between text-slate-700 dark:text-zinc-300">
-          <div>
-            <motion.div
-              className="flex items-center gap-3 mb-2"
-              initial={{ x: -20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.1 }}
-            >
-              <div className="bg-white/20 dark:bg-zinc-700 backdrop-blur-md p-2 rounded-2xl">
-                <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-              <h1 className="text-2xl sm:text-4xl font-black">マイクイズ</h1>
-            </motion.div>
-            <p className="text-xs sm:text-sm font-medium ml-12">
-              あなたが作成したクイズ一覧
-            </p>
-          </div>
-
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Link
-              href="/"
-              className="group overflow-hidden flex items-center gap-2 bg-white backdrop-blur-lg px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-400 dark:hover:text-zinc-700"
-            >
-              <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3.5em] sm:group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
-              <span className="hidden sm:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
-                ホームへ戻る
-              </span>
-            </Link>
-          </motion.div>
-        </div>
-      </motion.header>
+      <MyQuizzesHeader />
 
       {/* Main Content */}
       <main className="relative z-10 px-3 sm:px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           {quizzes.length === 0 ? (
             //  만든 퀴즈가 없을 때 화면
-            <motion.div
-              className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-14 sm:p-16 text-center dark:bg-zinc-700 dark:border-zinc-600"
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              <motion.div
-                className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-cyan-100 to-sky-100 rounded-full mb-6 dark:from-zinc-100 dark:to-zinc-200"
-                initial={{ scale: 0.8 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.3, type: "spring" }}
-              >
-                <BookOpen className="w-12 h-12 text-sky-500 dark:text-zinc-600" />
-              </motion.div>
-              <h2 className="text-xl sm:text-2xl font-black text-gray-800 dark:text-zinc-200 mb-3">
-                まだ作成したクイズがありません
-              </h2>
-              <p className="text-sm text:base text-gray-600 dark:text-zinc-300 font-medium mb-8">
-                最初のクイズを作成して、みんなとシェアしましょう！
-              </p>
-
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Link
-                  href="/create"
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-black px-8 py-4 rounded-xl transition-all shadow-lg dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700"
-                >
-                  <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span className="text-sm sm:text-base">
-                    最初のクイズを作る
-                  </span>
-                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
-                </Link>
-              </motion.div>
-            </motion.div>
+            <EmptyMyQuizzesScreen />
           ) : (
             <>
               {/* 내 퀴즈 통계 대시보드 */}
-              <motion.div
-                className="grid grid-cols-3 md:grid-cols-3 gap-2 sm:gap-3 mb-8"
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.2 }}
-              >
-                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
-                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
-                    <BookOpen className="w-3 h-3 sm:w-5 sm:h-5 fill-current" />
-                    <span className="text-[11px] sm:text-sm font-medium">
-                      総クイズ数
-                    </span>
-                  </div>
-                  <p className="text-3xl font-black">{quizzes.length}</p>
-                </div>
-                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
-                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
-                    <Play className="w-3 h-3 sm:w-5 sm:h-5 fill-current" />
-                    <span className="text-[11px] sm:text-sm font-medium">
-                      総プレイ回数
-                    </span>
-                  </div>
-                  <p className="text-3xl font-black">
-                    {quizzes.reduce((acc, q) => acc + (q.plays || 0), 0)}
-                  </p>
-                </div>
-                <div className="bg-white text-slate-700 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/30 shadow-lg dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-300">
-                  <div className="flex items-center gap-1 sm:gap-3 mb-2">
-                    <Sparkles className="w-3 h-3 sm:w-5 sm:h-5 fill-current" />
-                    <span className="text-[11px] sm:text-sm font-medium">
-                      平均プレイ回数
-                    </span>
-                  </div>
-                  <p className="text-3xl font-black">
-                    {Math.round(
-                      quizzes.reduce((acc, q) => acc + (q.plays || 0), 0) /
-                        quizzes.length,
-                    )}
-                  </p>
-                </div>
-              </motion.div>
+              <MyQuizzesStats quizzes={quizzes} />
 
               {/*  퀴즈 리스트 */}
               <motion.div
