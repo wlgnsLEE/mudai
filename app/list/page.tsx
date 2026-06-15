@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useCallback, useEffect, useState, useRef, useMemo } from "react";
 import useSWRInfinite from "swr/infinite";
 import { buildQuizListPath, getQuizListFromPath } from "@/lib/api/quizzes";
-import { searchMusic } from "@/lib/api/search";
 import type { Quiz, QuizListResponse } from "@/types/api";
-import { ApiError } from "@/lib/api/client";
-import { useRouter } from "next/navigation";
 import { CustomAlert } from "@/components/custom_alert";
+
+// 각종 hook들
+import { useQuickStartQuiz } from "@/features/quiz-list/hooks/useQuickStartQuiz";
 
 // 페이지 컴포넌트들
 import { ListHeader } from "@/features/quiz-list/components/ListHeader";
@@ -37,20 +37,9 @@ export default function QuizList() {
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
 
-  const [isQuickStartOpen, setIsQuickStartOpen] = useState(false);
-  const [qsArtist, setQsArtist] = useState("");
-  const [qsCount, setQsCount] = useState<number>(10);
-  const [qsType, setQsType] = useState<string>("intro");
-  const [qsDuration, setQsDuration] = useState<number>(3);
-
-  const [isFetching, setIsFetching] = useState(false);
-  const [qsTracks, setQsTracks] = useState<any[]>([]);
-
   const [isMobile, setIsMobile] = useState(false);
 
   const filterMenuRef = useRef<HTMLDivElement | null>(null);
-  const seenIdsRef = useRef<Set<string>>(new Set());
-  const router = useRouter();
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -59,16 +48,40 @@ export default function QuizList() {
     type: "info" as "success" | "error" | "info",
   });
 
-  const closeAlert = () => setAlertConfig({ ...alertConfig, isOpen: false });
+  type AlertType = "success" | "error" | "info";
 
-  // 알림창을 쉽게 띄우기 위한 헬퍼 함수 (선택 사항)
-  const showAlert = (
-    title: string,
-    message: string,
-    type: "success" | "error" | "info" = "info",
-  ) => {
-    setAlertConfig({ isOpen: true, title, message, type });
-  };
+  const closeAlert = useCallback(() => {
+    setAlertConfig((prev) => ({ ...prev, isOpen: false }));
+  }, []);
+
+  // 알림창을 쉽게 띄우기 위한 헬퍼 함수
+  const showAlert = useCallback(
+    (title: string, message: string, type: AlertType = "info") => {
+      setAlertConfig({ isOpen: true, title, message, type });
+    },
+    [],
+  );
+
+  const {
+    isQuickStartOpen,
+    qsArtist,
+    qsCount,
+    qsType,
+    qsDuration,
+    qsTracks,
+    isFetching,
+    openQuickStart,
+    closeQuickStart,
+    setQsArtist,
+    setQsCount,
+    setQsType,
+    setQsDuration,
+    searchQuickStartTracks,
+    handleStartQuickQuiz,
+    resetQuickStartTracks,
+  } = useQuickStartQuiz({
+    showAlert,
+  });
 
   // 필터 외부 클릭 감지
   useEffect(() => {
@@ -168,146 +181,6 @@ export default function QuizList() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // 파이썬 백엔드에서 유튜브 곡 검색해오기
-  const fetchYouTubeTracks = async (
-    artist: string,
-    targetCount: number,
-    isRefill: boolean | string = false,
-  ) => {
-    setIsFetching(true);
-    const isRefillMode = !!isRefill;
-
-    try {
-      if (!isRefillMode) {
-        seenIdsRef.current.clear();
-      }
-
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => {
-        controller.abort();
-      }, 30000);
-
-      const data = await searchMusic({
-        artist,
-        limit: 80,
-        signal: controller.signal,
-      });
-
-      window.clearTimeout(timeoutId);
-
-      if (data.status === "success" && data.tracks) {
-        const newUniqueTracks = data.tracks.filter((track: any) => {
-          const videoId = track.id?.videoId;
-
-          if (!videoId) {
-            return false;
-          }
-
-          if (seenIdsRef.current.has(videoId)) {
-            return false;
-          }
-
-          seenIdsRef.current.add(videoId);
-          return true;
-        });
-
-        const neededCount = isRefillMode
-          ? targetCount + 20 - qsTracks.length
-          : targetCount + 20;
-        const finalTracks = newUniqueTracks.slice(0, neededCount);
-
-        if (isRefillMode) {
-          setQsTracks((prev) => [...prev, ...finalTracks]);
-        } else {
-          setQsTracks(finalTracks);
-        }
-      } else {
-        showAlert(
-          "検索結果が見つかりませんでした。",
-          "該当するアーティストの曲が見つかりませんでした。",
-          "error",
-        );
-      }
-    } catch (error: any) {
-      console.error("백엔드 검색 에러:", error);
-
-      if (error?.name === "AbortError") {
-        showAlert(
-          "検索に時間がかかっています。",
-          "通信がタイムアウトしました。もう一度お試しください。",
-          "error",
-        );
-      } else if (error instanceof ApiError && error.status === 504) {
-        showAlert(
-          "検索に時間がかかっています。",
-          "少し時間を置いてからもう一度お試しください。",
-          "error",
-        );
-      } else if (error instanceof ApiError && error.status === 502) {
-        showAlert(
-          "検索に失敗しました。",
-          "YouTube Musicから曲情報を取得できませんでした。",
-          "error",
-        );
-      } else {
-        showAlert(
-          "エラー",
-          "サーバとの通信中にエラーが発生しました。",
-          "error",
-        );
-      }
-    } finally {
-      setIsFetching(false);
-    }
-  };
-
-  // 3. 퀵스타트 퀴즈 시작 (SessionStorage 저장 후 이동)
-  const handleStartQuickQuiz = () => {
-    setIsFetching(true);
-    try {
-      const quickQuizData = {
-        title: `⚡ クイック: ${qsArtist}`,
-        description: `自動生成 (${
-          qsType === "intro" ? "イントロ" : "ランダム"
-        }, ${qsDuration}秒)`,
-        timeLimit: 0,
-        questionCount: qsCount,
-      };
-
-      const quickQuestions = qsTracks.map((track, index) => {
-        const startTime =
-          qsType === "intro" ? 0 : Math.floor(Math.random() * 60) + 30;
-        return {
-          id: index,
-          youtube_url: "https://www.youtube.com/watch?v=" + track.id.videoId,
-          start_time: startTime,
-          end_time: startTime + qsDuration,
-          answer: track.snippet.title,
-          alt_answers: track.alt_answers || "",
-          image_text: "🎵 曲のタイトルを当ててください！",
-          hint: null,
-        };
-      });
-
-      sessionStorage.setItem("quickStartQuiz", JSON.stringify(quickQuizData));
-      sessionStorage.setItem(
-        "quickStartQuestions",
-        JSON.stringify(quickQuestions),
-      );
-
-      router.push(`/quiz?mode=quickstart`);
-    } catch (error) {
-      console.error("퀴즈 생성 에러:", error);
-      showAlert(
-        "クイズ作成エラー",
-        "クイズの作成中にエラーが発生しました。",
-        "error",
-      );
-    } finally {
-      setIsFetching(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-gradient-back relative overflow-hidden">
       <ListHeader />
@@ -332,7 +205,7 @@ export default function QuizList() {
           />
 
           {/* Quick Start Button */}
-          <QuickStartButton onClick={() => setIsQuickStartOpen(true)} />
+          <QuickStartButton onClick={openQuickStart} />
 
           {/* Quiz Grid */}
           <QuizGrid
@@ -355,25 +228,14 @@ export default function QuizList() {
         duration={qsDuration}
         tracks={qsTracks}
         isFetching={isFetching}
-        onClose={() => setIsQuickStartOpen(false)}
+        onClose={closeQuickStart}
         onArtistChange={setQsArtist}
         onCountChange={setQsCount}
         onQuizTypeChange={setQsType}
         onDurationChange={setQsDuration}
-        onSearch={() => {
-          if (!qsArtist.trim()) {
-            showAlert(
-              "入力エラー",
-              "アーティスト名を入力してください！",
-              "error",
-            );
-            return;
-          }
-
-          fetchYouTubeTracks(qsArtist, qsCount);
-        }}
+        onSearch={searchQuickStartTracks}
         onStart={handleStartQuickQuiz}
-        onResetTracks={() => setQsTracks([])}
+        onResetTracks={resetQuickStartTracks}
       />
 
       <CustomAlert
