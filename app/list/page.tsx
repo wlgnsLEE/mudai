@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CustomAlert } from "@/components/custom_alert";
 
 // 각종 hook들
 import { useQuickStartQuiz } from "@/features/quiz-list/hooks/useQuickStartQuiz";
 import { useQuizList } from "@/features/quiz-list/hooks/useQuizList";
+import { useQuizListFilters } from "@/features/quiz-list/hooks/useQuizListFilters";
 
 // 페이지 컴포넌트들
 import { ListHeader } from "@/features/quiz-list/components/ListHeader";
@@ -15,25 +16,7 @@ import { QuickStartModal } from "@/features/quiz-list/components/QuickStartModal
 import { QuizGrid } from "@/features/quiz-list/components/QuizGrid";
 
 export default function QuizList() {
-  const TAG_LIST = [
-    "ゲーム",
-    "放送",
-    "漫画",
-    "常識",
-    "人物",
-    "スポーツ",
-    "ネタ",
-  ];
-
-  const [selectedCategory, setSelectedCategory] = useState("すべて");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isTagMenuOpen, setIsTagMenuOpen] = useState(false);
-  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
-  const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
-
   const [isMobile, setIsMobile] = useState(false);
-
-  const filterMenuRef = useRef<HTMLDivElement | null>(null);
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -55,6 +38,21 @@ export default function QuizList() {
     },
     [],
   );
+
+  const {
+    tagList,
+    filterMenuRef,
+    selectedCategory,
+    searchQuery,
+    isTagMenuOpen,
+    isCategoryMenuOpen,
+    selectedFilterTags,
+    setSelectedCategory,
+    setSearchQuery,
+    setIsTagMenuOpen,
+    setIsCategoryMenuOpen,
+    setSelectedFilterTags,
+  } = useQuizListFilters();
 
   const {
     isQuickStartOpen,
@@ -83,24 +81,6 @@ export default function QuizList() {
     selectedFilterTags,
     showAlert,
   });
-
-  // 필터 외부 클릭 감지
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        filterMenuRef.current &&
-        !filterMenuRef.current.contains(event.target as Node)
-      ) {
-        setIsCategoryMenuOpen(false);
-        setIsTagMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -137,7 +117,7 @@ export default function QuizList() {
             selectedFilterTags={selectedFilterTags}
             isCategoryMenuOpen={isCategoryMenuOpen}
             isTagMenuOpen={isTagMenuOpen}
-            tagList={TAG_LIST}
+            tagList={tagList}
             onSearchQueryChange={setSearchQuery}
             onSelectedCategoryChange={setSelectedCategory}
             onSelectedFilterTagsChange={setSelectedFilterTags}
