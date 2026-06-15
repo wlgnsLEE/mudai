@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { CustomAlert } from "@/components/custom_alert";
 
 // 각종 hook들
+import { useIsMobile } from "@/features/quiz-list/hooks/useIsMobile";
 import { useQuickStartQuiz } from "@/features/quiz-list/hooks/useQuickStartQuiz";
 import { useQuizList } from "@/features/quiz-list/hooks/useQuizList";
 import { useQuizListFilters } from "@/features/quiz-list/hooks/useQuizListFilters";
@@ -16,7 +17,7 @@ import { QuickStartModal } from "@/features/quiz-list/components/QuickStartModal
 import { QuizGrid } from "@/features/quiz-list/components/QuizGrid";
 
 export default function QuizList() {
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useIsMobile();
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -31,7 +32,6 @@ export default function QuizList() {
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
   }, []);
 
-  // 알림창을 쉽게 띄우기 위한 헬퍼 함수
   const showAlert = useCallback(
     (title: string, message: string, type: AlertType = "info") => {
       setAlertConfig({ isOpen: true, title, message, type });
@@ -81,26 +81,6 @@ export default function QuizList() {
     selectedFilterTags,
     showAlert,
   });
-
-  useEffect(() => {
-    const checkMobile = () => {
-      // 1. 화면 너비 체크 (일반적인 태블릿/모바일 기준 1024px 혹은 768px)
-      const isWidthMobile = window.innerWidth < 768;
-
-      // 2. 기기 정보 체크 (애플, 안드로이드 키워드 확인)
-      const isUserAgentMobile = /iPhone|iPad|iPod|Android/i.test(
-        navigator.userAgent,
-      );
-
-      // 두 조건 중 하나라도 만족하면 모바일 환경으로 간주
-      // (혹은 서비스 특성에 따라 AND 조건으로 더 엄격하게 관리)
-      setIsMobile(isWidthMobile || isUserAgentMobile);
-    };
-
-    checkMobile(); // 초기 실행
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-back relative overflow-hidden">
