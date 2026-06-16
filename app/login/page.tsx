@@ -176,7 +176,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 // Supabase 커스텀 OAuth provider라 기본 Provider 타입에 없어서 캐스팅함
-                onClick={() => handleOAuthLogin("custom:line" as any)}
+                onClick={() => handleOAuthLogin("custom:line")}
                 className="group flex items-center justify-center gap-3 w-full bg-[#06C755] text-white font-bold py-1.5 rounded-xl shadow-sm hover:bg-[#05b34d] transition-all duration-0 cursor-pointer"
               >
                 {/* 라인 로고 (SVG) */}

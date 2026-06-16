@@ -12,15 +12,26 @@ import {
   ChevronDown,
   LogIn,
   Menu,
-  User,
+  UserRound,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { CustomAlert } from "@/components/custom_alert";
 import NicknameModal from "@/components/nickname_modal";
 import { ThemeToggle } from "@/components/theme_toggle";
+import type { User } from "@supabase/supabase-js";
+
+type UserProfile = {
+  id: string;
+  nickname: string | null;
+  is_initial_setup: boolean;
+};
+
+type AppUser = User & {
+  profile: UserProfile | null;
+};
 
 export default function Home() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false); // 메뉴 열림 상태 추가
   const [showNicknameModal, setShowNicknameModal] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -36,7 +47,7 @@ export default function Home() {
 
   useEffect(() => {
     // 1. 유저 정보와 프로필(닉네임)을 합쳐서 저장하는 함수
-    const fetchAndSetProfile = async (sessionUser: any) => {
+    const fetchAndSetProfile = async (sessionUser: User | null | undefined) => {
       if (!sessionUser) {
         setUser(null);
         return;
@@ -44,9 +55,9 @@ export default function Home() {
 
       const { data: profile } = await supabase
         .from("profiles")
-        .select("*")
+        .select("id, nickname, is_initial_setup")
         .eq("id", sessionUser.id)
-        .single();
+        .single<UserProfile>();
 
       setUser({ ...sessionUser, profile });
 
@@ -72,7 +83,7 @@ export default function Home() {
       fetchAndSetProfile(session?.user);
     });
 
-    // 🚀 메뉴 바깥 클릭 시 닫히는 기능 추가
+    // 메뉴 바깥 클릭 시 닫히는 기능 추가
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsMenuOpen(false);
@@ -98,14 +109,18 @@ export default function Home() {
   };
 
   const handleNicknameComplete = (newNickname: string) => {
-    setUser((prev: any) => ({
-      ...prev,
-      profile: {
-        ...prev.profile,
-        nickname: newNickname,
-        is_initial_setup: true,
-      },
-    }));
+    setUser((prev) => {
+      if (!prev) return prev;
+
+      return {
+        ...prev,
+        profile: {
+          id: prev.id,
+          nickname: newNickname,
+          is_initial_setup: true,
+        },
+      };
+    });
     setShowNicknameModal(false); // 모달 닫기
   };
 
@@ -177,7 +192,7 @@ export default function Home() {
                   >
                     <div className="p-2 space-y-1">
                       <div className="block sm:hidden flex items-center gap-3 px-4 py-1.5 text-sm font-bold text-gray-700 dark:text-zinc-100 rounded-xl transition-colors">
-                        <User className="w-4 h-4 text-gray-500 dark:text-zinc-200" />
+                        <UserRound className="w-4 h-4 text-gray-500 dark:text-zinc-200" />
                         <span>{user.profile?.nickname}</span>
                       </div>
 

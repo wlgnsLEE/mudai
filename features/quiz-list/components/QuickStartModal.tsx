@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
+import type { YoutubeTrack } from "@/types/api";
 import {
   CirclePlay,
   Clock,
@@ -20,7 +21,7 @@ type QuickStartModalProps = {
   count: number;
   quizType: string;
   duration: number;
-  tracks: any[];
+  tracks: YoutubeTrack[];
   isFetching: boolean;
 
   onClose: () => void;

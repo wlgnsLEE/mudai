@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { searchMusic } from "@/lib/api/search";
+import type { YoutubeTrack } from "@/types/api";
 
 type AlertType = "success" | "error" | "info";
 
@@ -9,16 +10,6 @@ type ShowAlert = (title: string, message: string, type?: AlertType) => void;
 
 type UseQuickStartQuizParams = {
   showAlert: ShowAlert;
-};
-
-type QuickStartTrack = {
-  id?: {
-    videoId?: string;
-  };
-  snippet?: {
-    title?: string;
-  };
-  alt_answers?: string;
 };
 
 export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
@@ -33,7 +24,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
   const [qsDuration, setQsDuration] = useState<number>(3);
 
   const [isFetching, setIsFetching] = useState(false);
-  const [qsTracks, setQsTracks] = useState<QuickStartTrack[]>([]);
+  const [qsTracks, setQsTracks] = useState<YoutubeTrack[]>([]);
 
   const openQuickStart = useCallback(() => {
     setIsQuickStartOpen(true);
@@ -77,22 +68,20 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
         });
 
         if (data.status === "success" && data.tracks) {
-          const newUniqueTracks = data.tracks.filter(
-            (track: QuickStartTrack) => {
-              const videoId = track.id?.videoId;
+          const newUniqueTracks = data.tracks.filter((track) => {
+            const videoId = track.id.videoId;
 
-              if (!videoId) {
-                return false;
-              }
+            if (!videoId) {
+              return false;
+            }
 
-              if (seenIdsRef.current.has(videoId)) {
-                return false;
-              }
+            if (seenIdsRef.current.has(videoId)) {
+              return false;
+            }
 
-              seenIdsRef.current.add(videoId);
-              return true;
-            },
-          );
+            seenIdsRef.current.add(videoId);
+            return true;
+          });
 
           if (isRefillMode) {
             setQsTracks((prevTracks) => {
@@ -189,11 +178,11 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
 
         return {
           id: index,
-          youtube_url: `https://www.youtube.com/watch?v=${track.id?.videoId}`,
+          youtube_url: `https://www.youtube.com/watch?v=${track.id.videoId}`,
           start_time: startTime,
           end_time: startTime + qsDuration,
-          answer: track.snippet?.title ?? "",
-          alt_answers: track.alt_answers || "",
+          answer: track.snippet.title,
+          alt_answers: track.alt_answers,
           image_text: "🎵 曲のタイトルを当ててください！",
           hint: null,
         };
