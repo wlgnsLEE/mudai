@@ -18,6 +18,43 @@ type ApiFetchOptions = RequestInit & {
   token?: string | null;
 };
 
+type ApiResponseBody = {
+  status?: unknown;
+  message?: unknown;
+  detail?: unknown;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> => {
+  return typeof value === "object" && value !== null;
+};
+
+const toApiResponseBody = (value: unknown): ApiResponseBody => {
+  if (!isRecord(value)) {
+    return {};
+  }
+
+  return {
+    status: value.status,
+    message: value.message,
+    detail: value.detail,
+  };
+};
+
+const getErrorMessage = (
+  body: ApiResponseBody,
+  fallbackMessage: string,
+): string => {
+  if (typeof body.detail === "string" && body.detail.trim()) {
+    return body.detail;
+  }
+
+  if (typeof body.message === "string" && body.message.trim()) {
+    return body.message;
+  }
+
+  return fallbackMessage;
+};
+
 export const apiFetch = async <T>(
   path: string,
   options: ApiFetchOptions = {},
@@ -36,23 +73,24 @@ export const apiFetch = async <T>(
   const contentType = response.headers.get("content-type");
   const isJson = contentType?.includes("application/json");
 
-  const body = isJson ? await response.json() : null;
+  const rawBody: unknown = isJson ? await response.json() : null;
+  const body = toApiResponseBody(rawBody);
 
   if (!response.ok) {
     throw new ApiError(
-      body?.detail || body?.message || `API request failed: ${response.status}`,
+      getErrorMessage(body, `API request failed: ${response.status}`),
       response.status,
-      body,
+      rawBody,
     );
   }
 
-  if (body?.status === "error") {
+  if (body.status === "error") {
     throw new ApiError(
-      body?.message || "API returned error",
+      getErrorMessage(body, "API returned error"),
       response.status,
-      body,
+      rawBody,
     );
   }
 
-  return body as T;
+  return rawBody as T;
 };
