@@ -3,13 +3,15 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { searchMusic } from "@/lib/api/search";
 import type { Question, Quiz, YoutubeTrack } from "@/types/api";
-
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (title: string, message: string, type?: AlertType) => void;
+import type {
+  QuickStartDuration,
+  QuickStartQuestionCount,
+  QuickStartQuizType,
+  ShowQuizListAlert,
+} from "../types";
 
 type UseQuickStartQuizParams = {
-  showAlert: ShowAlert;
+  showAlert: ShowQuizListAlert;
 };
 
 export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
@@ -19,9 +21,9 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
 
   const [isQuickStartOpen, setIsQuickStartOpen] = useState(false);
   const [qsArtist, setQsArtist] = useState("");
-  const [qsCount, setQsCount] = useState<number>(10);
-  const [qsType, setQsType] = useState<string>("intro");
-  const [qsDuration, setQsDuration] = useState<number>(3);
+  const [qsCount, setQsCount] = useState<QuickStartQuestionCount>(10);
+  const [qsType, setQsType] = useState<QuickStartQuizType>("intro");
+  const [qsDuration, setQsDuration] = useState<QuickStartDuration>(3);
 
   const [isFetching, setIsFetching] = useState(false);
   const [qsTracks, setQsTracks] = useState<YoutubeTrack[]>([]);

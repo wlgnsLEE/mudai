@@ -1,5 +1,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { YoutubeTrack } from "@/types/api";
+import type {
+  QuickStartDuration,
+  QuickStartQuestionCount,
+  QuickStartQuizType,
+} from "@/features/quiz-list/types";
 import {
   CirclePlay,
   Clock,
@@ -14,21 +19,24 @@ import {
   Zap,
 } from "lucide-react";
 
+const QUESTION_COUNT_OPTIONS = [10, 20, 30] as const;
+const DURATION_OPTIONS = [1, 3, 5, 10] as const;
+
 type QuickStartModalProps = {
   isOpen: boolean;
 
   artist: string;
-  count: number;
-  quizType: string;
-  duration: number;
+  count: QuickStartQuestionCount;
+  quizType: QuickStartQuizType;
+  duration: QuickStartDuration;
   tracks: YoutubeTrack[];
   isFetching: boolean;
 
   onClose: () => void;
   onArtistChange: (value: string) => void;
-  onCountChange: (value: number) => void;
-  onQuizTypeChange: (value: string) => void;
-  onDurationChange: (value: number) => void;
+  onCountChange: (value: QuickStartQuestionCount) => void;
+  onQuizTypeChange: (value: QuickStartQuizType) => void;
+  onDurationChange: (value: QuickStartDuration) => void;
   onSearch: () => void;
   onStart: () => void;
   onResetTracks: () => void;
@@ -112,7 +120,7 @@ export const QuickStartModal = ({
                   </label>
 
                   <div className="grid grid-cols-3 gap-3">
-                    {[10, 20, 30].map((num) => (
+                    {QUESTION_COUNT_OPTIONS.map((num) => (
                       <motion.button
                         key={num}
                         type="button"
@@ -179,7 +187,7 @@ export const QuickStartModal = ({
                   </label>
 
                   <div className="grid grid-cols-4 gap-2">
-                    {[1, 3, 5, 10].map((sec) => (
+                    {DURATION_OPTIONS.map((sec) => (
                       <motion.button
                         key={sec}
                         type="button"

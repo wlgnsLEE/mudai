@@ -2,16 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import useSWRInfinite from "swr/infinite";
 import { buildQuizListPath, getQuizListFromPath } from "@/lib/api/quizzes";
 import type { QuizListCategory, QuizListResponse } from "@/types/api";
-
-type AlertType = "success" | "error" | "info";
-
-type ShowAlert = (title: string, message: string, type?: AlertType) => void;
+import type { ShowQuizListAlert } from "../types";
 
 type UseQuizListParams = {
   searchQuery: string;
   selectedCategory: QuizListCategory;
   selectedFilterTags: string[];
-  showAlert: ShowAlert;
+  showAlert: ShowQuizListAlert;
 };
 
 const PAGE_SIZE = 24;

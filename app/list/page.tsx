@@ -3,6 +3,8 @@
 import { useCallback, useState } from "react";
 import { CustomAlert } from "@/components/custom_alert";
 
+import type { QuizListAlertType } from "@/features/quiz-list/types";
+
 // 각종 hook들
 import { useIsMobile } from "@/features/quiz-list/hooks/useIsMobile";
 import { useQuickStartQuiz } from "@/features/quiz-list/hooks/useQuickStartQuiz";
@@ -23,17 +25,15 @@ export default function QuizList() {
     isOpen: false,
     title: "",
     message: "",
-    type: "info" as "success" | "error" | "info",
+    type: "info" as QuizListAlertType,
   });
-
-  type AlertType = "success" | "error" | "info";
 
   const closeAlert = useCallback(() => {
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
   }, []);
 
   const showAlert = useCallback(
-    (title: string, message: string, type: AlertType = "info") => {
+    (title: string, message: string, type: QuizListAlertType = "info") => {
       setAlertConfig({ isOpen: true, title, message, type });
     },
     [],
