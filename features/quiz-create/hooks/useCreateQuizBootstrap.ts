@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { ApiError } from "@/lib/api/client";
 import { getQuizForEdit } from "@/lib/api/quizzes";
 import type { CreateQuestion, ShowAlert } from "../types";
+import type { QuizType } from "@/types/api";
 
 type UseCreateQuizBootstrapParams = {
   editId: string | null;
@@ -19,7 +20,7 @@ type UseCreateQuizBootstrapParams = {
   setUserId: (value: string | null) => void;
 
   setTitle: (value: string) => void;
-  setType: (value: string) => void;
+  setType: (value: QuizType) => void;
   setDescription: (value: string) => void;
   setSelectedTags: (value: string[]) => void;
   setThumbnailPreview: (value: string) => void;

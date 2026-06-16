@@ -3,7 +3,7 @@
 import React, { useState, Suspense, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CustomAlert } from "@/components/custom_alert";
-import type { CleanupFile } from "@/types/api";
+import type { CleanupFile, QuizType } from "@/types/api";
 import type { AlertType } from "@/features/quiz-create/types";
 
 // 각종 hook들
@@ -29,7 +29,7 @@ function CreateQuizContent() {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
-  const [type, setType] = useState("画像");
+  const [type, setType] = useState<QuizType>("画像");
   const [isPublic, setIsPublic] = useState(true);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(true); // 기본정보 모달 오픈 여부

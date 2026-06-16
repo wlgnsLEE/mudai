@@ -1,9 +1,11 @@
 export type QuizType = "画像" | "一部表示" | "文字だけ" | "動画";
 
+export type QuizListCategory = "すべて" | QuizType;
+
 export type Quiz = {
   id: number;
   title: string;
-  type: QuizType | string;
+  type: QuizType;
   author: string;
   user_id?: string;
   tags: string[];
@@ -100,10 +102,8 @@ export type QuizQuestionPayload = {
 };
 
 export type QuizMutationPayload = {
-  // 백엔드 QuizCreateSchema와 맞추는 요청 payload.
-  // user_id는 백엔드 RPC에서 auth.uid()로 다시 확정하므로 보안 기준값은 아니다.
   title: string;
-  type: string;
+  type: QuizType;
   author: string;
   user_id: string | null;
   tags: string[];

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { QuizListCategory } from "@/types/api";
 
 const TAG_LIST = [
   "ゲーム",
@@ -13,7 +14,8 @@ const TAG_LIST = [
 export const useQuizListFilters = () => {
   const filterMenuRef = useRef<HTMLDivElement | null>(null);
 
-  const [selectedCategory, setSelectedCategory] = useState("すべて");
+  const [selectedCategory, setSelectedCategory] =
+    useState<QuizListCategory>("すべて");
   const [searchQuery, setSearchQuery] = useState("");
   const [isTagMenuOpen, setIsTagMenuOpen] = useState(false);
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);

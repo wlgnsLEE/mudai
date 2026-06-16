@@ -5,6 +5,7 @@ import type {
   MyQuizzesResponse,
   PlayCountResponse,
   QuizDetailResponse,
+  QuizListCategory,
   QuizListResponse,
   QuizMutationPayload,
   UpdateQuizResponse,
@@ -13,7 +14,7 @@ import type {
 export type QuizListParams = {
   limit?: number;
   cursor?: number | null;
-  type?: string;
+  type?: QuizListCategory;
   q?: string;
   tags?: string[];
 };

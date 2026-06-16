@@ -1,4 +1,6 @@
 import type { RefObject } from "react";
+import type { QuizListCategory } from "@/types/api";
+import type { LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ChevronDown,
@@ -16,7 +18,7 @@ type QuizListFiltersProps = {
   filterMenuRef: RefObject<HTMLDivElement | null>;
 
   searchQuery: string;
-  selectedCategory: string;
+  selectedCategory: QuizListCategory;
   selectedFilterTags: string[];
 
   isCategoryMenuOpen: boolean;
@@ -25,7 +27,7 @@ type QuizListFiltersProps = {
   tagList: readonly string[];
 
   onSearchQueryChange: (value: string) => void;
-  onSelectedCategoryChange: (value: string) => void;
+  onSelectedCategoryChange: (value: QuizListCategory) => void;
   onSelectedFilterTagsChange: (tags: string[]) => void;
 
   onCategoryMenuOpenChange: (value: boolean) => void;
@@ -58,7 +60,11 @@ const CATEGORY_OPTIONS = [
     value: "動画",
     icon: Video,
   },
-] as const;
+] satisfies {
+  label: string;
+  value: QuizListCategory;
+  icon: LucideIcon;
+}[];
 
 export const QuizListFilters = ({
   filterMenuRef,

@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 import { supabase } from "@/lib/supabase";
 import { ApiError } from "@/lib/api/client";
 import { createQuiz, updateQuiz } from "@/lib/api/quizzes";
-import type { CleanupFile, QuizMutationPayload } from "@/types/api";
+import type { CleanupFile, QuizMutationPayload, QuizType } from "@/types/api";
 import type { CreateQuestion, ShowAlert } from "../types";
 import { toSecondsNumber } from "../utils";
 
@@ -13,7 +13,7 @@ type UseQuizSubmitParams = {
   title: string;
   author: string;
   userId: string | null;
-  quizType: string;
+  quizType: QuizType;
   selectedTags: string[];
   description: string;
   isPublic: boolean;
@@ -39,7 +39,7 @@ const hasInvalidQuestion = ({
   quizType,
 }: {
   questions: CreateQuestion[];
-  quizType: string;
+  quizType: QuizType;
 }) => {
   return questions.some((question) => {
     if (!question.answer) return true;
@@ -63,7 +63,7 @@ const buildQuizPayload = ({
   title: string;
   author: string;
   userId: string | null;
-  quizType: string;
+  quizType: QuizType;
   selectedTags: string[];
   description: string;
   finalThumbnailUrl: string;

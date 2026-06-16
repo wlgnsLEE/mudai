@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import useSWRInfinite from "swr/infinite";
 import { buildQuizListPath, getQuizListFromPath } from "@/lib/api/quizzes";
-import type { QuizListResponse } from "@/types/api";
+import type { QuizListCategory, QuizListResponse } from "@/types/api";
 
 type AlertType = "success" | "error" | "info";
 
@@ -9,7 +9,7 @@ type ShowAlert = (title: string, message: string, type?: AlertType) => void;
 
 type UseQuizListParams = {
   searchQuery: string;
-  selectedCategory: string;
+  selectedCategory: QuizListCategory;
   selectedFilterTags: string[];
   showAlert: ShowAlert;
 };

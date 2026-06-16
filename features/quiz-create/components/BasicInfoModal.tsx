@@ -1,4 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
+import type { QuizType } from "@/types/api";
+import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
   Eye,
@@ -18,7 +20,7 @@ type BasicInfoModalProps = {
   title: string;
   description: string;
   thumbnailPreview: string;
-  quizType: string;
+  quizType: QuizType;
   isPublic: boolean;
 
   selectedTags: string[];
@@ -29,7 +31,7 @@ type BasicInfoModalProps = {
   onDescriptionChange: (value: string) => void;
   onThumbnailSelect: (file: File) => void;
   onThumbnailClear: () => void;
-  onQuizTypeChange: (value: string) => void;
+  onQuizTypeChange: (value: QuizType) => void;
   onPublicChange: (value: boolean) => void;
   onTagListOpenChange: (value: boolean) => void;
   onToggleTag: (tag: string) => void;
@@ -57,7 +59,11 @@ const TYPE_OPTIONS = [
     label: "動画",
     icon: Video,
   },
-] as const;
+] satisfies {
+  value: QuizType;
+  label: string;
+  icon: LucideIcon;
+}[];
 
 export const BasicInfoModal = ({
   isOpen,
