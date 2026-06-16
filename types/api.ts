@@ -17,15 +17,18 @@ export type Quiz = {
 
 export type Question = {
   id: number;
-  quiz_id?: number;
+
+  // quickstart 문제는 DB에 저장된 quiz_id가 없을 수 있다.
+  quiz_id?: number | null;
+
   answer: string;
-  alt_answers?: string | null;
+  alt_answers: string | null;
   image_text: string;
-  hint?: string | null;
-  youtube_url?: string | null;
-  start_time?: number | null;
-  end_time?: number | null;
-  answer_image?: string | null;
+  hint: string | null;
+  youtube_url: string | null;
+  start_time: number | null;
+  end_time: number | null;
+  answer_image: string | null;
 };
 
 export type ApiSuccess<T> = {

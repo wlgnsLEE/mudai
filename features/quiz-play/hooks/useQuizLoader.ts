@@ -6,6 +6,11 @@ import { getQuizDetail } from "@/lib/api/quizzes";
 import type { Question, Quiz } from "@/types/api";
 import type { ShowQuizAlert } from "../types";
 
+type QuickStartStoredQuiz = Quiz & {
+  questionCount: number;
+  timeLimit: number;
+};
+
 type UseQuizLoaderParams = {
   quizId: string | null;
   mode: string | null;
@@ -60,17 +65,14 @@ export const useQuizLoader = ({
         return;
       }
 
-      const parsedQuiz = JSON.parse(storedQuiz) as Quiz & {
-        questionCount?: number;
-        timeLimit?: number;
-      };
+      const parsedQuiz = JSON.parse(storedQuiz) as QuickStartStoredQuiz;
       const parsedQuestions = JSON.parse(storedQuestions) as Question[];
 
       setQuiz(parsedQuiz);
       setQuestions(parsedQuestions);
 
       const shuffledQuestions = shuffleQuestions(parsedQuestions);
-      const targetCount = parsedQuiz.questionCount || 10;
+      const targetCount = parsedQuiz.questionCount;
 
       const selected = shuffledQuestions.slice(0, targetCount);
       const reserve = shuffledQuestions.slice(targetCount);
@@ -79,7 +81,7 @@ export const useQuizLoader = ({
       setActiveQuestions(selected);
       setReserveQuestions(reserve);
 
-      setTimeLimit(parsedQuiz.timeLimit || 0);
+      setTimeLimit(parsedQuiz.timeLimit);
       setIsReady(true);
       setCountdown(3);
     };

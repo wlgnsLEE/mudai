@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { searchMusic } from "@/lib/api/search";
-import type { YoutubeTrack } from "@/types/api";
+import type { Question, Quiz, YoutubeTrack } from "@/types/api";
 
 type AlertType = "success" | "error" | "info";
 
@@ -163,21 +163,32 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
     setIsFetching(true);
 
     try {
-      const quickQuizData = {
+      const quickQuizData: Quiz & {
+        questionCount: number;
+        timeLimit: number;
+      } = {
+        id: 0,
         title: `⚡ クイック: ${qsArtist}`,
+        type: "動画",
+        author: "Quick Start",
+        tags: [],
+        plays: 0,
         description: `自動生成 (${
           qsType === "intro" ? "イントロ" : "ランダム"
         }, ${qsDuration}秒)`,
+        thumbnail_url: null,
+        is_public: false,
         timeLimit: 0,
         questionCount: qsCount,
       };
 
-      const quickQuestions = qsTracks.map((track, index) => {
+      const quickQuestions: Question[] = qsTracks.map((track, index) => {
         const startTime =
-          qsType === "intro" ? 0 : Math.floor(Math.random() * 60) + 30;
+          qsType === "intro" ? 0 : Math.floor(Math.random() * 90) + 30;
 
         return {
           id: index,
+          quiz_id: null,
           youtube_url: `https://www.youtube.com/watch?v=${track.id.videoId}`,
           start_time: startTime,
           end_time: startTime + qsDuration,
@@ -185,6 +196,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
           alt_answers: track.alt_answers,
           image_text: "🎵 曲のタイトルを当ててください！",
           hint: null,
+          answer_image: null,
         };
       });
 

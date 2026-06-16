@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/dots_loader";
-import type { Question as ApiQuestion, Quiz } from "@/types/api";
+import type { Question, Quiz } from "@/types/api";
 
 import type {
   QuizAlertOptions,
@@ -31,8 +31,6 @@ import { QuizPlayHeader } from "@/features/quiz-play/components/QuizPlayHeader";
 import { QuizProgressHeader } from "@/features/quiz-play/components/QuizProgressHeader";
 import { QuestionPrompt } from "@/features/quiz-play/components/QuestionPrompt";
 import { AnswerPanel } from "@/features/quiz-play/components/AnswerPanel";
-
-type Question = ApiQuestion;
 
 function QuizContent() {
   const searchParams = useSearchParams();
