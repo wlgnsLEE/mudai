@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import Image from "next/image";
 import { ArrowLeft, Clock, ListMusic, Play, Target } from "lucide-react";
 import type { Question, Quiz } from "@/types/api";
 
@@ -56,11 +57,14 @@ export const QuizStartScreen = ({
         >
           <div className="text-center mb-6 sm:mb-8">
             {quiz.thumbnail_url ? (
-              <div className="inline w-96 h-60 dark:bg-zinc-900">
-                <img
+              <div className="relative mx-auto w-full max-w-96 h-60 mb-2 overflow-hidden rounded-2xl bg-white dark:bg-zinc-900 shadow-lg">
+                <Image
                   src={quiz.thumbnail_url}
                   alt={quiz.title}
-                  className="w-full h-full max-h-64 object-cover mb-2 shadow-lg rounded-2xl p-2"
+                  fill
+                  sizes="(max-width: 640px) 100vw, 384px"
+                  priority
+                  className="object-cover p-2"
                 />
               </div>
             ) : (

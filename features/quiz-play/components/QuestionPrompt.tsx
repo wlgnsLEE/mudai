@@ -1,4 +1,5 @@
 import YouTube from "react-youtube";
+import Image from "next/image";
 import { motion } from "motion/react";
 import {
   Music,
@@ -181,11 +182,15 @@ export const QuestionPrompt = ({
             正解画像
           </div>
 
-          <img
-            src={question.answer_image || ""}
-            alt="正解画像"
-            className="object-contain w-full h-full"
-          />
+          {question.answer_image && (
+            <Image
+              src={question.answer_image}
+              alt="正解画像"
+              fill
+              sizes="(max-width: 768px) 100vw, 672px"
+              className="object-contain"
+            />
+          )}
         </motion.div>
       ) : hasImageQuestion ? (
         <motion.div
@@ -196,10 +201,12 @@ export const QuestionPrompt = ({
           exit={{ opacity: 0, rotateY: -90 }}
         >
           {/* 이미지 퀴즈 문제 표시 */}
-          <img
+          <Image
             src={question.image_text}
             alt="問題画像"
-            className="object-contain w-full h-full"
+            fill
+            sizes="(max-width: 768px) 100vw, 672px"
+            className="object-contain"
           />
         </motion.div>
       ) : (

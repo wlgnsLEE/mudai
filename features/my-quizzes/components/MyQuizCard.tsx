@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { Edit2, Play, Tag, Trash2 } from "lucide-react";
 import type { Quiz } from "@/types/api";
@@ -37,12 +38,14 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
         <div className="flex-1">
           <div className="flex items-start gap-4">
             {/* 썸네일 */}
-            <div className="relative overflow-hidden">
+            <div className="relative w-48 h-28 overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-900">
               {quiz.thumbnail_url ? (
-                <img
+                <Image
                   src={quiz.thumbnail_url}
-                  alt="thumbnail"
-                  className="w-48 h-28 object-cover relative z-10 rounded-xl bg-zinc-200 dark:bg-zinc-900"
+                  alt={`${quiz.title} thumbnail`}
+                  fill
+                  sizes="192px"
+                  className="object-cover z-10"
                 />
               ) : (
                 <div

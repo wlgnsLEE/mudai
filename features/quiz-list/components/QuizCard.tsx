@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { Play } from "lucide-react";
 import type { Quiz } from "@/types/api";
@@ -45,10 +46,12 @@ export const QuizCard = ({ quiz, isMobile }: QuizCardProps) => {
           />
 
           {quiz.thumbnail_url ? (
-            <img
+            <Image
               src={quiz.thumbnail_url}
-              alt="thumbnail"
-              className="w-full h-full object-cover relative z-10"
+              alt={`${quiz.title} thumbnail`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="object-cover z-10"
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center z-10">
