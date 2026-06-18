@@ -9,10 +9,12 @@ import {
 } from "lucide-react";
 import type { CreateQuestion } from "../types";
 import { getYoutubeThumbnail } from "../utils";
+import type { QuizType } from "@/types/api";
+import { CreatePreviewImage } from "./CreatePreviewImage";
 
 type QuestionCardGridProps = {
   questions: CreateQuestion[];
-  quizType: string;
+  quizType: QuizType;
   onOpenQuestion: (index: number) => void;
   onRemoveQuestion: (index: number, e: React.MouseEvent) => void;
   onAddQuestion: () => void;
@@ -70,20 +72,22 @@ export const QuestionCardGrid = ({
               {/* 카드 중앙: 퀴즈 타입에 맞춰 미리보기 표시 */}
               <div className="flex-1 flex items-center justify-center my-3 relative overflow-hidden rounded-xl bg-gray-100 dark:bg-zinc-900 border border-gray-200/50 dark:border-none">
                 {quizType === "動画" && youtubeThumbnail ? (
-                  <img
+                  <CreatePreviewImage
                     src={youtubeThumbnail}
                     alt="yt-thumb"
-                    className="w-full h-full object-cover"
+                    sizes="(max-width: 640px) 50vw, 220px"
+                    className="object-cover"
                   />
                 ) : quizType === "文字だけ" && question.image_text ? (
                   <p className="text-xs font-black text-center px-2 text-gray-700 dark:text-zinc-300 line-clamp-4">
                     {question.image_text}
                   </p>
                 ) : question.image_text.startsWith("http") ? (
-                  <img
+                  <CreatePreviewImage
                     src={question.image_text}
                     alt="img-thumb"
-                    className="w-full h-full object-cover"
+                    sizes="(max-width: 640px) 50vw, 220px"
+                    className="object-cover"
                   />
                 ) : (
                   <div className="text-gray-300 dark:text-zinc-600 flex flex-col items-center gap-1">

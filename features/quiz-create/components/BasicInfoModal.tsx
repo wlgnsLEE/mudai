@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
+import { CreatePreviewImage } from "./CreatePreviewImage";
 import type { QuizType } from "@/types/api";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -157,12 +158,12 @@ export const BasicInfoModal = ({
                     <div className="w-full h-48 sm:h-56 lg:h-76 aspect-video rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-zinc-800 dark:to-zinc-950 border-gray-300 flex items-center justify-center relative group dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
                       {thumbnailPreview ? (
                         <>
-                          <img
+                          <CreatePreviewImage
                             src={thumbnailPreview}
                             alt="thumbnail preview"
-                            className="w-full h-full object-cover rounded-2xl"
+                            sizes="(max-width: 1024px) 100vw, 480px"
+                            className="object-cover rounded-2xl"
                           />
-
                           <button
                             type="button"
                             onClick={onThumbnailClear}

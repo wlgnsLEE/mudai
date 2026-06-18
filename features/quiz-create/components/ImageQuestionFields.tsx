@@ -1,4 +1,5 @@
 import { Image as ImageIcon, Upload, X } from "lucide-react";
+import { CreatePreviewImage } from "./CreatePreviewImage";
 import type { CreateQuestion, UpdateQuestion } from "../types";
 
 type ImageQuestionFieldsProps = {
@@ -61,11 +62,12 @@ export const ImageQuestionFields = ({
 
         <div className="flex items-center justify-center mt-2">
           {hasQuestionImage ? (
-            <div className="relative group w-full">
-              <img
+            <div className="relative group w-full h-42 md:h-64 lg:h-92 rounded-xl bg-white dark:bg-zinc-900 shadow-md">
+              <CreatePreviewImage
                 src={question.image_text}
                 alt="preview"
-                className="h-42 md:h-64 lg:h-92 w-full object-cover rounded-xl shadow-md bg-white dark:bg-zinc-900"
+                sizes="(max-width: 640px) 100vw, 50vw"
+                className="object-cover rounded-xl"
               />
 
               <button
@@ -92,11 +94,17 @@ export const ImageQuestionFields = ({
 
         <div className="flex items-center gap-4 justify-center">
           {hasAnswerImage ? (
-            <div className="relative group w-full">
-              <img
+            <div className="relative group w-full h-42 md:h-64 lg:h-92 rounded-xl bg-white dark:bg-zinc-900 shadow-md">
+              {/* <img
                 src={question.answer_image}
                 alt="answer preview"
                 className="h-42 md:h-64 lg:h-92 w-full object-cover rounded-xl shadow-md bg-white dark:bg-zinc-900"
+              /> */}
+              <CreatePreviewImage
+                src={question.answer_image}
+                alt="answer preview"
+                sizes="(max-width: 640px) 100vw, 50vw"
+                className="object-cover rounded-xl"
               />
 
               <button
