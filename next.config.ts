@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 
 const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
@@ -34,4 +35,19 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+
+  // Source map 업로드용 토큰이다. GitHub에 직접 쓰면 안 된다.
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+
+  // CI에서는 업로드 로그를 보여주고, 로컬에서는 조용히 둔다.
+  silent: !process.env.CI,
+
+  // 클라이언트 source map을 더 넓게 업로드해서 에러 위치를 읽기 쉽게 한다.
+  widenClientFileUpload: true,
+
+  // Sentry logger 코드를 번들에서 제거해 클라이언트 번들을 조금 줄인다.
+  disableLogger: true,
+});
