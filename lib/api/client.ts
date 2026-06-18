@@ -35,6 +35,7 @@ type ApiErrorPhase =
 type ApiErrorContext = {
   path: string;
   method: string;
+  requestId: string;
   status?: number;
   phase: ApiErrorPhase;
 };
@@ -97,6 +98,7 @@ const shouldCaptureApiError = (status?: number) => {
 const addApiErrorBreadcrumb = ({
   path,
   method,
+  requestId,
   status,
   phase,
 }: ApiErrorContext) => {
@@ -112,6 +114,7 @@ const addApiErrorBreadcrumb = ({
       queryKeys,
       status,
       phase,
+      requestId,
     },
   });
 };
@@ -136,6 +139,7 @@ const captureApiException = (error: unknown, context: ApiErrorContext) => {
         queryKeys,
         status: context.status,
         phase: context.phase,
+        requestId: context.requestId,
       },
     },
   });
@@ -145,10 +149,20 @@ export const apiFetch = async <T>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<T> => {
+  const createRequestId = () => {
+    if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+      return crypto.randomUUID();
+    }
+
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  };
+
   const { token, headers, method, ...rest } = options;
   const requestMethod = method ?? "GET";
 
   let response: Response;
+
+  const requestId = createRequestId();
 
   try {
     response = await fetch(`${getBackendUrl()}${path}`, {
@@ -156,6 +170,7 @@ export const apiFetch = async <T>(
       method,
       headers: {
         "Content-Type": "application/json",
+        "X-Request-ID": requestId,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
@@ -164,6 +179,7 @@ export const apiFetch = async <T>(
     const context: ApiErrorContext = {
       path,
       method: requestMethod,
+      requestId,
       phase: "network",
     };
 
@@ -193,6 +209,7 @@ export const apiFetch = async <T>(
       const context: ApiErrorContext = {
         path,
         method: requestMethod,
+        requestId,
         status: response.status,
         phase: "parse_json",
       };
@@ -216,6 +233,7 @@ export const apiFetch = async <T>(
     const context: ApiErrorContext = {
       path,
       method: requestMethod,
+      requestId,
       status: response.status,
       phase: "response",
     };
@@ -236,6 +254,7 @@ export const apiFetch = async <T>(
     const context: ApiErrorContext = {
       path,
       method: requestMethod,
+      requestId,
       status: response.status,
       phase: "application_error",
     };
