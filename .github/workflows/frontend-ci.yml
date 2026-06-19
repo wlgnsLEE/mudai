@@ -1,0 +1,87 @@
+name: Frontend CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "components/**"
+      - "features/**"
+      - "lib/**"
+      - "types/**"
+      - "public/**"
+      - "*.ts"
+      - "*.tsx"
+      - "*.js"
+      - "*.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.ts"
+      - "vitest.config.ts"
+      - ".github/workflows/frontend-ci.yml"
+
+  pull_request:
+    paths:
+      - "app/**"
+      - "components/**"
+      - "features/**"
+      - "lib/**"
+      - "types/**"
+      - "public/**"
+      - "*.ts"
+      - "*.tsx"
+      - "*.js"
+      - "*.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.ts"
+      - "vitest.config.ts"
+      - ".github/workflows/frontend-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-ci:
+    name: Lint, test, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
+      NEXT_PUBLIC_SENTRY_DSN: ""
+
+      # GitHub Actions의 검증 빌드에서는 Sentry source map 업로드를 하지 않는다.
+      SENTRY_ORG: ""
+      SENTRY_PROJECT: ""
+      SENTRY_AUTH_TOKEN: ""
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build
