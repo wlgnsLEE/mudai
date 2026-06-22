@@ -149,3 +149,42 @@ export type AdminQuizListResponse = ApiSuccess<{
 export type UpdateAdminQuizVisibilityResponse = ApiSuccess<{
   quiz: Quiz;
 }>;
+
+export type QuizReportReason =
+  | "copyright"
+  | "inappropriate"
+  | "spam"
+  | "wrong_content"
+  | "other";
+
+export type QuizReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
+
+export type QuizReport = {
+  id: number;
+  quiz_id: number;
+  reporter_id: string;
+  reason: QuizReportReason;
+  message: string;
+  status: QuizReportStatus;
+  admin_note: string;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+  quizzes?: Quiz;
+};
+
+export type CreateQuizReportResponse = ApiSuccess<{
+  report: QuizReport;
+}>;
+
+export type AdminReportListResponse = ApiSuccess<{
+  data: QuizReport[];
+  next_cursor: number | null;
+  has_more: boolean;
+  limit: number;
+}>;
+
+export type UpdateAdminReportStatusResponse = ApiSuccess<{
+  report: QuizReport;
+}>;
