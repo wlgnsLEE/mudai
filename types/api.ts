@@ -136,3 +136,16 @@ export type CleanupFile = {
 export type CleanupStorageResponse = ApiSuccess<{
   deleted: number;
 }>;
+
+export type AdminQuizVisibility = "all" | "public" | "private";
+
+export type AdminQuizListResponse = ApiSuccess<{
+  data: Quiz[];
+  next_cursor: number | null;
+  has_more: boolean;
+  limit: number;
+}>;
+
+export type UpdateAdminQuizVisibilityResponse = ApiSuccess<{
+  quiz: Quiz;
+}>;
