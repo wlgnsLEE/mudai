@@ -2,12 +2,16 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { ArrowLeft, Clock, ListMusic, Play, Target } from "lucide-react";
 import type { Question, Quiz } from "@/types/api";
+import type { ShowQuizAlert } from "@/features/quiz-play/types";
+import { QuizReportButton } from "./QuizReportButton";
 
 type QuizStartScreenProps = {
   quiz: Quiz;
   questions: Question[];
   selectedCount: number;
   timeLimit: number;
+  canReport?: boolean;
+  showAlert: ShowQuizAlert;
   onBackToList: () => void;
   onSelectedCountChange: (count: number) => void;
   onTimeLimitChange: (seconds: number) => void;
@@ -19,6 +23,8 @@ export const QuizStartScreen = ({
   questions,
   selectedCount,
   timeLimit,
+  canReport = true,
+  showAlert,
   onBackToList,
   onSelectedCountChange,
   onTimeLimitChange,
@@ -154,6 +160,12 @@ export const QuizStartScreen = ({
                 クイズスタート！
               </span>
             </motion.button>
+
+            {canReport && quiz.id > 0 && (
+              <div className="text-center">
+                <QuizReportButton quizId={quiz.id} showAlert={showAlert} />
+              </div>
+            )}
           </div>
         </motion.div>
       </div>

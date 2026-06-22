@@ -266,6 +266,8 @@ function QuizContent() {
         questions={questions}
         selectedCount={selectedCount}
         timeLimit={timeLimit}
+        canReport={mode !== "quickstart"}
+        showAlert={showAlert}
         onBackToList={handleNavigateToList}
         onSelectedCountChange={setSelectedCount}
         onTimeLimitChange={setTimeLimit}

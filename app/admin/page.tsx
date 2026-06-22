@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/admin";
 import { supabase } from "@/lib/supabase";
 import type { AdminQuizVisibility, Quiz } from "@/types/api";
+import { AdminReportsPanel } from "@/features/admin/components/AdminReportsPanel";
 
 const VISIBILITY_OPTIONS: {
   label: string;
@@ -271,6 +272,7 @@ export default function AdminPage() {
             </button>
           </div>
         )}
+        <AdminReportsPanel accessToken={accessToken} />
       </section>
     </main>
   );
