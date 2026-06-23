@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { CheckCircle, AlertCircle, Info, X } from "lucide-react";
+import { CheckCircle, AlertCircle, Info } from "lucide-react";
 
 // 1. 빠져있던 설정값들(props)을 완벽하게 추가!
 interface CustomAlertProps {

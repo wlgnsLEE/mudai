@@ -31,7 +31,11 @@ function CreateQuizContent() {
   const [userId, setUserId] = useState<string | null>(null);
   const [type, setType] = useState<QuizType>("画像");
   const [isPublic, setIsPublic] = useState(true);
-  const [isPolicyAccepted, setIsPolicyAccepted] = useState(false);
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  const [isPolicyAccepted, setIsPolicyAccepted] = useState(() =>
+    Boolean(editId),
+  );
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(true); // 기본정보 모달 오픈 여부
   const [isSettingsComplete, setIsSettingsComplete] = useState(false); // 기본정보 설정 완료 여부
@@ -49,15 +53,6 @@ function CreateQuizContent() {
     type: "info" as AlertType,
     onConfirm: () => {},
   });
-
-  const searchParams = useSearchParams();
-  const editId = searchParams.get("edit");
-
-  React.useEffect(() => {
-    if (editId) {
-      setIsPolicyAccepted(true);
-    }
-  }, [editId]);
 
   const closeAlert = useCallback(() => {
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
@@ -90,7 +85,8 @@ function CreateQuizContent() {
     questions,
     setQuestions,
     editingQuestionIndex,
-    setEditingQuestionIndex,
+    openQuestionEditor,
+    closeQuestionEditor,
     previewPlayer,
     setPreviewPlayer,
     videoDuration,
@@ -211,7 +207,7 @@ function CreateQuizContent() {
           <QuestionCardGrid
             questions={questions}
             quizType={type}
-            onOpenQuestion={setEditingQuestionIndex}
+            onOpenQuestion={openQuestionEditor}
             onRemoveQuestion={removeQuestion}
             onAddQuestion={handleAddNewQuestion}
           />
@@ -233,7 +229,7 @@ function CreateQuizContent() {
         quizType={type}
         videoDuration={videoDuration}
         previewPlayer={previewPlayer}
-        onClose={() => setEditingQuestionIndex(null)}
+        onClose={closeQuestionEditor}
         onUpdateQuestion={updateQuestion}
         onImageUpload={handleImageUpload}
         onAnswerImageUpload={handleAnswerImageUpload}

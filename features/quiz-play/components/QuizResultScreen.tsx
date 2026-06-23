@@ -43,7 +43,8 @@ export const QuizResultScreen = ({
     <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
       {/* 全問正解時の軽い 축하 이펙트 */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {isPerfect && (
+        {/* Math.random()부분에서 impure function 에러가 뜸 -> 나중에 개선 */}
+        {/* {isPerfect && (
           <>
             {[...Array(20)].map((_, index) => (
               <motion.div
@@ -69,7 +70,7 @@ export const QuizResultScreen = ({
               </motion.div>
             ))}
           </>
-        )}
+        )} */}
       </div>
 
       <div className="min-h-screen flex items-center justify-center p-4 relative z-10">

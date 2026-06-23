@@ -89,7 +89,10 @@ const MyListLoader = () => {
                           {/* 태그 영역 */}
                           <div className="flex flex-wrap gap-2 mt-3">
                             {Array.from({ length: 3 }).map((_, index) => (
-                              <div className="flex flex-col min-w-8 w-1/6 h-5 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse" />
+                              <div
+                                key={index}
+                                className="flex flex-col min-w-8 w-1/6 h-5 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-xl animate-pulse"
+                              />
                             ))}
                           </div>
                         </div>

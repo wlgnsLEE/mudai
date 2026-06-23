@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { YoutubePreviewPlayer } from "../types";
 import { createEmptyQuestion, ShowAlert, type CreateQuestion } from "../types";
 
@@ -22,21 +22,33 @@ export const useCreateQuestions = ({ showAlert }: UseCreateQuestionsParams) => {
     useState<YoutubePreviewPlayer | null>(null);
   const [videoDuration, setVideoDuration] = useState(0);
 
-  // 다른 문제를 열거나 모달을 닫을 때 이전 YouTube player 상태를 초기화한다.
-  useEffect(() => {
+  const resetVideoPreviewState = useCallback(() => {
     setPreviewPlayer(null);
     setVideoDuration(0);
-  }, [editingQuestionIndex]);
+  }, []);
+
+  const openQuestionEditor = useCallback(
+    (index: number) => {
+      resetVideoPreviewState();
+      setEditingQuestionIndex(index);
+    },
+    [resetVideoPreviewState],
+  );
+
+  const closeQuestionEditor = useCallback(() => {
+    resetVideoPreviewState();
+    setEditingQuestionIndex(null);
+  }, [resetVideoPreviewState]);
 
   const handleAddNewQuestion = useCallback(() => {
     // 기본 문제 구조를 한 곳에서 생성해 필드 누락을 방지한다.
     const newQuestion = createEmptyQuestion();
+    const newQuestionIndex = questions.length;
 
-    setQuestions((prevQuestions) => {
-      setEditingQuestionIndex(prevQuestions.length);
-      return [...prevQuestions, newQuestion];
-    });
-  }, []);
+    resetVideoPreviewState();
+    setQuestions((prevQuestions) => [...prevQuestions, newQuestion]);
+    setEditingQuestionIndex(newQuestionIndex);
+  }, [questions.length, resetVideoPreviewState]);
 
   const removeQuestion = useCallback(
     (index: number, event: React.MouseEvent) => {
@@ -91,7 +103,8 @@ export const useCreateQuestions = ({ showAlert }: UseCreateQuestionsParams) => {
     setQuestions,
 
     editingQuestionIndex,
-    setEditingQuestionIndex,
+    openQuestionEditor,
+    closeQuestionEditor,
 
     previewPlayer,
     setPreviewPlayer,
