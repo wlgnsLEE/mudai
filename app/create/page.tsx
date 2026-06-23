@@ -31,6 +31,7 @@ function CreateQuizContent() {
   const [userId, setUserId] = useState<string | null>(null);
   const [type, setType] = useState<QuizType>("画像");
   const [isPublic, setIsPublic] = useState(true);
+  const [isPolicyAccepted, setIsPolicyAccepted] = useState(false);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(true); // 기본정보 모달 오픈 여부
   const [isSettingsComplete, setIsSettingsComplete] = useState(false); // 기본정보 설정 완료 여부
@@ -51,6 +52,12 @@ function CreateQuizContent() {
 
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
+
+  React.useEffect(() => {
+    if (editId) {
+      setIsPolicyAccepted(true);
+    }
+  }, [editId]);
 
   const closeAlert = useCallback(() => {
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
@@ -247,6 +254,8 @@ function CreateQuizContent() {
         isTagListOpen={isTagListOpen}
         onTitleChange={setTitle}
         onDescriptionChange={setDescription}
+        isPolicyAccepted={isPolicyAccepted}
+        onPolicyAcceptedChange={setIsPolicyAccepted}
         onThumbnailSelect={(file) => {
           // 실제 파일은 저장 시 Supabase Storage에 업로드되므로 여기서는 미리보기만 생성한다.
           setThumbnailFile(file);

@@ -1,0 +1,63 @@
+import { PolicyPageLayout } from "@/components/policy_page_layout";
+
+export default function PrivacyPage() {
+  return (
+    <PolicyPageLayout
+      title="プライバシーポリシー"
+      description="Mudaiで取り扱う情報と、その利用目的についてまとめています。"
+    >
+      <section>
+        <h2 className="text-xl font-bold text-white">1. 取得する情報</h2>
+        <p className="mt-3">
+          Mudaiでは、ログイン、クイズ作成、通報、サービス改善のために、
+          ユーザーID、メールアドレス、プロフィール情報、投稿したクイズ情報、通報内容、
+          アクセスログ、エラー情報などを取得する場合があります。
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold text-white">2. 利用目的</h2>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>ログイン状態の管理</li>
+          <li>クイズの作成、編集、表示、削除</li>
+          <li>通報内容の確認と対応</li>
+          <li>不正利用やスパムの防止</li>
+          <li>エラー調査、品質改善、セキュリティ向上</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold text-white">3. 外部サービス</h2>
+        <p className="mt-3">
+          Mudaiでは、認証、データ保存、エラー監視、外部コンテンツ表示などのために、
+          Supabase、Sentry、YouTube関連サービスなどを利用する場合があります。
+          これらのサービスでは、それぞれのプライバシーポリシーが適用されます。
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold text-white">4. エラー情報</h2>
+        <p className="mt-3">
+          サービスの安定性向上のため、エラー発生時にリクエストID、エラー内容、
+          発生箇所などを記録する場合があります。
+          アクセストークンや回答本文など、不要な機密情報を送信しないよう配慮します。
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold text-white">5. 情報の管理</h2>
+        <p className="mt-3">
+          Mudaiは、取得した情報を適切に管理し、不正アクセス、漏えい、改ざん、滅失を防ぐため、
+          必要な範囲で安全管理措置を講じます。
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold text-white">6. お問い合わせ</h2>
+        <p className="mt-3">
+          個人情報の取り扱いに関するお問い合わせは、Mudaiの運営者までご連絡ください。
+        </p>
+      </section>
+    </PolicyPageLayout>
+  );
+}

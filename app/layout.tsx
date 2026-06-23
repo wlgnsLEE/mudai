@@ -3,6 +3,7 @@ import { M_PLUS_Rounded_1c, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme_provider";
 import { SentryUserContext } from "@/components/sentry_user_context";
+import { SiteFooter } from "@/components/site_footer";
 
 // M PLUS Rounded 1c 설정
 const mPlusRounded = M_PLUS_Rounded_1c({
@@ -44,7 +45,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <SentryUserContext />
-          {children}
+          <div className="flex min-h-screen flex-col">
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </div>
         </ThemeProvider>
       </body>
     </html>

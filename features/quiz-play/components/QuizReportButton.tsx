@@ -131,7 +131,7 @@ export const QuizReportButton = ({
                   クイズを報告
                 </h2>
                 <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-                  問題のあるクイズを管理者に知らせることができます。
+                  著作権・不適切な内容・誤った問題などを管理者に知らせることができます。
                 </p>
               </div>
 
