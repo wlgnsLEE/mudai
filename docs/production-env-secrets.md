@@ -10,4 +10,4 @@ Mudai production 환경에서 필요한 환경변수와 secret을 정리한 문�
 
 - `.env`, `.env.local`, service role key, Redis token, Sentry auth token은 GitHub에 commit하지 않습니다.
 - `NEXT_PUBLIC_` prefix가 붙은 값은 브라우저 번들에 노출될 수 있습니다.
-- `SUPABASE_SERVICE_ROLE_KEY`, `SENTRY
+- `SUPABASE_SERVICE_ROLE_KEY`, `SENTRY_AUTH_TOKEN`, `UPSTASH_RE
