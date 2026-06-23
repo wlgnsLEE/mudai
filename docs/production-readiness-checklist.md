@@ -339,3 +339,12 @@ Logging:
 - [ ] Redis cache/rate limit 확인 완료
 - [ ] 핵심 수동 QA 완료
 - [ ] 정책 페이지 확인 완료
+
+## Database migration rule
+
+- Remote production DB는 Dashboard SQL Editor/Table Editor로 직접 schema 변경하지 않는다.
+- 모든 schema 변경은 `supabase/migrations` SQL 파일로 관리한다.
+- 변경 전에는 `supabase db push --dry-run`을 실행한다.
+- 변경 후에는 `supabase migration list`로 local/remote history를 확인한다.
+- 기존 remote schema는 baseline migration으로 고정한다.
+- production DB에 `supabase db reset`을 실행하지 않는다.
