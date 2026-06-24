@@ -5,6 +5,15 @@ import { ThemeProvider } from "@/components/theme_provider";
 import { SentryUserContext } from "@/components/sentry_user_context";
 import { SiteFooter } from "@/components/site_footer";
 
+const DEFAULT_SITE_URL = "https://mudai-three.vercel.app";
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(
+  /\/$/,
+  "",
+);
+const siteName = "Mudai";
+const siteDescription =
+  "好きなテーマで画像・文字・動画クイズを作成し、みんなで遊べるクイズプラットフォームです。";
+
 // M PLUS Rounded 1c 설정
 const mPlusRounded = M_PLUS_Rounded_1c({
   weight: ["400", "500", "700", "800", "900"],
@@ -22,8 +31,49 @@ const notoSansJp = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "Mudai",
-  description: "クイズプラットフォーム",
+  metadataBase: new URL(siteUrl),
+  applicationName: siteName,
+  title: {
+    default: `${siteName} | クイズプラットフォーム`,
+    template: `%s | ${siteName}`,
+  },
+  description: siteDescription,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "ja_JP",
+    url: siteUrl,
+    siteName,
+    title: `${siteName} | クイズプラットフォーム`,
+    description: siteDescription,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${siteName} - クイズプラットフォーム`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteName} | クイズプラットフォーム`,
+    description: siteDescription,
+    images: ["/opengraph-image"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default function RootLayout({
