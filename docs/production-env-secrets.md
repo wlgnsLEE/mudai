@@ -8,16 +8,30 @@ Production 환경변수와 secret 점검 문서입니다. 실제 secret 값은 �
 - `NEXT_PUBLIC_` 값은 브라우저에 노출될 수 있습니다.
 - service role key, Sentry upload credential, Redis credential은 frontend public env에 넣지 않습니다.
 - CORS origin은 backend code에 직접 추가하지 않고 `ALLOWED_ORIGINS`로 관리합니다.
+- canonical URL, sitemap, Open Graph metadata는 `NEXT_PUBLIC_SITE_URL` 기준으로 생성합니다.
 
 ## Frontend / Vercel
 
 설정 범위:
 
+- Site URL: `NEXT_PUBLIC_SITE_URL`
 - Backend URL
 - Supabase URL
 - Supabase anon key
 - Frontend Sentry DSN
 - Sentry source map upload 설정
+
+권장 Site URL 예시:
+
+```bash
+NEXT_PUBLIC_SITE_URL="https://mudai-three.vercel.app"
+```
+
+custom domain을 연결했다면 custom domain을 사용합니다.
+
+```bash
+NEXT_PUBLIC_SITE_URL="https://your-custom-domain.example"
+```
 
 검증:
 
@@ -28,6 +42,14 @@ npm run build
 ```
 
 브라우저 Network 탭에서 API 요청이 production backend로 가는지 확인합니다.
+
+SEO 검증:
+
+```bash
+curl -I "$NEXT_PUBLIC_SITE_URL/sitemap.xml"
+curl -I "$NEXT_PUBLIC_SITE_URL/robots.txt"
+curl -I "$NEXT_PUBLIC_SITE_URL/opengraph-image"
+```
 
 ## Backend / Fly.io
 
@@ -82,6 +104,7 @@ supabase db push --dry-run
 ## Release Check
 
 - Vercel production env가 설정되어 있습니다.
+- `NEXT_PUBLIC_SITE_URL`이 실제 production frontend origin과 일치합니다.
 - Fly.io production secrets가 설정되어 있습니다.
 - Backend `ALLOWED_ORIGINS`에 production frontend origin이 들어 있습니다.
 - Supabase production project와 연결되어 있습니다.
