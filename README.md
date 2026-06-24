@@ -1,40 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mudai Frontend
 
-## Getting Started
+Mudai는 사용자가 직접 퀴즈를 만들고, 공개된 퀴즈를 검색/플레이할 수 있는 퀴즈 플랫폼입니다.
 
-First, run the development server:
+이 repository는 Mudai의 frontend와 Supabase migration/운영 문서를 관리합니다.
+
+## Stack
+
+- Next.js App Router
+- React 19
+- TypeScript
+- Tailwind CSS
+- SWR
+- Supabase Auth / Database / Storage
+- Sentry
+- Vitest
+
+## Related repositories
+
+- Frontend: `wlgnsLEE/mudai`
+- Backend: `wlgnsLEE/mudai_backend`
+
+## Local development
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 `http://localhost:3000`을 엽니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Quality checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+배포 전에는 아래 명령을 실행합니다.
 
-## Operations
+```bash
+npm run lint
+npm run test
+npm run build
+```
 
+## Supabase commands
+
+이 repo는 Supabase CLI script를 포함합니다.
+
+```bash
+npm run db:start
+npm run db:stop
+npm run db:reset
+npm run db:lint
+npm run db:pull
+npm run db:push:dry
+npm run db:push
+```
+
+운영 DB에는 `db reset`을 실행하지 않습니다. Production schema 변경은 반드시 `supabase/migrations`의 migration 파일로 관리합니다.
+
+## Environment variables
+
+실제 secret 값은 repository에 commit하지 않습니다.
+
+Frontend production에서 주로 확인해야 하는 값:
+
+- `NEXT_PUBLIC_SITE_URL`
+- `NEXT_PUBLIC_BACKEND_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SENTRY_DSN`
+- `SENTRY_ORG`
+- `SENTRY_PROJECT`
+- `SENTRY_AUTH_TOKEN`
+
+자세한 운영 env/secrets 기준은 [Production Environment & Secrets Guide](./docs/production-env-secrets.md)를 확인합니다.
+
+## Operations docs
+
+- [Operations documentation index](./docs/README.md)
 - [Production readiness checklist](./docs/production-readiness-checklist.md)
+- [Production environment & secrets guide](./docs/production-env-secrets.md)
 
-## Learn More
+## Release checklist
 
-To learn more about Next.js, take a look at the following resources:
+출시 전 최소 확인 항목:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Frontend CI 통과
+- Backend CI 통과
+- Supabase migration 상태 확인
+- Vercel production env 확인
+- Fly.io backend secrets 확인
+- Sentry frontend/backend event 확인
+- Redis/Upstash cache와 rate limit 확인
+- 핵심 수동 QA 완료
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+세부 항목은 [Production readiness checklist](./docs/production-readiness-checklist.md)를 기준으로 확인합니다.
