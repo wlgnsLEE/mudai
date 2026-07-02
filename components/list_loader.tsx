@@ -3,7 +3,7 @@ import React from "react";
 const ListLoader = () => {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-6">
-      {Array.from({ length: 5 }).map((_, index) => (
+      {Array.from({ length: 9 }).map((_, index) => (
         <div
           key={index}
           className="flex flex-col bg-slate-100 dark:bg-zinc-800 w-full h-66 sm:h-68 animate-pulse rounded-3xl overflow-hidden"

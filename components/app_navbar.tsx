@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   BookOpen,
@@ -56,6 +56,7 @@ const navItems = [
 
 export function AppNavbar({ onQuickStartClick }: AppNavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
 
   const [user, setUser] = useState<AppUser | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -136,6 +137,17 @@ export function AppNavbar({ onQuickStartClick }: AppNavbarProps) {
     });
   };
 
+  const handleQuickStartClick = () => {
+    setIsMenuOpen(false);
+
+    if (onQuickStartClick) {
+      onQuickStartClick();
+      return;
+    }
+
+    router.push("/list?quickstart=1");
+  };
+
   const handleNicknameComplete = (newNickname: string) => {
     setUser((prev) => {
       if (!prev) return prev;
@@ -200,16 +212,14 @@ export function AppNavbar({ onQuickStartClick }: AppNavbarProps) {
               );
             })}
 
-            {onQuickStartClick && (
-              <button
-                type="button"
-                onClick={onQuickStartClick}
-                className="flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              >
-                <Shuffle className="h-4 w-4" />
-                クイックスタート
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleQuickStartClick}
+              className="flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              <Shuffle className="h-4 w-4" />
+              クイックスタート
+            </button>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -266,19 +276,14 @@ export function AppNavbar({ onQuickStartClick }: AppNavbarProps) {
                           );
                         })}
 
-                        {onQuickStartClick && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setIsMenuOpen(false);
-                              onQuickStartClick();
-                            }}
-                            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-zinc-100 dark:hover:bg-zinc-700"
-                          >
-                            <Shuffle className="h-4 w-4 text-slate-400" />
-                            クイックスタート
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={handleQuickStartClick}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                        >
+                          <Shuffle className="h-4 w-4 text-slate-400" />
+                          クイックスタート
+                        </button>
                       </div>
 
                       <div className="my-1 border-t border-slate-100 dark:border-zinc-700" />
@@ -296,13 +301,61 @@ export function AppNavbar({ onQuickStartClick }: AppNavbarProps) {
                 </AnimatePresence>
               </div>
             ) : (
-              <Link
-                href="/login"
-                className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-cyan-600 shadow-lg ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700"
-              >
-                <LogIn className="h-4 w-4" />
-                <span className="hidden sm:inline">ログイン</span>
-              </Link>
+              <div className="relative flex items-center gap-2" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsMenuOpen((prev) => !prev)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-700 shadow-lg ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700 lg:hidden"
+                  aria-label="メニュー"
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
+
+                <Link
+                  href="/login"
+                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-cyan-600 shadow-lg ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700"
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span className="hidden sm:inline">ログイン</span>
+                </Link>
+
+                <AnimatePresence>
+                  {isMenuOpen && (
+                    <motion.div
+                      className="absolute right-0 top-full mt-3 w-56 overflow-hidden rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-slate-200 dark:bg-zinc-800 dark:ring-zinc-700 lg:hidden"
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                      transition={{ duration: 0.18 }}
+                    >
+                      {navItems.map((item) => {
+                        const Icon = item.icon;
+
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setIsMenuOpen(false)}
+                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                          >
+                            <Icon className="h-4 w-4 text-slate-400" />
+                            {item.label}
+                          </Link>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        onClick={handleQuickStartClick}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                      >
+                        <Shuffle className="h-4 w-4 text-slate-400" />
+                        クイックスタート
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             )}
           </div>
         </div>

@@ -19,6 +19,7 @@ import { MyQuizzesHeader } from "@/features/my-quizzes/components/MyQuizzesHeade
 import { EmptyMyQuizzesScreen } from "@/features/my-quizzes/components/EmptyMyQuizzesScreen";
 import { MyQuizzesStats } from "@/features/my-quizzes/components/MyQuizzesStats";
 import { MyQuizzesList } from "@/features/my-quizzes/components/MyQuizzesList";
+import { AppNavbar } from "@/components/app_navbar";
 
 export default function MyQuizzesPage() {
   const [alertConfig, setAlertConfig] = useState<MyQuizzesAlertConfig>({
@@ -67,6 +68,8 @@ export default function MyQuizzesPage() {
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-back">
+      <AppNavbar />
+
       {/* Header */}
       <MyQuizzesHeader />
 

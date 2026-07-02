@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CustomAlert } from "@/components/custom_alert";
 
 import type { QuizListAlertType } from "@/features/quiz-list/types";
@@ -18,6 +19,9 @@ import { QuickStartModal } from "@/features/quiz-list/components/QuickStartModal
 import { QuizGrid } from "@/features/quiz-list/components/QuizGrid";
 
 export default function QuizList() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const isMobile = useIsMobile();
 
   const [alertConfig, setAlertConfig] = useState({
@@ -73,6 +77,13 @@ export default function QuizList() {
   } = useQuickStartQuiz({
     showAlert,
   });
+
+  useEffect(() => {
+    if (searchParams.get("quickstart") !== "1") return;
+
+    openQuickStart();
+    router.replace("/list");
+  }, [openQuickStart, router, searchParams]);
 
   const { quizzes, isLoading, hasMore, isLoadingMore, loadMore } = useQuizList({
     searchQuery,

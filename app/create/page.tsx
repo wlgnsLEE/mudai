@@ -21,6 +21,7 @@ import { SaveQuizButton } from "@/features/quiz-create/components/SaveQuizButton
 import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal";
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
+import { AppNavbar } from "@/components/app_navbar";
 
 function CreateQuizContent() {
   const router = useRouter();
@@ -188,6 +189,8 @@ function CreateQuizContent() {
 
   return (
     <div className="min-h-screen bg-gradient-back relative overflow-hidden">
+      <AppNavbar />
+
       {/* Header (기본 정보 수정 모달이 열리지 않았을 때만 노출) */}
       <CreateHeader
         title={title}
@@ -197,7 +200,7 @@ function CreateQuizContent() {
 
       {/* 메인 대시보드 (그리드 문제 카드 리스트) */}
       <main
-        className={`relative z-10 px-6 pb-20 transition-all duration-500 ${
+        className={`relative z-10 px-6 pb-20 pt-2 transition-all duration-500 ${
           isSettingsOpen || editingQuestionIndex !== null
             ? "blur-md pointer-events-none opacity-50 scale-95"
             : "blur-0 opacity-100 scale-100"

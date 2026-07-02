@@ -38,7 +38,7 @@ export const CreateHeader = ({
           )}
         </div>
 
-        <Link href="/">
+        <Link href="/list">
           <motion.div
             className="group flex overflow-hidden items-center gap-2 bg-white px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all cursor-pointer dark:bg-zinc-700 dark:hover:bg-zinc-400 dark:border-zinc-600 dark:text-zinc-200"
             whileHover={{ scale: 1.05 }}
