@@ -15,7 +15,7 @@ export const PolicyPageLayout = ({
     <main className="min-h-screen bg-slate-950 px-4 py-10 text-white">
       <article className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl sm:p-8">
         <Link
-          href="/"
+          href="/list"
           className="text-sm font-bold text-sky-300 hover:text-sky-200"
         >
           ← Mudaiに戻る

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
 import Loader from "@/components/my_list_loader";
 
@@ -90,14 +89,6 @@ export default function MyQuizzesPage() {
           )}
         </div>
       </main>
-
-      {/* 약간의 데코 요소 (하찮은 선 하나) */}
-      <motion.div
-        className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-cyan-300 via-blue-300 to-indigo-300 dark:from-zinc-300 dark:via-zinc-500 dark:to-zinc-800"
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ delay: 0.8, duration: 1 }}
-      />
 
       <CustomAlert
         isOpen={alertConfig.isOpen}

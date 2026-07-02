@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { motion } from "motion/react";
-import { Home, Settings2 } from "lucide-react";
+import { Settings2 } from "lucide-react";
 
 type CreateHeaderProps = {
   title: string;
@@ -15,42 +14,37 @@ export const CreateHeader = ({
 }: CreateHeaderProps) => {
   return (
     <motion.header
-      className="relative z-10 p-6"
-      initial={{ y: -20, opacity: 0 }}
+      className="relative z-10 px-6 pt-8 pb-6"
+      initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <div className="flex flex-col">
-          <h1 className="text-2xl sm:text-4xl font-black text-slate-700 dark:text-zinc-200 mb-1 -mx-3 sm:-mx-6">
-            {isSettingsComplete ? `「 ${title} 」` : "クイズを作る"}
-          </h1>
+      <div className="max-w-7xl mx-auto flex flex-col gap-3 text-slate-700 dark:text-zinc-200">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-2 text-xs sm:text-sm font-bold text-cyan-600 dark:text-zinc-400">
+              Quiz Builder
+            </p>
+
+            <h1 className="text-2xl sm:text-4xl font-black">
+              {isSettingsComplete && title ? `「${title}」` : "クイズを作る"}
+            </h1>
+
+            <p className="mt-2 text-xs sm:text-sm font-medium text-slate-500 dark:text-zinc-400">
+              基本情報を設定して、問題カードを追加しましょう。
+            </p>
+          </div>
 
           {isSettingsComplete && (
             <button
               type="button"
               onClick={onOpenSettings}
-              className="flex items-center gap-1.5 text-sky-600 dark:text-zinc-300 font-bold text-sm hover:underline cursor-pointer w-fit"
+              className="flex w-fit items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-sky-600 shadow-lg ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-zinc-700 dark:text-zinc-200 dark:ring-zinc-600 dark:hover:bg-zinc-600"
             >
-              {/* 기본 정보 모달을 다시 열어 제목/타입/공개설정을 수정한다. */}
               <Settings2 className="w-4 h-4" />
               基本情報の編集
             </button>
           )}
         </div>
-
-        <Link href="/list">
-          <motion.div
-            className="group flex overflow-hidden items-center gap-2 bg-white px-5 py-3 rounded-full border border-white/30 text-slate-700 font-bold hover:bg-white/30 shadow-lg transition-all cursor-pointer dark:bg-zinc-700 dark:hover:bg-zinc-400 dark:border-zinc-600 dark:text-zinc-200"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            {/* 취소 버튼: 홈으로 돌아가며 작성 중인 임시 업로드는 cleanup hook이 정리한다. */}
-            <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out sm:group-hover:translate-x-[3em] sm:group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
-            <span className="hidden sm:inline block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
-              キャンセル
-            </span>
-          </motion.div>
-        </Link>
       </div>
     </motion.header>
   );
