@@ -6,6 +6,16 @@ const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
   : undefined;
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: "/",
+        destination: "/list",
+        permanent: false,
+      },
+    ];
+  },
+
   images: {
     remotePatterns: [
       ...(supabaseHostname

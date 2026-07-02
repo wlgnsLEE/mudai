@@ -55,7 +55,7 @@ export default function LoginPage() {
         provider: provider,
         options: {
           // 인증이 끝나면 다시 돌아올 페이지 (우리는 홈 화면으로 쏨!)
-          redirectTo: `${window.location.origin}/`,
+          redirectTo: `${window.location.origin}/list`,
           queryParams: additionalQueryParams,
         },
       });
@@ -90,12 +90,12 @@ export default function LoginPage() {
           className="mb-6 flex justify-center"
         >
           <Link
-            href="/"
+            href="/list"
             className="group flex items-center gap-2 bg-white backdrop-blur-md px-5 py-2.5 rounded-full text-slate-700 font-bold hover:bg-white/30 transition-all shadow-xl overflow-hidden dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-400 dark:hover:text-zinc-700"
           >
             <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[3.5em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
             <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
-              ホームへ戻る
+              クイズ一覧へ戻る
             </span>
           </Link>
         </motion.div>

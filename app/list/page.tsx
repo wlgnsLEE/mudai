@@ -12,9 +12,8 @@ import { useQuizList } from "@/features/quiz-list/hooks/useQuizList";
 import { useQuizListFilters } from "@/features/quiz-list/hooks/useQuizListFilters";
 
 // 페이지 컴포넌트들
-import { ListHeader } from "@/features/quiz-list/components/ListHeader";
+import { AppNavbar } from "@/components/app_navbar";
 import { QuizListFilters } from "@/features/quiz-list/components/QuizListFilters";
-import { QuickStartButton } from "@/features/quiz-list/components/QuickStartButton";
 import { QuickStartModal } from "@/features/quiz-list/components/QuickStartModal";
 import { QuizGrid } from "@/features/quiz-list/components/QuizGrid";
 
@@ -84,10 +83,10 @@ export default function QuizList() {
 
   return (
     <div className="min-h-screen bg-gradient-back relative overflow-hidden">
-      <ListHeader />
+      <AppNavbar onQuickStartClick={openQuickStart} />
 
       {/* Main Content */}
-      <main className="relative z-10 px-2 sm:px-6 pb-20">
+      <main className="relative z-10 px-2 sm:px-6 pb-20 pt-8">
         <div className="max-w-7xl mx-auto">
           {/* Search & Filters */}
           <QuizListFilters
@@ -104,9 +103,6 @@ export default function QuizList() {
             onCategoryMenuOpenChange={setIsCategoryMenuOpen}
             onTagMenuOpenChange={setIsTagMenuOpen}
           />
-
-          {/* Quick Start Button */}
-          <QuickStartButton onClick={openQuickStart} />
 
           {/* Quiz Grid */}
           <QuizGrid
