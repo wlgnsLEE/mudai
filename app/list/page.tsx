@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CustomAlert } from "@/components/custom_alert";
+import { AppNavbar } from "@/components/app_navbar";
 
 import type { QuizListAlertType } from "@/features/quiz-list/types";
 
@@ -13,12 +14,11 @@ import { useQuizList } from "@/features/quiz-list/hooks/useQuizList";
 import { useQuizListFilters } from "@/features/quiz-list/hooks/useQuizListFilters";
 
 // 페이지 컴포넌트들
-import { AppNavbar } from "@/components/app_navbar";
 import { QuizListFilters } from "@/features/quiz-list/components/QuizListFilters";
 import { QuickStartModal } from "@/features/quiz-list/components/QuickStartModal";
 import { QuizGrid } from "@/features/quiz-list/components/QuizGrid";
 
-export default function QuizList() {
+function QuizListContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -154,5 +154,19 @@ export default function QuizList() {
         type={alertConfig.type}
       />
     </div>
+  );
+}
+
+export default function QuizListPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-back flex items-center justify-center font-bold text-slate-600 dark:text-zinc-300">
+          読み込み中...
+        </div>
+      }
+    >
+      <QuizListContent />
+    </Suspense>
   );
 }
