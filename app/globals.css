@@ -19,7 +19,7 @@
 }
 
 @layer base {
-  /* 🎨 피그마 디자인 컬러 시스템 유지 */
+  /*  피그마 디자인 컬러 시스템 유지 */
   :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -75,7 +75,7 @@
 }
 
 @layer utilities {
-  /* 🎨 피그마 커스텀 그라디언트 유지 */
+  /*  피그마 커스텀 그라디언트 유지 */
   .bg-btn-dark {
     @apply dark:bg-zinc-500;
   }
@@ -120,7 +120,7 @@
     @apply bg-gradient-to-r from-cyan-400 to-sky-400 bg-clip-text text-transparent;
   }
 
-  /* 🎨 피그마 글래스모피즘(유리 질감) 효과 유지 */
+  /*  피그마 글래스모피즘(유리 질감) 효과 유지 */
   .glass {
     @apply bg-white/20 backdrop-blur-lg border border-white/30;
   }
@@ -129,7 +129,7 @@
     @apply bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50;
   }
 
-  /* 🎨 피그마 호버(Hover) 효과 유지 */
+  /*  피그마 호버(Hover) 효과 유지 */
   .hover-lift {
     @apply transition-transform duration-300 hover:-translate-y-1;
   }
@@ -139,7 +139,7 @@
   }
 }
 
-/* 🎨 피그마 애니메이션 효과 유지 */
+/*  피그마 애니메이션 효과 유지 */
 @keyframes blob {
   0%,
   100% {
@@ -166,7 +166,7 @@
   }
 }
 
-/* 🎨 피그마 커스텀 스크롤바 유지 */
+/*  피그마 커스텀 스크롤바 유지 */
 ::-webkit-scrollbar {
   width: 15px;
   height: 15px;
@@ -217,7 +217,7 @@
   background-clip: padding-box;
 }
 
-/* 🎨 피그마 Selection(드래그 시 색상) 유지 */
+/*  피그마 Selection(드래그 시 색상) 유지 */
 ::selection {
   background-color: rgba(6, 182, 212, 0.3);
   color: inherit;

@@ -93,11 +93,11 @@ function QuizListContent() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-back relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-back relative px-2 sm:px-6">
       <AppNavbar onQuickStartClick={openQuickStart} />
 
       {/* Main Content */}
-      <main className="relative z-10 px-2 sm:px-6 pb-20 pt-8">
+      <main className="relative z-10 pb-20 pt-8">
         <div className="max-w-7xl mx-auto">
           {/* Search & Filters */}
           <QuizListFilters
