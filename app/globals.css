@@ -57,7 +57,7 @@
     color: hsl(var(--foreground));
     @apply antialiased;
 
-    font-family: var(--font-noto), var(--font-noto), sans-serif;
+    font-family: var(--font-rounded), sans-serif;
   }
 
   h1,
@@ -66,10 +66,11 @@
   h4,
   h5,
   h6,
+  div,
   .font-black,
   .font-extrabold,
   .font-bold {
-    font-family: var(--font-noto), var(--font-rounded), sans-serif;
+    font-family: var(--font-rounded), sans-serif;
   }
 }
 

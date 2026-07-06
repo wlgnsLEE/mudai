@@ -159,13 +159,7 @@ function QuizListContent() {
 
 export default function QuizListPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-gradient-back flex items-center justify-center font-bold text-slate-600 dark:text-zinc-300">
-          読み込み中...
-        </div>
-      }
-    >
+    <Suspense>
       <QuizListContent />
     </Suspense>
   );

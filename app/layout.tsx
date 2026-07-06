@@ -10,9 +10,9 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(
   /\/$/,
   "",
 );
-const siteName = "Mudai";
+const siteName = "クイズホーム";
 const siteDescription =
-  "好きなテーマで画像・文字・動画クイズを作成し、みんなで遊べるクイズプラットフォームです。";
+  "好きなテーマでクイズを作成し、みんなで遊べるクイズプラットフォーム";
 
 // M PLUS Rounded 1c 설정
 const mPlusRounded = M_PLUS_Rounded_1c({
@@ -91,7 +91,7 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
-          enableSystem
+          enableSystem={false}
           disableTransitionOnChange
         >
           <SentryUserContext />
