@@ -12,6 +12,7 @@ import {
   Search,
   Tag,
   Video,
+  Zap,
 } from "lucide-react";
 
 type QuizListFiltersProps = {
@@ -32,6 +33,8 @@ type QuizListFiltersProps = {
 
   onCategoryMenuOpenChange: (value: boolean) => void;
   onTagMenuOpenChange: (value: boolean) => void;
+
+  onQuickStartClick: () => void;
 };
 
 const CATEGORY_OPTIONS = [
@@ -79,6 +82,7 @@ export const QuizListFilters = ({
   onSelectedFilterTagsChange,
   onCategoryMenuOpenChange,
   onTagMenuOpenChange,
+  onQuickStartClick,
 }: QuizListFiltersProps) => {
   const toggleTag = (tag: string) => {
     if (selectedFilterTags.includes(tag)) {
@@ -98,18 +102,20 @@ export const QuizListFilters = ({
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.1 }}
     >
-      <div className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50 dark:border-zinc-700">
+      <div className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-3xl p-2 border border-white/50 dark:border-zinc-700">
         <div className="flex flex-col md:flex-row gap-4" ref={filterMenuRef}>
-          {/* 검색 입력 */}
-          <div className="flex-1 relative">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 ease-in-out" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(event) => onSearchQueryChange(event.target.value)}
-              placeholder="タイトル、作成者で検索..."
-              className="w-full pl-14 focus:pl-5 pr-5 py-4 bg-gray-50 dark:bg-zinc-900 border-2 dark:border-1 border-gray-100 dark:border-zinc-900 focus:border-b-sky-400 rounded-2xl outline-none font-medium text-gray-700 dark:text-zinc-300 transition-all shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500"
-            />
+          {/* 검색 입력 + 퀵스타트 */}
+          <div className="flex flex-1 gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400 ease-in-out" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(event) => onSearchQueryChange(event.target.value)}
+                placeholder="タイトル、作成者で検索..."
+                className="w-full rounded-2xl border-2 border-gray-100 bg-gray-50 py-4 pl-14 pr-5 font-medium text-gray-700 shadow-lg outline-none transition-all duration-500 ease-in-out focus:-translate-y-1 focus:border-b-sky-400 focus:pl-5 focus:shadow-2xl dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
+              />
+            </div>
           </div>
 
           <div className="flex gap-3 sm:gap-4 w-full md:w-auto">
@@ -260,6 +266,17 @@ export const QuizListFilters = ({
                 )}
               </AnimatePresence>
             </div>
+            {/* 퀵스타트 버튼 */}
+            <motion.button
+              type="button"
+              onClick={onQuickStartClick}
+              className="flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-4 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:-translate-y-1 hover:bg-slate-800 hover:shadow-2xl dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 cursor-pointer"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <Zap className="h-5 w-5 fill-current" />
+              <span className="inline">クイックスタート</span>
+            </motion.button>
           </div>
         </div>
       </div>

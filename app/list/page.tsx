@@ -94,7 +94,7 @@ function QuizListContent() {
 
   return (
     <div className="min-h-screen bg-gradient-back relative px-2 sm:px-6">
-      <AppNavbar onQuickStartClick={openQuickStart} />
+      <AppNavbar />
 
       {/* Main Content */}
       <main className="relative z-10 pb-20 pt-8">
@@ -113,6 +113,7 @@ function QuizListContent() {
             onSelectedFilterTagsChange={setSelectedFilterTags}
             onCategoryMenuOpenChange={setIsCategoryMenuOpen}
             onTagMenuOpenChange={setIsTagMenuOpen}
+            onQuickStartClick={openQuickStart}
           />
 
           {/* Quiz Grid */}
