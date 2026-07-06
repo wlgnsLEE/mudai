@@ -160,7 +160,7 @@ export function AppNavbar() {
             <img
               src="/logos/quiz-home_icon.png"
               alt="クイズホーム"
-              className="h-10 w-10"
+              className="w-16 h-16"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}

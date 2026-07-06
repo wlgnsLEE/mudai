@@ -61,7 +61,7 @@ export const QuizGrid = ({
             type="button"
             onClick={onLoadMore}
             disabled={isLoadingMore || !hasMore}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white/95 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-black shadow-xl border border-white/50 dark:border-zinc-600 hover:bg-sky-50 dark:hover:bg-zinc-600 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white/95 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-black border border-white/50 dark:border-zinc-600 hover:bg-sky-50 dark:hover:bg-zinc-600 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
             whileHover={isLoadingMore ? {} : { scale: 1.04 }}
             whileTap={isLoadingMore ? {} : { scale: 0.96 }}
           >

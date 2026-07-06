@@ -36,7 +36,7 @@ export const QuizCard = ({ quiz, isMobile }: QuizCardProps) => {
       {/* Link로 감싸서 카드 전체를 클릭 가능하게 만든다. */}
       <Link
         href={`/quiz?id=${quiz.id}`}
-        className="group block bg-white dark:bg-zinc-800 rounded-3xl shadow-xl hover:shadow-2xl dark:hover:shadow-[0_0_24px_4px_rgba(113,113,122,1.0)] transition-shadow duration-300 overflow-hidden h-full"
+        className="group block bg-white dark:bg-zinc-800 rounded-3xl  duration-300 overflow-hidden h-full"
       >
         <div className="relative h-44 overflow-hidden">
           <div
@@ -62,7 +62,7 @@ export const QuizCard = ({ quiz, isMobile }: QuizCardProps) => {
           )}
 
           {/* 퀴즈 타입 배지 */}
-          <div className="absolute top-2 left-2 bg-white/95 dark:bg-zinc-700 backdrop-blur-sm px-4 py-1.5 rounded-full flex items-center gap-2 shadow-lg z-15">
+          <div className="absolute top-2 left-2 bg-white/95 dark:bg-zinc-700 backdrop-blur-sm px-4 py-1.5 rounded-full flex items-center gap-2 z-15">
             <span className="text-sm">{TYPE_ICONS[quiz.type]}</span>
             <span className="text-xs font-bold text-gray-700 dark:text-zinc-100">
               {quiz.type}

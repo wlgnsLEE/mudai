@@ -104,7 +104,7 @@ export const QuizListFilters = ({
     >
       <div className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-3xl p-2 border border-white/50 dark:border-zinc-700">
         <div className="flex flex-col md:flex-row gap-4" ref={filterMenuRef}>
-          {/* 검색 입력 + 퀵스타트 */}
+          {/* 검색 입력*/}
           <div className="flex flex-1 gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400 ease-in-out" />
@@ -113,7 +113,7 @@ export const QuizListFilters = ({
                 value={searchQuery}
                 onChange={(event) => onSearchQueryChange(event.target.value)}
                 placeholder="タイトル、作成者で検索..."
-                className="w-full rounded-2xl border-2 border-gray-100 bg-gray-50 py-4 pl-14 pr-5 font-medium text-gray-700 shadow-lg outline-none transition-all duration-500 ease-in-out focus:-translate-y-1 focus:border-b-sky-400 focus:pl-5 focus:shadow-2xl dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
+                className="w-full rounded-2xl border-2 border-gray-100 bg-gray-50 py-4 pl-14 pr-5 font-medium text-gray-700  outline-none transition-all duration-500 ease-in-out focus:-translate-y-1 focus:border-b-sky-400 focus:pl-5 dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
               />
             </div>
           </div>
@@ -127,7 +127,7 @@ export const QuizListFilters = ({
                   onCategoryMenuOpenChange(!isCategoryMenuOpen);
                   onTagMenuOpenChange(false);
                 }}
-                className={`flex items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer shadow-lg rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
+                className={`flex items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
                   selectedCategory !== "すべて"
                     ? "bg-sky-50 border-sky-300 text-sky-700 dark:text-zinc-700 dark:border-zinc-200 dark:bg-zinc-200"
                     : "bg-gray-50 border-gray-100 text-gray-600 hover:bg-gray-100 dark:text-zinc-400 dark:border-zinc-900 dark:bg-zinc-900 dark:hover:bg-zinc-950"
@@ -154,7 +154,7 @@ export const QuizListFilters = ({
               <AnimatePresence>
                 {isCategoryMenuOpen && (
                   <motion.div
-                    className="absolute top-full mt-2 left-0 z-20 bg-white dark:bg-zinc-700 rounded-2xl shadow-2xl p-2 w-56 border border-gray-100 dark:border-zinc-600"
+                    className="absolute top-full mt-2 left-0 z-20 bg-white dark:bg-zinc-700 rounded-2xl p-2 w-56 border border-gray-100 dark:border-zinc-600"
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
@@ -195,7 +195,7 @@ export const QuizListFilters = ({
                   onTagMenuOpenChange(!isTagMenuOpen);
                   onCategoryMenuOpenChange(false);
                 }}
-                className={`flex items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer shadow-lg rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
+                className={`flex items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer rounded-2xl font-bold border-2 transition-all whitespace-nowrap ${
                   selectedFilterTags.length > 0
                     ? "bg-sky-50 border-sky-300 text-sky-700 dark:text-zinc-700 dark:border-zinc-200 dark:bg-zinc-200"
                     : "bg-gray-50 border-gray-100 text-gray-600 hover:bg-gray-100 dark:text-zinc-400 dark:border-zinc-900 dark:bg-zinc-900 dark:hover:bg-zinc-950"
@@ -224,7 +224,7 @@ export const QuizListFilters = ({
               <AnimatePresence>
                 {isTagMenuOpen && (
                   <motion.div
-                    className="absolute top-full mt-2 right-0 z-20 bg-white dark:bg-zinc-700 rounded-2xl shadow-2xl p-4 w-80 border border-gray-100 dark:border-zinc-600"
+                    className="absolute top-full mt-2 right-0 z-20 bg-white dark:bg-zinc-700 rounded-2xl p-4 w-80 border border-gray-100 dark:border-zinc-600"
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
@@ -237,7 +237,7 @@ export const QuizListFilters = ({
                         className={`px-4 py-2 rounded-2xl text-sm font-bold border-2 ${
                           selectedFilterTags.length === 0
                             ? "bg-gray-800 border-gray-800 text-white dark:bg-zinc-500 dark:border-zinc-500 dark:text-zinc-100 "
-                            : "shadow-lg bg-white border-gray-100 text-gray-600 hover:bg-gray-50 dark:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-200 dark:hover:text-zinc-700 dark:hover:border-zinc-200"
+                            : " bg-white border-gray-100 text-gray-600 hover:bg-gray-50 dark:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-200 dark:hover:text-zinc-700 dark:hover:border-zinc-200"
                         }`}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
@@ -253,7 +253,7 @@ export const QuizListFilters = ({
                           className={`px-4 py-2 rounded-2xl text-sm font-bold border-2 ${
                             selectedFilterTags.includes(tag)
                               ? "bg-sky-500 border-sky-500 text-white dark:bg-zinc-300 dark:border-zinc-300 dark:text-zinc-700"
-                              : "shadow-lg bg-white border-gray-100 text-gray-600 hover:bg-gray-50 dark:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-200 dark:hover:text-zinc-700 dark:hover:border-zinc-200"
+                              : "bg-white border-gray-100 text-gray-600 hover:bg-gray-50 dark:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-200 dark:hover:text-zinc-700 dark:hover:border-zinc-200"
                           }`}
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
@@ -270,7 +270,7 @@ export const QuizListFilters = ({
             <motion.button
               type="button"
               onClick={onQuickStartClick}
-              className="flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-4 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:-translate-y-1 hover:bg-slate-800 hover:shadow-2xl dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 cursor-pointer"
+              className="flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-4 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-1 hover:bg-slate-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 cursor-pointer"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
