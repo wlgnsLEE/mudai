@@ -151,16 +151,19 @@ export function AppNavbar() {
   return (
     <>
       <motion.header
-        className="sticky rounded-2xl max-w-7xl mx-auto justify-center top-3 z-50 border-b border-slate-200/70 bg-white  dark:border-zinc-800/80 dark:bg-zinc-950/75 dark:shadow-black/20"
+        className="sticky top-0 z-50 border-b border-slate-200/70 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/75 dark:shadow-black/20"
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
-        <div className="flex h-[68px] items-center justify-between px-2 sm:px-4">
-          <Link href="/list" className="flex items-center gap-3">
+        <div className="flex h-[68px] items-center justify-between pl-2 sm:pl-4">
+          <Link
+            href="/list"
+            className="flex items-center gap-3 transition-transform duration-300 ease-in-out hover:scale-110"
+          >
             <img
               src="/logos/quiz-home_icon.png"
               alt="クイズホーム"
-              className="w-16 h-16"
+              className="w-12 h-12 sm:w-16 sm:h-16"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
@@ -171,9 +174,10 @@ export function AppNavbar() {
               </p> */}
             </div>
           </Link>
-          <div className="ml-auto flex items-center gap-2">
-            <nav className="items-center gap-1 flex">
+          <div className="ml-auto flex h-full items-center">
+            <nav className="items-center h-full flex">
               {navItems.map((item) => {
+                const Icon = item.icon;
                 const isActive =
                   item.href === "/list"
                     ? pathname === "/" || pathname === "/list"
@@ -183,37 +187,46 @@ export function AppNavbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-2 rounded-xl px-2 py-4 font-bold transition ${
+                    className={`group flex items-center overflow-hidden gap-2 px-2 py-4 h-full font-bold transition-all border-l ${
                       isActive
-                        ? "text-[12px] md:text-lg text-slate-800 dark:text-zinc-900 dark:shadow-none"
-                        : "text-[10px] md:text-sm text-slate-500 hover:bg-slate-100 dark:text-zinc-300"
+                        ? "text-xs sm:text-sm text-slate-700 dark:text-zinc-900 dark:shadow-none"
+                        : "text-xs sm:text-sm text-slate-500 hover:bg-slate-100 dark:text-zinc-300"
                     }`}
                   >
-                    {item.label}
+                    <Icon className="w-4 h-4 ease-in-out transition-transform duration-500  group-hover:translate-x-[3.0em] group-hover:scale-140" />
+                    <span className="ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                      {item.label}
+                    </span>
                   </Link>
                 );
               })}
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center h-full gap-2">
               {/* <ThemeToggle /> */}
 
               {user ? (
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full items-center gap-1 rounded-xl px-2 py-4 text-[10px] font-bold text-red-500 transition hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                  className="group flex relative items-center overflow-hidden w-full items-center gap-1 px-2 py-4 text-xs sm:text-sm font-bold text-red-500 border-l h-full transition cursor-pointer"
                 >
-                  <LogOut className="h-3 w-3 sm:h-4 sm:w-4" />
-                  ログアウト
+                  <span className="absolute inset-x-0 top-0 h-0 bg-red-500 transition-all duration-300 ease-in-out group-hover:h-full" />
+                  <LogOut className="h-4 w-4 ease-in-out transition-transform duration-500 group-hover:translate-x-[3.0em] group-hover:text-white group-hover:scale-140 group-hover:stroke-3" />
+                  <span className="ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                    ログアウト
+                  </span>
                 </button>
               ) : (
                 <Link
                   href="/login"
-                  className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-cyan-600 ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700"
+                  className="group flex relative items-center overflow-hidden items-center bg-slate-900 px-4 py-2.5 gap-2 text-sm font-bold text-white border-l h-full transition dark:text-zinc-200 dark:ring-zinc-700"
                 >
-                  <LogIn className="h-4 w-4" />
-                  <span className="hidden sm:inline">ログイン</span>
+                  <span className="absolute inset-x-0 top-0 h-0 bg-white transition-all duration-300 ease-in-out group-hover:h-full" />
+                  <LogIn className="h-4 w-4 ease-in-out transition-transform duration-500 group-hover:translate-x-[2.5em] group-hover:text-slate-700 group-hover:scale-140 group-hover:stroke-3" />
+                  <span className="ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                    ログイン
+                  </span>
                 </Link>
               )}
             </div>

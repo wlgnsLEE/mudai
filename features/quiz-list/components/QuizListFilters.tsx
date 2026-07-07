@@ -97,13 +97,13 @@ export const QuizListFilters = ({
 
   return (
     <motion.div
-      className="mb-8 relative z-50"
+      className="sticky top-[68px] z-40 mb-8"
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.1 }}
     >
-      <div className="bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-3xl p-2 border border-white/50 dark:border-zinc-700">
-        <div className="flex flex-col md:flex-row gap-4" ref={filterMenuRef}>
+      <div className="h-[68px] bg-white/95 dark:bg-zinc-700 backdrop-blur-xl border-b border-slate-200/70 dark:border-zinc-800/80">
+        <div className="flex flex-col md:flex-row h-full" ref={filterMenuRef}>
           {/* 검색 입력*/}
           <div className="flex flex-1 gap-3">
             <div className="relative flex-1">
@@ -113,7 +113,7 @@ export const QuizListFilters = ({
                 value={searchQuery}
                 onChange={(event) => onSearchQueryChange(event.target.value)}
                 placeholder="タイトル、作成者で検索..."
-                className="w-full rounded-2xl border-2 border-gray-100 bg-gray-50 py-4 pl-14 pr-5 font-medium text-gray-700  outline-none transition-all duration-500 ease-in-out focus:-translate-y-1 focus:border-b-sky-400 focus:pl-5 dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
+                className="w-full h-full border border-slate-200/70 bg-gray-100 py-4 pl-14 pr-5 font-medium text-gray-700 outline-none transition-all duration-500 ease-in-out focus:border-b-sky-400 focus:pl-14 dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
               />
             </div>
           </div>
