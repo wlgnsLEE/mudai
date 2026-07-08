@@ -73,7 +73,13 @@ export type YoutubeTrack = {
   _duration_seconds?: number;
 };
 
+export type SearchMusicArtist = {
+  name: string;
+  thumbnail_url: string;
+};
+
 export type SearchMusicResponse = ApiSuccess<{
+  artist?: SearchMusicArtist | null;
   tracks: YoutubeTrack[];
   cached?: boolean;
 }>;

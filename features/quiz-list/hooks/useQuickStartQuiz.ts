@@ -26,6 +26,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
   const [qsDuration, setQsDuration] = useState<QuickStartDuration>(3);
 
   const [isFetching, setIsFetching] = useState(false);
+  const [qsArtistThumbnailUrl, setQsArtistThumbnailUrl] = useState("");
   const [qsTracks, setQsTracks] = useState<YoutubeTrack[]>([]);
 
   const openQuickStart = useCallback(() => {
@@ -38,6 +39,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
 
   const resetQuickStartTracks = useCallback(() => {
     setQsTracks([]);
+    setQsArtistThumbnailUrl("");
   }, []);
 
   const fetchYouTubeTracks = useCallback(
@@ -69,7 +71,11 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
           signal: controller.signal,
         });
 
-        if (data.status === "success" && data.tracks) {
+        if (data.status === "success" && data.tracks.length > 0) {
+          if (!isRefillMode) {
+            setQsArtistThumbnailUrl(data.artist?.thumbnail_url ?? "");
+          }
+
           const newUniqueTracks = data.tracks.filter((track) => {
             const videoId = track.id.videoId;
 
@@ -230,6 +236,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
     qsDuration,
     qsTracks,
     isFetching,
+    qsArtistThumbnailUrl,
 
     openQuickStart,
     closeQuickStart,

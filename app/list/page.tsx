@@ -65,6 +65,7 @@ function QuizListContent() {
     qsDuration,
     qsTracks,
     isFetching,
+    qsArtistThumbnailUrl,
     openQuickStart,
     closeQuickStart,
     setQsArtist,
@@ -114,7 +115,7 @@ function QuizListContent() {
       />
 
       {/* Main Content */}
-      <main className="relative z-10 pb-20">
+      <main className="relative z-10 pb-20 px-2 sm:px-6">
         <div className="max-w-7xl mx-auto">
           {/* Quiz Grid */}
           <QuizGrid
@@ -137,6 +138,7 @@ function QuizListContent() {
         duration={qsDuration}
         tracks={qsTracks}
         isFetching={isFetching}
+        artistThumbnailUrl={qsArtistThumbnailUrl}
         onClose={closeQuickStart}
         onArtistChange={setQsArtist}
         onCountChange={setQsCount}
