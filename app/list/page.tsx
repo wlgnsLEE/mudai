@@ -96,26 +96,26 @@ function QuizListContent() {
     <div className="min-h-screen bg-gradient-back relative">
       <AppNavbar />
 
+      {/* Search & Filters */}
+      <QuizListFilters
+        filterMenuRef={filterMenuRef}
+        searchQuery={searchQuery}
+        selectedCategory={selectedCategory}
+        selectedFilterTags={selectedFilterTags}
+        isCategoryMenuOpen={isCategoryMenuOpen}
+        isTagMenuOpen={isTagMenuOpen}
+        tagList={tagList}
+        onSearchQueryChange={setSearchQuery}
+        onSelectedCategoryChange={setSelectedCategory}
+        onSelectedFilterTagsChange={setSelectedFilterTags}
+        onCategoryMenuOpenChange={setIsCategoryMenuOpen}
+        onTagMenuOpenChange={setIsTagMenuOpen}
+        onQuickStartClick={openQuickStart}
+      />
+
       {/* Main Content */}
       <main className="relative z-10 pb-20">
         <div className="max-w-7xl mx-auto">
-          {/* Search & Filters */}
-          <QuizListFilters
-            filterMenuRef={filterMenuRef}
-            searchQuery={searchQuery}
-            selectedCategory={selectedCategory}
-            selectedFilterTags={selectedFilterTags}
-            isCategoryMenuOpen={isCategoryMenuOpen}
-            isTagMenuOpen={isTagMenuOpen}
-            tagList={tagList}
-            onSearchQueryChange={setSearchQuery}
-            onSelectedCategoryChange={setSelectedCategory}
-            onSelectedFilterTagsChange={setSelectedFilterTags}
-            onCategoryMenuOpenChange={setIsCategoryMenuOpen}
-            onTagMenuOpenChange={setIsTagMenuOpen}
-            onQuickStartClick={openQuickStart}
-          />
-
           {/* Quiz Grid */}
           <QuizGrid
             quizzes={quizzes}
