@@ -155,7 +155,7 @@ export function AppNavbar() {
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
-        <div className="flex h-[65px] items-center justify-between pl-2 sm:pl-4">
+        <div className="flex h-[45px] sm:h-[65px] items-center justify-between pl-2 sm:pl-4">
           <Link
             href="/list"
             className="flex items-center gap-3 transition-transform duration-300 ease-in-out hover:scale-110"

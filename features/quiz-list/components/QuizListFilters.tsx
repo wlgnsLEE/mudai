@@ -97,12 +97,12 @@ export const QuizListFilters = ({
 
   return (
     <motion.div
-      className="sticky top-[66px] z-40 mb-8"
+      className="sticky top-[46px] sm:top-[66px] z-40 mb-8"
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.1 }}
     >
-      <div className="h-[50px] bg-white/95 dark:bg-zinc-700 backdrop-blur-xl border-b border-slate-200 dark:border-zinc-800/80">
+      <div className="h-[35px] sm:h-[50px] bg-white/95 dark:bg-zinc-700 backdrop-blur-xl border-b border-slate-200 dark:border-zinc-800/80">
         <div className="flex h-full" ref={filterMenuRef}>
           {/* 검색 입력*/}
           <div className="flex flex-1 gap-3">

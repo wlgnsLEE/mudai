@@ -17,6 +17,7 @@ import { useQuizListFilters } from "@/features/quiz-list/hooks/useQuizListFilter
 import { QuizListFilters } from "@/features/quiz-list/components/QuizListFilters";
 import { QuickStartModal } from "@/features/quiz-list/components/QuickStartModal";
 import { QuizGrid } from "@/features/quiz-list/components/QuizGrid";
+import { GridHoles } from "@/components/grid_cell_render";
 
 function QuizListContent() {
   const router = useRouter();
@@ -94,7 +95,11 @@ function QuizListContent() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-back relative">
+    <div className="min-h-screen bg-slate-50 relative">
+      <div className="bg-grid-fade" />
+
+      <GridHoles />
+
       <AppNavbar />
 
       {/* Search & Filters */}
