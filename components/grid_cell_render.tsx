@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const HOLE_COLORS = ["bg-slate-50"] as const;
+
 type Hole = {
   id: number;
   x: number;
   y: number;
   w: number;
   h: number;
+  color: (typeof HOLE_COLORS)[number];
 };
 
 const CELL_W = 50;
@@ -38,18 +41,18 @@ export function GridHoles() {
       const cols = Math.floor(width / CELL_W);
       const rows = Math.floor(height / CELL_H);
 
-      const count = Math.min(30, Math.max(10, Math.floor((cols * rows) / 50)));
+      const count = Math.min(50, Math.max(15, Math.floor((cols * rows) / 50)));
 
       const nextHoles: Hole[] = [];
-      const maxAttempts = count * 20;
+      const maxAttempts = count * 50;
 
       let attempts = 0;
 
       while (nextHoles.length < count && attempts < maxAttempts) {
         attempts += 1;
 
-        const w = Math.floor(Math.random() * 4) + 1;
-        const h = Math.floor(Math.random() * 4) + 1;
+        const w = Math.floor(Math.random() * 3) + 2;
+        const h = Math.floor(Math.random() * 3) + 2;
 
         const candidate: Hole = {
           id: attempts,
@@ -57,6 +60,7 @@ export function GridHoles() {
           y: Math.floor(Math.random() * Math.max(1, rows - h + 1)),
           w,
           h,
+          color: HOLE_COLORS[Math.floor(Math.random() * HOLE_COLORS.length)],
         };
 
         const hasOverlap = nextHoles.some((hole) =>
@@ -96,7 +100,7 @@ export function GridHoles() {
       {holes.map((hole) => (
         <div
           key={hole.id}
-          className="absolute bg-slate-50 dark:bg-zinc-950/95 "
+          className={`absolute ${hole.color} dark:bg-zinc-950/95`}
           style={{
             left: `${hole.x * CELL_W + 1}px`,
             top: `${hole.y * CELL_H + 1}px`,

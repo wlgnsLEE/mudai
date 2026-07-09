@@ -131,7 +131,7 @@ export const useQuizThumbnailBuilder = ({
           (firstQuestion.image_text.length > 15 ? "..." : ""),
       );
 
-      return `https://placehold.jp/40/38bdf8/ffffff/600x400.png?text=${fallbackText}`;
+      return `https://placehold.jp/40/0ea5e9/ffffff/600x400.png?text=${fallbackText}`;
     }
 
     // 5. 이미지 타입은 첫 번째 문제 이미지를 썸네일 bucket에 복사한다.

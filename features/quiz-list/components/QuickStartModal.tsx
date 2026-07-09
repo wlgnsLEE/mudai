@@ -19,6 +19,7 @@ type QuickStartModalProps = {
   duration: QuickStartDuration;
   tracks: YoutubeTrack[];
   isFetching: boolean;
+  artistOfficialName?: string;
   artistThumbnailUrl?: string;
 
   onClose: () => void;
@@ -39,6 +40,7 @@ export const QuickStartModal = ({
   duration,
   tracks,
   isFetching,
+  artistOfficialName,
   artistThumbnailUrl,
   onClose,
   onArtistChange,
@@ -218,13 +220,13 @@ export const QuickStartModal = ({
                 {artistThumbnailUrl && (
                   <img
                     src={artistThumbnailUrl}
-                    alt={artist}
-                    className="mx-auto h-60 w-full rounded-sm object-contain mb-6"
+                    alt={artistOfficialName || artist}
+                    className="mx-auto h-65 w-full rounded-sm object-cover mb-6"
                   />
                 )}
 
                 <h3 className="text-lg sm:text-xl font-black text-gray-800 dark:text-zinc-200 mb-2 tracking-tighter">
-                  「{artist}」の曲を{" "}
+                  「{artistOfficialName || artist}」の曲を{" "}
                   <span className="text-emerald-500">{count}曲</span>{" "}
                   見つけました！
                 </h3>

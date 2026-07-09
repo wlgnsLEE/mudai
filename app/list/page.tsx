@@ -66,6 +66,7 @@ function QuizListContent() {
     qsDuration,
     qsTracks,
     isFetching,
+    qsArtistOfficialName,
     qsArtistThumbnailUrl,
     openQuickStart,
     closeQuickStart,
@@ -143,6 +144,7 @@ function QuizListContent() {
         duration={qsDuration}
         tracks={qsTracks}
         isFetching={isFetching}
+        artistOfficialName={qsArtistOfficialName}
         artistThumbnailUrl={qsArtistThumbnailUrl}
         onClose={closeQuickStart}
         onArtistChange={setQsArtist}

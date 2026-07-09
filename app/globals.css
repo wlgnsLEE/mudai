@@ -623,8 +623,8 @@ select:-webkit-autofill:focus {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, #cbd5e1 1px, transparent 1px),
-    linear-gradient(to bottom, #cbd5e1 1px, transparent 1px);
+    linear-gradient(to right, #b7c5d9 1px, transparent 1px),
+    linear-gradient(to bottom, #b7c5d9 1px, transparent 1px);
   background-size: 50px 40px;
   mask-image: radial-gradient(
     ellipse 90% 90% at 50% 80%,

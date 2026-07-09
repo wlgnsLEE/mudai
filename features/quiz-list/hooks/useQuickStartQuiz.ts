@@ -26,6 +26,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
   const [qsDuration, setQsDuration] = useState<QuickStartDuration>(3);
 
   const [isFetching, setIsFetching] = useState(false);
+  const [qsArtistOfficialName, setQsArtistOfficialName] = useState("");
   const [qsArtistThumbnailUrl, setQsArtistThumbnailUrl] = useState("");
   const [qsTracks, setQsTracks] = useState<YoutubeTrack[]>([]);
 
@@ -39,6 +40,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
 
   const resetQuickStartTracks = useCallback(() => {
     setQsTracks([]);
+    setQsArtistOfficialName("");
     setQsArtistThumbnailUrl("");
   }, []);
 
@@ -73,6 +75,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
 
         if (data.status === "success" && data.tracks.length > 0) {
           if (!isRefillMode) {
+            setQsArtistOfficialName(data.artist?.name ?? artist);
             setQsArtistThumbnailUrl(data.artist?.thumbnail_url ?? "");
           }
 
@@ -236,6 +239,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
     qsDuration,
     qsTracks,
     isFetching,
+    qsArtistOfficialName,
     qsArtistThumbnailUrl,
 
     openQuickStart,
