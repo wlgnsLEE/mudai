@@ -19,6 +19,7 @@ import { EmptyMyQuizzesScreen } from "@/features/my-quizzes/components/EmptyMyQu
 import { MyQuizzesStats } from "@/features/my-quizzes/components/MyQuizzesStats";
 import { MyQuizzesList } from "@/features/my-quizzes/components/MyQuizzesList";
 import { AppNavbar } from "@/components/app_navbar";
+import { GridHoles } from "@/components/grid_cell_render";
 
 export default function MyQuizzesPage() {
   const [alertConfig, setAlertConfig] = useState<MyQuizzesAlertConfig>({
@@ -67,13 +68,17 @@ export default function MyQuizzesPage() {
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-back">
+      <div className="bg-grid-fade" />
+
+      <GridHoles />
+
       <AppNavbar />
 
       {/* Header */}
-      <MyQuizzesHeader />
+      {/* <MyQuizzesHeader /> */}
 
       {/* Main Content */}
-      <main className="relative z-10 px-3 sm:px-6 pb-20">
+      <main className="relative z-10 mt-3 px-3 sm:px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           {quizzes.length === 0 ? (
             //  만든 퀴즈가 없을 때 화면
