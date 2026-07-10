@@ -30,7 +30,7 @@ export const useMyQuizzes = ({ showAlert, closeAlert }: UseMyQuizzesParams) => {
         if (!session) {
           showAlert({
             title: "ログインが必要",
-            message: "ログインが必要です。",
+            message: "マイクイズを利用するには、ログインが必要です",
             type: "info",
             onConfirm: () => {
               closeAlert();

@@ -61,7 +61,7 @@ export function CustomAlert({
 
           {/* Modal Card */}
           <motion.div
-            className="relative bg-white w-full max-w-sm sm:max-w-md rounded-3xl shadow-2xl overflow-hidden z-10 dark:bg-zinc-900"
+            className="relative bg-white w-full max-w-sm sm:max-w-md rounded-xl shadow-2xl overflow-hidden z-10 dark:bg-zinc-900"
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -78,18 +78,18 @@ export function CustomAlert({
             </div>
 
             {/* Content */}
-            <div className="p-8">
+            <div className="p-6">
               {title && (
-                <h3 className="text-lg sm:text-xl font-black text-gray-800 mb-2 text-center dark:text-zinc-400">
+                <h3 className="text-lg sm:text-xl font-extrabold text-gray-800 mb-2 text-center dark:text-zinc-400">
                   {title}
                 </h3>
               )}
-              <p className="text-base sm:text-lg text-gray-700 font-medium leading-relaxed mb-8 text-center whitespace-pre-wrap dark:text-zinc-500">
+              <p className="text-base sm:text-lg text-gray-700 font-medium leading-relaxed mb-8 text-center whitespace-pre-wrap dark:text-zinc-500 tracking-tighter">
                 {message}
               </p>
 
               {/* Action Buttons */}
-              <div className="flex gap-3">
+              <div className="flex gap-3 px-15">
                 {/* 4. showCancel이 true일 때만 취소 버튼 등장 */}
                 {showCancel && (
                   <motion.button
@@ -105,7 +105,7 @@ export function CustomAlert({
                 {/* 확인 버튼 */}
                 <motion.button
                   onClick={handleConfirm}
-                  className={`flex-1 text-white font-black py-4 rounded-xl transition-all shadow-lg bg-gradient-to-r ${gradients[type]} hover:opacity-90 cursor-pointer dark:text-zinc-800`}
+                  className={`flex-1 text-slate-700 font-medium py-4 rounded-lg transition-all shadow-xl bg-slate-200 hover:bg-slate-300 hover:opacity-90 cursor-pointer dark:text-zinc-800`}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >

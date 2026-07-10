@@ -185,7 +185,7 @@ export function AppNavbar() {
                     }`}
                   >
                     <Icon className="hidden sm:inline w-4 h-4 ease-in-out transition-transform duration-500  group-hover:translate-x-[3.0em] group-hover:scale-140" />
-                    <span className="sm:ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                    <span className="sm:ml-[0.3em] transition-all duration-300 ease-in-out sm:group-hover:translate-y-[5em]">
                       {item.label}
                     </span>
                   </Link>
