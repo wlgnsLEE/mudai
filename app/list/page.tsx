@@ -88,6 +88,26 @@ function QuizListContent() {
     router.replace("/list");
   }, [openQuickStart, router, searchParams]);
 
+  useEffect(() => {
+    if (searchParams.get("resetFilters") !== "1") return;
+
+    setSearchQuery("");
+    setSelectedCategory("すべて");
+    setSelectedFilterTags([]);
+    setIsCategoryMenuOpen(false);
+    setIsTagMenuOpen(false);
+
+    router.replace("/list", { scroll: false });
+  }, [
+    router,
+    searchParams,
+    setSearchQuery,
+    setSelectedCategory,
+    setSelectedFilterTags,
+    setIsCategoryMenuOpen,
+    setIsTagMenuOpen,
+  ]);
+
   const { quizzes, isLoading, hasMore, isLoadingMore, loadMore } = useQuizList({
     searchQuery,
     selectedCategory,

@@ -13,8 +13,8 @@ type Hole = {
   color: (typeof HOLE_COLORS)[number];
 };
 
-const CELL_W = 50;
-const CELL_H = 40;
+const CELL_W = 80;
+const CELL_H = 60;
 const GAP_CELLS = 1;
 
 const touchesOrOverlaps = (a: Hole, b: Hole) => {
@@ -41,7 +41,7 @@ export function GridHoles() {
       const cols = Math.floor(width / CELL_W);
       const rows = Math.floor(height / CELL_H);
 
-      const count = Math.min(50, Math.max(15, Math.floor((cols * rows) / 50)));
+      const count = Math.min(50, Math.max(20, Math.floor((cols * rows) / 25)));
 
       const nextHoles: Hole[] = [];
       const maxAttempts = count * 50;
@@ -52,7 +52,7 @@ export function GridHoles() {
         attempts += 1;
 
         const w = Math.floor(Math.random() * 3) + 2;
-        const h = Math.floor(Math.random() * 3) + 2;
+        const h = Math.floor(Math.random() * 2) + 2;
 
         const candidate: Hole = {
           id: attempts,

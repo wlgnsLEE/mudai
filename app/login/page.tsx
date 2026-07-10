@@ -91,7 +91,7 @@ export default function LoginPage() {
         >
           <Link
             href="/list"
-            className="group flex items-center gap-2 bg-white backdrop-blur-md px-5 py-2.5 rounded-full text-slate-700 font-bold hover:bg-white/30 transition-all shadow-xl overflow-hidden dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-400 dark:hover:text-zinc-700"
+            className="group flex items-center gap-2 bg-white px-5 py-2.5 rounded-md text-slate-700 border border-slate-200/60 hover:border-slate-200 font-bold hover:bg-slate-100 transition-all shadow-md overflow-hidden dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-400 dark:hover:text-zinc-700"
           >
             <Home className="w-4 h-4 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[4.5em] group-hover:rotate-360 group-hover:scale-160 group-hover:fill-current" />
             <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
@@ -102,38 +102,31 @@ export default function LoginPage() {
 
         {/* Auth Card */}
         <motion.div
-          className="w-full max-w-md bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden"
+          className="w-full max-w-md bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-md shadow-md overflow-hidden"
           initial={{ scale: 0.95, y: 30, opacity: 0 }}
           animate={{ scale: 1, y: 0, opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.6 }}
         >
           {/* Header */}
-          <div className="relative bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 dark:from-zinc-100 dark:via-zinc-300 dark:to-zinc-500 p-8 text-center">
-            <motion.div
-              className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-md rounded-full mb-4 border-4 border-white/50 dark:bg-zinc-500/30 dark:border-zinc-500/40"
-              key="login-icon"
-              initial={{ rotateY: 90, opacity: 0 }}
-              animate={{ rotateY: 0, opacity: 1 }}
-              transition={{ duration: 0.4 }}
-            >
-              <LogIn className="w-10 h-10 text-white dark:text-zinc-600" />
-            </motion.div>
-            <h1 className="text-3xl font-black text-white dark:text-zinc-600 mb-2 tracking-tight">
+          <div className="relative bg-sky-500 dark:from-zinc-100 dark:via-zinc-300 dark:to-zinc-500 px-6 pt-12 pb-6 text-center">
+            <div className="absolute inset-0 bg-white/30 blur-lg rounded-full scale-150 transform -translate-y-1/2" />
+
+            <h1 className="text-4xl font-semibold text-white dark:text-zinc-600 mb-4 tracking-tighter">
               ログイン
             </h1>
             <p className="text-sm text-white/90 dark:text-zinc-600/90 font-medium">
-              おかえりなさい！Mudaiへようこそ
+              おかえりなさい！クイズホームへようこそ
             </p>
           </div>
 
           {/* Social Login */}
-          <div className="p-8 space-y-5">
+          <div className="p-6 space-y-6">
             <div className="relative flex items-center py-2">
-              <div className="flex-grow border-t border-gray-200"></div>
-              <span className="flex-shrink-0 mx-4 text-gray-400 dark:text-zinc-300 text-xs font-bold">
+              <div className="flex-grow border-t border-slate-300"></div>
+              <span className="flex-shrink-0 mx-4 text-slate-400 dark:text-zinc-300 text-xs font-medium tracking-tighter">
                 簡単にソーシャルアカウントで
               </span>
-              <div className="flex-grow border-t border-gray-200"></div>
+              <div className="flex-grow border-t border-slate-300"></div>
             </div>
 
             <div className="flex flex-col gap-4 mt-4">
@@ -141,7 +134,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => handleOAuthLogin("google")}
-                className="flex items-center justify-center gap-3 w-full bg-white border border-gray-200 text-gray-700 font-bold py-2.5 rounded-xl shadow-sm hover:bg-gray-50 transition-all cursor-pointer"
+                className="flex items-center justify-center gap-3 w-full bg-white border border-slate-200 text-gray-700 font-medium py-2.5 rounded-md shadow-sm hover:bg-gray-50 transition-all cursor-pointer"
               >
                 <img
                   src="https://www.svgrepo.com/show/475656/google-color.svg"
@@ -156,7 +149,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => handleOAuthLogin("x")}
-                  className="flex items-center justify-center gap-3 w-full bg-[#000000] text-white font-bold py-3.5 rounded-xl shadow-sm hover:bg-gray-800 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-3 w-full bg-[#000000] text-white font-medium py-3.5 rounded-md shadow-sm hover:bg-gray-800 transition-all cursor-pointer"
                 >
                   <img
                     src="/logos/x_base.png"
@@ -166,7 +159,7 @@ export default function LoginPage() {
                   Xで続ける
                 </button>
 
-                <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-max px-3 py-2 bg-gray-700 text-white text-[11px] font-bold rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 pointer-events-none shadow-xl">
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-max px-3 py-2 bg-gray-700 text-white text-[11px] font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 pointer-events-none shadow-xl">
                   別のアカウントを使用する場合は、先にブラウザでXからログアウトしてください。
                   {/* 말풍선 아래쪽 뾰족한 꼬리 부분 */}
                   <div className="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-gray-700"></div>
@@ -177,7 +170,7 @@ export default function LoginPage() {
                 type="button"
                 // Supabase 커스텀 OAuth provider라 기본 Provider 타입에 없어서 캐스팅함
                 onClick={() => handleOAuthLogin("custom:line")}
-                className="group flex items-center justify-center gap-3 w-full bg-[#06C755] text-white font-bold py-1.5 rounded-xl shadow-sm hover:bg-[#05b34d] transition-all duration-0 cursor-pointer"
+                className="group flex items-center justify-center gap-3 w-full bg-[#06C755] text-white font-medium py-1.5 rounded-md shadow-sm hover:bg-[#05b34d] transition-all duration-0 cursor-pointer"
               >
                 {/* 라인 로고 (SVG) */}
                 <img

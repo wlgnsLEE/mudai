@@ -4,16 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  BookOpen,
-  ChevronDown,
-  ListMusic,
-  LogIn,
-  LogOut,
-  Menu,
-  PlusCircle,
-  UserRound,
-} from "lucide-react";
+import { BookOpen, LogIn, LogOut, PlusCircle } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
@@ -157,7 +148,7 @@ export function AppNavbar() {
       >
         <div className="flex h-[45px] sm:h-[65px] items-center justify-between pl-2 sm:pl-4">
           <Link
-            href="/list"
+            href="/list?resetFilters=1"
             className="flex items-center gap-3 transition-transform duration-300 ease-in-out hover:scale-110"
           >
             <img
