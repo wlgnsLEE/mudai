@@ -114,7 +114,7 @@ export const QuickStartModal = ({
                         key={num}
                         type="button"
                         onClick={() => onCountChange(num)}
-                        className={`py-3 text-sm rounded-sm sm:text-base font-bold border transition-all cursor-pointer ${
+                        className={`relative overflow-hidden py-3 text-sm rounded-sm sm:text-base font-bold border transition-all cursor-pointer ${
                           count === num
                             ? "bg-gradient-to-br border-none from-cyan-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700"
                             : "bg-slate-200/60 dark:bg-zinc-800 border-slate-300/80 dark:border-zinc-800 text-slate-600 dark:text-zinc-200 hover:border-slate-400 hover:bg-slate-300 dark:hover:border-zinc-400"
@@ -122,6 +122,7 @@ export const QuickStartModal = ({
                         whileHover={{ scale: 1.08 }}
                         whileTap={{ scale: 0.95 }}
                       >
+                        <div className="absolute inset-0 bg-white/30 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
                         {num}問
                       </motion.button>
                     ))}
@@ -138,7 +139,7 @@ export const QuickStartModal = ({
                     <motion.button
                       type="button"
                       onClick={() => onQuizTypeChange("intro")}
-                      className={`text-sm sm:text-base py-4 rounded-sm font-bold border transition-all flex justify-center items-center cursor-pointer ${
+                      className={`relative overflow-hidden text-sm sm:text-base py-4 rounded-sm font-bold border transition-all flex justify-center items-center cursor-pointer ${
                         quizType === "intro"
                           ? "bg-gradient-to-br from-cyan-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 border-none"
                           : "bg-slate-200/60 dark:bg-zinc-800 border-slate-300/80 dark:border-zinc-800 text-slate-600 dark:text-zinc-200 hover:border-slate-400 hover:bg-slate-300 dark:hover:border-zinc-400"
@@ -146,6 +147,7 @@ export const QuickStartModal = ({
                       whileHover={{ scale: 1.08 }}
                       whileTap={{ scale: 0.98 }}
                     >
+                      <div className="absolute inset-0 bg-white/30 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
                       <Play className="w-5 h-5 fill-current" />
                       <span className="px-2">イントロ</span>
                     </motion.button>
@@ -153,7 +155,7 @@ export const QuickStartModal = ({
                     <motion.button
                       type="button"
                       onClick={() => onQuizTypeChange("random")}
-                      className={`text-sm sm:text-base py-4 rounded-sm font-bold border transition-all flex justify-center items-center cursor-pointer ${
+                      className={`relative overflow-hidden text-sm sm:text-base py-4 rounded-sm font-bold border transition-all flex justify-center items-center cursor-pointer ${
                         quizType === "random"
                           ? "bg-gradient-to-br from-cyan-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 border-none"
                           : "bg-slate-200/60 dark:bg-zinc-800 border-slate-300/80 dark:border-zinc-800 text-gray-600 dark:text-zinc-200 hover:border-slate-400 hover:bg-slate-300 dark:hover:border-zinc-400"
@@ -161,6 +163,7 @@ export const QuickStartModal = ({
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.98 }}
                     >
+                      <div className="absolute inset-0 bg-white/30 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
                       <Dices className="w-6 h-6" />
                       <span className="px-2">ランダム</span>
                     </motion.button>
@@ -179,7 +182,7 @@ export const QuickStartModal = ({
                         key={sec}
                         type="button"
                         onClick={() => onDurationChange(sec)}
-                        className={`py-3 rounded-sm font-bold border transition-all text-sm sm:text-base cursor-pointer ${
+                        className={`relative overflow-hidden py-3 rounded-sm font-bold border transition-all text-sm sm:text-base cursor-pointer ${
                           duration === sec
                             ? "bg-gradient-to-br from-cyan-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 border-none"
                             : "bg-slate-200/60 dark:bg-zinc-800 border-slate-300/80 dark:border-zinc-800 text-gray-600 dark:text-zinc-200 hover:border-slate-400 hover:bg-slate-300 dark:hover:border-zinc-400"
@@ -187,6 +190,7 @@ export const QuickStartModal = ({
                         whileHover={{ scale: 1.08 }}
                         whileTap={{ scale: 0.95 }}
                       >
+                        <div className="absolute inset-0 bg-white/30 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
                         {sec}秒
                       </motion.button>
                     ))}
@@ -198,7 +202,7 @@ export const QuickStartModal = ({
                   type="button"
                   onClick={onSearch}
                   disabled={isFetching}
-                  className="w-full bg-gradient-to-br from-cyan-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 hover:from-cyan-600 hover:to-blue-700 dark:hover:from-zinc-50 dark:hover:to-zinc-100 text-white dark:text-zinc-700 font-bold text-base sm:text-lg py-4 rounded-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="relative overflow-hidden w-full bg-gradient-to-br from-cyan-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 hover:from-cyan-600 hover:to-blue-700 dark:hover:from-zinc-50 dark:hover:to-zinc-100 text-white dark:text-zinc-700 font-bold text-base sm:text-lg py-4 rounded-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   whileHover={{ scale: isFetching ? 1 : 1.02 }}
                   whileTap={{ scale: isFetching ? 1 : 0.98 }}
                 >
@@ -209,6 +213,7 @@ export const QuickStartModal = ({
                     </span>
                   ) : (
                     <span className="flex items-center justify-center gap-2">
+                      <div className="absolute inset-0 bg-white/30 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
                       <Search className="stroke-2" />
                       曲を探す
                     </span>

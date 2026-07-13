@@ -107,9 +107,9 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
               href={`/quiz?id=${quiz.id}`}
               className="relative overflow-hidden w-full inline-flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-medium px-6 py-3 rounded-md transition-all shadow-md dark:bg-zinc-100 dark:hover:bg-zinc-50 dark:text-zinc-700"
             >
-              <div className="absolute inset-0 bg-white/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
-              <Play className="w-4 h-4 fill-current" />
-              <span>プレイ</span>
+              <div className="absolute inset-0 bg-cyan-200/60 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
+              <Play className="w-4 h-4 fill-current z-100" />
+              <span className="z-100">プレイ</span>
             </Link>
           </motion.div>
 
@@ -135,9 +135,9 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            <div className="absolute inset-0 bg-white/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
-            <Trash2 className="w-4 h-4" />
-            <span className="hidden sm:inline">削除</span>
+            <div className="absolute inset-0 bg-amber-400/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
+            <Trash2 className="w-4 h-4 z-100" />
+            <span className="hidden sm:inline z-100">削除</span>
           </motion.button>
         </div>
       </div>
