@@ -26,7 +26,7 @@ const TYPE_COLORS: Record<string, string> = {
 export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
   return (
     <motion.div
-      className="bg-white backdrop-blur-xl rounded-2xl shadow-xl hover:shadow-2xl transition-all border border-white/50 overflow-hidden dark:bg-zinc-700 dark:border-zinc-600"
+      className="bg-white rounded-md shadow-md hover:shadow-xl transition-all border border-slate-100 overflow-hidden dark:bg-zinc-700 dark:border-zinc-600"
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
@@ -38,7 +38,7 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
         <div className="flex-1">
           <div className="flex items-start gap-4">
             {/* 썸네일 */}
-            <div className="relative w-48 h-28 overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-900">
+            <div className="relative w-48 h-28 overflow-hidden rounded-md bg-zinc-200 dark:bg-zinc-900">
               {quiz.thumbnail_url ? (
                 <Image
                   src={quiz.thumbnail_url}
@@ -58,7 +58,7 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
               )}
 
               {/* 플레이 수 배지 */}
-              <div className="absolute top-1 right-1 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 z-15">
+              <div className="absolute top-1 right-1 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 z-15">
                 <Play className="w-3 h-3 text-white fill-current" />
                 <span className="text-xs font-bold text-white">
                   {quiz.plays}
@@ -67,19 +67,20 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
             </div>
 
             <div className="flex-1 min-w-0">
-              <h2 className="text-xl font-black text-gray-800 mb-2 line-clamp-1 dark:text-zinc-200">
+              <h2 className="text-xl font-bold text-slate-800 mb-2 line-clamp-1 dark:text-zinc-200">
                 {quiz.title}
               </h2>
 
               <div className="flex flex-wrap items-center gap-3 mt-3">
-                <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-sky-100 to-sky-200 text-cyan-700 px-3 py-1 rounded-full text-xs font-bold dark:from-zinc-300 dark:to-zinc-400 dark:text-zinc-800">
+                <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-sky-200 to-sky-200 text-sky-700 px-3 py-1 rounded-lg text-xs font-medium dark:from-zinc-300 dark:to-zinc-400 dark:text-zinc-800">
                   <Tag className="w-3 h-3" />
                   {quiz.type}
                 </span>
               </div>
 
               {/* 태그 영역 */}
-              {quiz.tags && quiz.tags.length > 0 && (
+              {/* 일단 화면에 출력하지 않고, 추후에 표시 여부 결정할 예정 */}
+              {/* {quiz.tags && quiz.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-3">
                   {quiz.tags.map((tag: string) => (
                     <span
@@ -90,7 +91,7 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
                     </span>
                   ))}
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         </div>
@@ -100,13 +101,14 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
           <motion.div
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="flex-1 md:flex-initial"
+            className="flex-1 md:flex-initial "
           >
             <Link
               href={`/quiz?id=${quiz.id}`}
-              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-400 to-blue-500 hover:from-blue-600 hover:to-sky-600 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700"
+              className="relative overflow-hidden w-full inline-flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-medium px-6 py-3 rounded-md transition-all shadow-md dark:bg-zinc-100 dark:hover:bg-zinc-50 dark:text-zinc-700"
             >
-              <Play className="w-4 h-4" />
+              <div className="absolute inset-0 bg-white/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
+              <Play className="w-4 h-4 fill-current" />
               <span>プレイ</span>
             </Link>
           </motion.div>
@@ -118,8 +120,9 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
           >
             <Link
               href={`/create?edit=${quiz.id}`}
-              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-zinc-300 to-zinc-400 hover:from-zinc-100 hover:to-zinc-200 text-white hover:text-zinc-700 font-bold px-5 py-3 rounded-xl transition-all shadow-md dark:from-zinc-500 dark:to-zinc-600 dark:text-zinc-200 dark:hover:from-zinc-300 dark:hover:to-zinc-400 dark:hover:text-zinc-700"
+              className="relative overflow-hidden w-full inline-flex items-center justify-center gap-2 bg-slate-500 hover:bg-slate-600 text-white font-medium px-5 py-3 rounded-md transition-all shadow-md dark:bg-slate-500  dark:text-slate-200 dark:hover:bg-slate-300 dark:hover:text-slate-700"
             >
+              <div className="absolute inset-0 bg-white/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
               <Edit2 className="w-4 h-4" />
               <span className="inline">編集</span>
             </Link>
@@ -128,10 +131,11 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
           <motion.button
             type="button"
             onClick={() => onDelete(quiz.id)}
-            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold px-5 py-3 rounded-xl transition-all cursor-pointer dark:from-zinc-800 dark:to-zinc-950"
+            className="relative overflow-hidden inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-medium px-5 py-3 rounded-md transition-all cursor-pointer dark:bg-zinc-800"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
+            <div className="absolute inset-0 bg-white/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
             <Trash2 className="w-4 h-4" />
             <span className="hidden sm:inline">削除</span>
           </motion.button>
