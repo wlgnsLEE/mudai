@@ -1,7 +1,5 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { BookOpen, Home } from "lucide-react";
-import Link from "next/link";
 import { GridHoles } from "./grid_cell_render";
 import { AppNavbar } from "./app_navbar";
 

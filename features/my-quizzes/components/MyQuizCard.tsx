@@ -105,7 +105,7 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
           >
             <Link
               href={`/quiz?id=${quiz.id}`}
-              className="relative overflow-hidden w-full inline-flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-medium px-6 py-3 rounded-md transition-all shadow-md dark:bg-zinc-100 dark:hover:bg-zinc-50 dark:text-zinc-700"
+              className="relative overflow-hidden w-full inline-flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-md transition-all shadow-md dark:bg-zinc-100 dark:hover:bg-zinc-50 dark:text-zinc-700"
             >
               <div className="absolute inset-0 bg-cyan-200/60 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
               <Play className="w-4 h-4 fill-current z-100" />

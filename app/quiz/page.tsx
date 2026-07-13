@@ -4,7 +4,7 @@ import { useState, Suspense, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { CustomAlert } from "@/components/custom_alert";
-import Loader from "@/components/dots_loader";
+import Loader from "@/components/quiz_loader";
 import type { Question, Quiz } from "@/types/api";
 
 import type {
@@ -235,12 +235,7 @@ function QuizContent() {
 
   // 퀴즈 데이터 로징 중일 때
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-back flex items-center justify-center">
-        <Loader type="loading" message_main="問題を読み込んでいます...." />
-        {renderCustomAlert()}
-      </div>
-    );
+    return <Loader />;
   }
 
   // 로딩 실패/권한 없음/quizId 누락 등으로 alert가 열린 경우를 감지해서
@@ -293,14 +288,15 @@ function QuizContent() {
     );
   }
 
-  if (!currentQuestion) {
-    return (
-      <div className="min-h-screen bg-gradient-back flex items-center justify-center">
-        <Loader type="loading" message_main="問題を準備しています...." />
-        {renderCustomAlert()}
-      </div>
-    );
-  }
+  // 필요 없을 것 같아서 일단 제외시킴
+  // if (!currentQuestion) {
+  //   return (
+  //     <div className="min-h-screen bg-gradient-back flex items-center justify-center">
+  //       <Loader type="loading" message_main="問題を準備しています...." />
+  //       {renderCustomAlert()}
+  //     </div>
+  //   );
+  // }
 
   const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
 
