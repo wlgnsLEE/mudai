@@ -7,7 +7,7 @@
 @theme {
   --font-rounded: var(--font-rounded);
   --font-noto: var(--font-noto);
-  --font-question: var(--font-cause), var(--font-rounded);
+  --font-cause: var(--font-cause);
 
   --color-background: #ffffff;
   --color-foreground: oklch(0.145 0 0);
@@ -58,7 +58,7 @@
     color: hsl(var(--foreground));
     @apply antialiased;
 
-    font-family: var(--font-rounded), sans-serif;
+    font-family: var(--font-cause), var(--font-rounded), sans-serif;
   }
 
   h1,
@@ -71,7 +71,7 @@
   .font-black,
   .font-extrabold,
   .font-bold {
-    font-family: var(--font-rounded), sans-serif;
+    font-family: var(--font-cause), var(--font-rounded), sans-serif;
   }
 }
 

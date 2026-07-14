@@ -77,7 +77,7 @@ export const AnswerPanel = ({
         }}
         disabled={hasFeedback}
         placeholder="答えを入力してください"
-        className="w-full bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:bg-white rounded-md px-6 py-5 mb-4 outline-none transition-all text-center text-xl font-bold font-question text-slate-700 placeholder-slate-300 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-zinc-800 dark:border-zinc-600 dark:focus:border-zinc-300 dark:focus:bg-zinc-800/70 dark:text-zinc-200"
+        className="w-full bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:bg-white rounded-md px-6 py-5 mb-4 outline-none transition-all text-center text-xl font-bold text-slate-700 placeholder-slate-300 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-zinc-800 dark:border-zinc-600 dark:focus:border-zinc-300 dark:focus:bg-zinc-800/70 dark:text-zinc-200"
       />
 
       {/* 힌트는 문제에 등록되어 있을 때만 표시한다. */}

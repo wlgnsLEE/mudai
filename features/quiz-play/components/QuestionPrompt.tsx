@@ -206,7 +206,7 @@ export const QuestionPrompt = ({
           whileHover={{ scale: 1.0 }}
         >
           {/* 文字だけ 퀴즈 문제 표시 */}
-          <div className="w-full my-auto text-center whitespace-pre-wrap break-words font-question text-2xl font-medium">
+          <div className="w-full my-auto text-center whitespace-pre-wrap break-words text-2xl font-medium">
             {question.image_text}
           </div>
         </motion.div>
