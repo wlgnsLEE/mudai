@@ -16,7 +16,7 @@ export const QuizPlayHeader = ({ combo, onBackClick }: QuizPlayHeaderProps) => {
       <motion.button
         type="button"
         onClick={onBackClick}
-        className="group overflow-hidden flex items-center gap-2 bg-white dark:bg-zinc-700 backdrop-blur-lg px-4 py-2 rounded-full border border-white/30 dark:border-zinc-600 text-slate-700 dark:text-zinc-200 font-bold hover:bg-white/30 dark:hover:bg-zinc-400 dark:hover:text-zinc-700 transition-all shadow-lg cursor-pointer"
+        className="group overflow-hidden flex items-center gap-2 bg-white dark:bg-zinc-700 px-4 py-2 rounded-md border border-slate-100 dark:border-zinc-600 text-slate-700 dark:text-zinc-200 font-medium hover:bg-white dark:hover:bg-zinc-400 dark:hover:text-zinc-700 transition-all shadow-md hover:shadow-lg cursor-pointer"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.98 }}
       >
@@ -27,9 +27,9 @@ export const QuizPlayHeader = ({ combo, onBackClick }: QuizPlayHeaderProps) => {
         </span>
       </motion.button>
 
-      {combo > 0 && (
+      {combo > 1 && (
         <motion.div
-          className="flex items-center gap-2 bg-gradient-to-r from-blue-400 to-cyan-500 dark:from-zinc-300 dark:to-zinc-400 text-white dark:text-zinc-800 px-5 py-2 rounded-full shadow-lg"
+          className="flex items-center gap-2 bg-gradient-to-r from-blue-400 to-cyan-500 dark:from-zinc-300 dark:to-zinc-400 text-white dark:text-zinc-800 px-5 py-2 rounded-lg shadow-md"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           key={combo}

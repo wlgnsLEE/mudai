@@ -16,7 +16,9 @@ export const CountdownScreen = ({ countdown }: CountdownScreenProps) => {
       >
         <div className="bg-transparent flex justify-center items-center">
           {/* 카운트다운 숫자만 전담하는 화면 */}
-          <span className="text-[200px] font-black bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 dark:from-zinc-100 dark:via-zinc-400 dark:to-zinc-500 text-transparent bg-clip-text">
+          <span className="relative overflow-hidden text-[200px] font-black bg-blue-500 dark:from-zinc-100 dark:via-zinc-400 dark:to-zinc-500 text-transparent bg-clip-text">
+            <div className="absolute inset-0 bg-white/40 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
+
             {countdown}
           </span>
         </div>

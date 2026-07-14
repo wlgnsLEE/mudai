@@ -14,13 +14,13 @@ const QuizLoader = () => {
 
       <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
         <motion.div
-          className="bg-white/95 dark:bg-zinc-700 max-w-lg w-full p-6 pt-4 sm:p-10 sm:pt-6 rounded-lg shadow-lg border border-white/50 dark:border-zinc-600"
+          className="bg-white/95 dark:bg-zinc-700 max-w-lg w-full p-6 pt-4 sm:pt-6  rounded-lg shadow-lg border border-white/50 dark:border-zinc-600"
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
           <div className="text-center mb-6 sm:mb-8">
             {/* Thumbnail */}
-            <div className="relative mx-auto w-full max-w-96 h-60 mb-2 overflow-hidden rounded-md bg-slate-300/80 dark:bg-zinc-900 shadow-md animate-pulse" />
+            <div className="relative mx-auto w-full max-w-120 h-60 mb-2 overflow-hidden rounded-md bg-slate-300/80 dark:bg-zinc-900 shadow-md animate-pulse" />
 
             <div className="w-70 h-10 mx-auto rounded-md shadow-md bg-slate-300/80 dark:text-zinc-100 mb-2 animate-pulse" />
 

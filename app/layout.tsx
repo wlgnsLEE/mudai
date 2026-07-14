@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { M_PLUS_Rounded_1c, Noto_Sans_JP } from "next/font/google";
+import { Cause, M_PLUS_Rounded_1c, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme_provider";
 import { SentryUserContext } from "@/components/sentry_user_context";
@@ -26,6 +26,14 @@ const mPlusRounded = M_PLUS_Rounded_1c({
 const notoSansJp = Noto_Sans_JP({
   weight: ["400", "500", "700", "900"],
   variable: "--font-noto", // CSS 변수 이름 지정
+  display: "swap",
+  preload: false,
+});
+
+const cause = Cause({
+  subsets: ["latin"],
+  weight: ["400", "500", "700", "800", "900"],
+  variable: "--font-cause",
   display: "swap",
   preload: false,
 });
@@ -84,7 +92,7 @@ export default function RootLayout({
   return (
     <html
       lang="ja"
-      className={`${mPlusRounded.variable} ${notoSansJp.variable}`}
+      className={`${mPlusRounded.variable} ${notoSansJp.variable} ${cause.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col antialiased">

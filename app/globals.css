@@ -7,6 +7,7 @@
 @theme {
   --font-rounded: var(--font-rounded);
   --font-noto: var(--font-noto);
+  --font-question: var(--font-cause), var(--font-rounded);
 
   --color-background: #ffffff;
   --color-foreground: oklch(0.145 0 0);
@@ -618,13 +619,15 @@ select:-webkit-autofill:focus {
 }
 
 .bg-grid-fade {
+  --grid-line-color: #b7c5d9;
+
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, #b7c5d9 1px, transparent 1px),
-    linear-gradient(to bottom, #b7c5d9 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-color) 1px, transparent 1px);
   background-size: 80px 60px;
   mask-image: radial-gradient(
     ellipse 90% 90% at 50% 80%,

@@ -31,6 +31,7 @@ import { QuizPlayHeader } from "@/features/quiz-play/components/QuizPlayHeader";
 import { QuizProgressHeader } from "@/features/quiz-play/components/QuizProgressHeader";
 import { QuestionPrompt } from "@/features/quiz-play/components/QuestionPrompt";
 import { AnswerPanel } from "@/features/quiz-play/components/AnswerPanel";
+import { GridHoles } from "@/components/grid_cell_render";
 
 function QuizContent() {
   const searchParams = useSearchParams();
@@ -299,9 +300,31 @@ function QuizContent() {
   // }
 
   const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
+  const gridLineColor = !feedback
+    ? "#b7c5d9"
+    : isCorrect
+      ? "#86efac"
+      : "#fca5a5";
 
   return (
-    <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
+    <div
+      className={`min-h-screen w-full relative overflow-hidden ${
+        !feedback ? "bg-slate-50" : isCorrect ? "bg-green-50" : "bg-red-50"
+      }`}
+    >
+      <div
+        className="bg-grid-fade"
+        style={
+          {
+            "--grid-line-color": gridLineColor,
+          } as React.CSSProperties
+        }
+      />
+
+      <GridHoles
+        grid_color={`${!feedback ? "bg-slate-50" : isCorrect ? "bg-green-50" : "bg-red-50"}`}
+      />
+
       <div className="min-h-screen flex flex-col items-center justify-center p-4 relative z-10 w-full">
         <QuizPlayHeader
           combo={combo}
@@ -320,7 +343,7 @@ function QuizContent() {
         />
 
         <motion.div
-          className="max-w-2xl w-full bg-white/95 dark:bg-zinc-700 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/50 dark:border-zinc-600"
+          className="max-w-2xl w-full bg-white dark:bg-zinc-700 rounded-md shadow-lg overflow-hidden border border-slate-100 dark:border-zinc-600"
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           layout
@@ -334,7 +357,7 @@ function QuizContent() {
             timeLeft={timeLeft}
           />
 
-          <div className="px-8 pb-8">
+          <div className="px-4 pb-8">
             <QuestionPrompt
               question={currentQuestion}
               videoId={videoId}
@@ -371,13 +394,7 @@ function QuizContent() {
 
 export default function QuizPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-gradient-to-br from-blue-500 via-cyan-500 to-sky-500 flex items-center justify-center text-white font-bold">
-          Loading...
-        </div>
-      }
-    >
+    <Suspense>
       <QuizContent />
     </Suspense>
   );

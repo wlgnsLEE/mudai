@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const HOLE_COLORS = ["bg-slate-50"] as const;
+const DEFAULT_HOLE_COLOR = "bg-slate-50" as const;
 
 type Hole = {
   id: number;
@@ -10,7 +10,7 @@ type Hole = {
   y: number;
   w: number;
   h: number;
-  color: (typeof HOLE_COLORS)[number];
+  color: string;
 };
 
 const CELL_W = 80;
@@ -26,7 +26,11 @@ const touchesOrOverlaps = (a: Hole, b: Hole) => {
   );
 };
 
-export function GridHoles() {
+type GridHolesProps = {
+  grid_color?: string;
+};
+
+export function GridHoles({ grid_color = DEFAULT_HOLE_COLOR }: GridHolesProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [holes, setHoles] = useState<Hole[]>([]);
 
@@ -60,7 +64,7 @@ export function GridHoles() {
           y: Math.floor(Math.random() * Math.max(1, rows - h + 1)),
           w,
           h,
-          color: HOLE_COLORS[Math.floor(Math.random() * HOLE_COLORS.length)],
+          color: grid_color,
         };
 
         const hasOverlap = nextHoles.some((hole) =>
@@ -90,7 +94,7 @@ export function GridHoles() {
       resizeObserver.disconnect();
       window.removeEventListener("resize", generate);
     };
-  }, []);
+  }, [grid_color]);
 
   return (
     <div
