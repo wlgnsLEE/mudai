@@ -309,7 +309,7 @@ function QuizContent() {
   return (
     <div
       className={`min-h-screen w-full relative overflow-hidden ${
-        !feedback ? "bg-slate-50" : isCorrect ? "bg-green-50" : "bg-red-50"
+        !feedback ? "bg-back" : isCorrect ? "bg-green-100" : "bg-red-100"
       }`}
     >
       <div
@@ -322,7 +322,7 @@ function QuizContent() {
       />
 
       <GridHoles
-        grid_color={`${!feedback ? "bg-slate-50" : isCorrect ? "bg-green-50" : "bg-red-50"}`}
+        grid_color={`${!feedback ? "bg-back" : isCorrect ? "bg-green-100" : "bg-red-100"}`}
       />
 
       <div className="min-h-screen flex flex-col items-center justify-center p-4 relative z-10 w-full">

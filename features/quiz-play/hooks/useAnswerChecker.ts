@@ -96,7 +96,7 @@ export const useAnswerChecker = ({
     if (!currentQuestion) return;
 
     // 패스는 오답 처리와 동일하게 combo를 초기화한다.
-    setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
+    setFeedback(`残念！正解は「${currentQuestion.answer}」`);
     setIsCorrect(false);
     setCombo(0);
   }, [activeQuestions, currentIndex, setCombo, setFeedback, setIsCorrect]);
@@ -157,7 +157,7 @@ export const useAnswerChecker = ({
       }
 
       if (isAnswerCorrect) {
-        setFeedback("正解！🎉");
+        setFeedback("正解！");
         setIsCorrect(true);
 
         setCombo((prevCombo) => {
@@ -173,7 +173,7 @@ export const useAnswerChecker = ({
         return;
       }
 
-      setFeedback(`残念！正解は「${currentQuestion.answer}」🥲`);
+      setFeedback(`残念！正解は「${currentQuestion.answer}」`);
       setIsCorrect(false);
       setCombo(0);
     } finally {

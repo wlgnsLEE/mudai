@@ -5,7 +5,7 @@ import { AppNavbar } from "./app_navbar";
 
 const QuizLoader = () => {
   return (
-    <div className="min-h-screen w-full bg-gradient-back relative overflow-hidden">
+    <div className="min-h-screen w-full bg-back relative overflow-hidden">
       <div className="bg-grid-fade" />
 
       <GridHoles />

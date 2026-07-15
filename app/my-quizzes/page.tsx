@@ -67,7 +67,7 @@ export default function MyQuizzesPage() {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-slate-50">
+    <div className="min-h-screen relative overflow-hidden bg-back">
       <div className="bg-grid-fade" />
 
       <GridHoles />

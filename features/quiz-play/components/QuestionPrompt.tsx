@@ -63,7 +63,7 @@ export const QuestionPrompt = ({
                 {audioTimeLeft <= 0 ? (
                   <VolumeX className="w-16 h-16 text-gray-500 dark:text-zinc-600" />
                 ) : isPlaying ? (
-                  <Volume2 className="w-16 h-16 text-sky-400 dark:text-zinc-100" />
+                  <Volume2 className="w-16 h-16 text-blue-400 dark:text-zinc-100" />
                 ) : (
                   <Volume className="w-16 h-16 text-gray-300 dark:text-zinc-400" />
                 )}
@@ -80,7 +80,7 @@ export const QuestionPrompt = ({
               <div
                 className={`flex items-center gap-2 ${
                   isPlaying
-                    ? "text-sky-400 dark:text-zinc-100"
+                    ? "text-blue-400 dark:text-zinc-100"
                     : "text-zinc-400"
                 } text-sm mb-6`}
               >
@@ -92,7 +92,7 @@ export const QuestionPrompt = ({
                 type="button"
                 onClick={onToggleAudio}
                 disabled={isBuffering}
-                className={`border-2 font-bold py-3 px-8 rounded-lg transition-all flex items-center gap-2 shadow-lg cursor-pointer ${
+                className={`border-2 font-bold py-3 px-8 rounded-lg transition-all flex items-center gap-2 shadow-lg backdrop-blur-2xl cursor-pointer ${
                   audioTimeLeft <= 0
                     ? "border-blue-400 text-blue-300 animate-pulse bg-blue-900/50 dark:border-white dark:text-white dark:bg-white/30"
                     : isPlaying || isBuffering
@@ -105,7 +105,7 @@ export const QuestionPrompt = ({
                 {audioTimeLeft <= 0 ? (
                   <>
                     <RotateCw className="w-5 h-5" />
-                    もう一度聴く
+                    もう一度再生する
                   </>
                 ) : isBuffering ? (
                   <>

@@ -5,7 +5,7 @@ import { AppNavbar } from "@/components/app_navbar";
 
 export const EmptyQuestionsScreen = () => {
   return (
-    <div className="min-h-screen bg-slate-50 relative overflow-hidden">
+    <div className="min-h-screen bg-back relative overflow-hidden">
       <div className="bg-grid-fade" />
 
       <GridHoles />

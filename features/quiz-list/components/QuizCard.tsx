@@ -45,7 +45,7 @@ export const QuizCard = ({ quiz, isMobile }: QuizCardProps) => {
     >
       <Link
         href={`/quiz?id=${quiz.id}`}
-        className="group block bg-slate-100 dark:bg-zinc-800 duration-300 overflow-hidden h-full border border-slate-200"
+        className="group block bg-white dark:bg-zinc-800 duration-300 overflow-hidden h-full border border-slate-200"
       >
         <div className="relative h-44 overflow-hidden">
           <div
@@ -87,7 +87,7 @@ export const QuizCard = ({ quiz, isMobile }: QuizCardProps) => {
         </div>
 
         <div className="px-2 py-1 border-t border-slate-200 flex flex-col h-22 sm:h-24">
-          <h3 className="text-sm sm:text-base font-bold text-gray-800 dark:text-zinc-200 mb-2.5 group-hover:text-cyan-600 dark:group-hover:text-zinc-100 transition-colors line-clamp-1 tracking-tighter">
+          <h3 className="text-sm sm:text-base font-bold text-gray-800 dark:text-zinc-200 mb-2.5 group-hover:text-blue-600 dark:group-hover:text-zinc-100 transition-colors line-clamp-1 tracking-tighter">
             {quiz.title}
           </h3>
 

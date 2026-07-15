@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const DEFAULT_HOLE_COLOR = "bg-slate-50" as const;
+const DEFAULT_HOLE_COLOR = "bg-slate-100" as const;
 
 type Hole = {
   id: number;

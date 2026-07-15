@@ -116,7 +116,7 @@ function QuizListContent() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 relative">
+    <div className="min-h-screen bg-back relative">
       <div className="bg-grid-fade" />
 
       <GridHoles />

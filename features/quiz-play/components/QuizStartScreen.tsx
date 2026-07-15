@@ -35,7 +35,7 @@ export const QuizStartScreen = ({
   const canShowTimeLimit = quiz.type !== "動画" && quiz.type !== "文字だけ";
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 relative overflow-hidden">
+    <div className="min-h-screen w-full bg-back relative overflow-hidden">
       <div className="bg-grid-fade" />
 
       <GridHoles />

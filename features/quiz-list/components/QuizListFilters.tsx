@@ -113,7 +113,7 @@ export const QuizListFilters = ({
                 value={searchQuery}
                 onChange={(event) => onSearchQueryChange(event.target.value)}
                 placeholder="タイトルで検索..."
-                className="w-full h-full border border-slate-200 bg-slate-200 py-4 pl-14 pr-5 text-sm sm:text-base text-gray-700 outline-none transition-all duration-500 ease-in-out focus:border-b-sky-400 focus:pl-14 dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
+                className="w-full h-full border border-[#D7DFE9] bg-[#D7DFE9] py-4 pl-14 pr-5 text-sm sm:text-base text-slate-800 outline-none transition-all duration-500 ease-in-out focus:border-b-blue-400 focus:pl-14 dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
               />
             </div>
           </div>

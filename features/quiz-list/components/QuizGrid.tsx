@@ -34,7 +34,7 @@ export const QuizGrid = ({
       //   message_sub="検索条件を変更してみてください"
       // />
       <motion.div
-        className="mx-[40px] sm:mx-[120px] mt-[80px] sm:mt-[85px] flex h-[159px] sm:h-[199px] items-center justify-center bg-slate-50 dark:bg-zinc-950/95 text-center"
+        className="mx-[40px] sm:mx-[120px] mt-[80px] sm:mt-[85px] flex h-[159px] sm:h-[199px] items-center justify-center bg-slate-100 dark:bg-zinc-950/95 text-center"
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
       >

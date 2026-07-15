@@ -5,7 +5,7 @@ import { AppNavbar } from "./app_navbar";
 
 const MyListLoader = () => {
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-back">
+    <div className="min-h-screen relative overflow-hidden bg-back">
       <div className="bg-grid-fade" />
       <GridHoles />
       <AppNavbar />
