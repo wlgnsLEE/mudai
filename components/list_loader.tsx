@@ -6,7 +6,7 @@ const ListLoader = () => {
       {Array.from({ length: 9 }).map((_, index) => (
         <div
           key={index}
-          className="flex flex-col bg-[#EAEFF5] dark:bg-zinc-800 w-full h-66 sm:h-68 animate-pulse overflow-hidden"
+          className="flex flex-col bg-slate-50 dark:bg-zinc-800 w-full h-66 sm:h-68 animate-pulse overflow-hidden"
         >
           <div className="bg-slate-400/60 dark:bg-zinc-600/80 w-full h-44 animate-pulse" />
           <div className="flex flex-col gap-2 p-2">

@@ -22,6 +22,7 @@ import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
 import { AppNavbar } from "@/components/app_navbar";
+import { GridHoles } from "@/components/grid_cell_render";
 
 function CreateQuizContent() {
   const router = useRouter();
@@ -134,7 +135,7 @@ function CreateQuizContent() {
     (isEdit: boolean) => {
       showAlert(
         "完了",
-        isEdit ? "クイズを更新しました！ 🎉" : "クイズが完成しました！ 🎉",
+        isEdit ? "クイズを更新しました！" : "クイズが完成しました！",
         "success",
         () => {
           closeAlert();
@@ -188,7 +189,11 @@ function CreateQuizContent() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-back relative overflow-hidden">
+    <div className="min-h-screen bg-back relative overflow-hidden">
+      <div className="bg-grid-fade" />
+
+      <GridHoles />
+
       <AppNavbar />
 
       {/* Header (기본 정보 수정 모달이 열리지 않았을 때만 노출) */}
