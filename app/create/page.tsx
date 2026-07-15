@@ -293,13 +293,7 @@ function CreateQuizContent() {
 
 export default function CreateQuizPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-gradient-back flex items-center justify-center text-white font-bold">
-          読み込み中...
-        </div>
-      }
-    >
+    <Suspense>
       <CreateQuizContent />
     </Suspense>
   );
