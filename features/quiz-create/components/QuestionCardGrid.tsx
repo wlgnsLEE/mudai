@@ -119,15 +119,15 @@ export const QuestionCardGrid = ({
         <motion.button
           type="button"
           onClick={onAddQuestion}
-          className="aspect-[3/4] rounded-md bg-blue-50/50 hover:bg-blue-50 border-2 border-dashed border-blue-200 flex flex-col items-center justify-center gap-2 cursor-pointer dark:bg-zinc-800/30 dark:border-zinc-600 dark:hover:bg-zinc-800 group transition-all"
-          whileHover={{ scale: 1.02 }}
+          className="aspect-[3/4] rounded-md bg-blue-50/50 hover:bg-blue-50 border-2 border-dashed border-blue-200 flex flex-col items-center justify-center gap-2 cursor-pointer dark:bg-zinc-800/30 dark:border-zinc-600 dark:hover:bg-zinc-800 group transition-all duration-100"
+          whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.98 }}
         >
           <div className="bg-blue-500 text-white p-3 rounded-full group-hover:scale-110 transition-transform shadow-md dark:bg-zinc-500">
             <Plus className="w-6 h-6 stroke-4" />
           </div>
 
-          <span className="font-bold text-sm text-blue-600 dark:text-zinc-400">
+          <span className="font-bold text-sm text-blue-700/80 dark:text-zinc-400">
             問題を増やす
           </span>
         </motion.button>

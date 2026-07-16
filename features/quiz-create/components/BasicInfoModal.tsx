@@ -104,22 +104,18 @@ export const BasicInfoModal = ({
           />
 
           <motion.div
-            className="relative w-full max-w-5xl lg:min-h-170 bg-white dark:bg-zinc-800 rounded-[1.5rem] shadow-2xl overflow-hidden border border-white/20"
+            className="relative w-full max-w-5xl lg:min-h-170 bg-white dark:bg-zinc-800 rounded-lg shadow-lg overflow-hidden border border-slate-200"
             initial={{ scale: 0.9, y: 20, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.9, y: 20, opacity: 0 }}
           >
             <div className="space-y-4">
               <div className="flex items-center gap-3 p-4 pb-2 sm:p-6 sm:pb-3 border-b dark:border-zinc-700">
-                <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-2xl dark:from-zinc-100 dark:to-zinc-500">
-                  <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white dark:text-zinc-700" />
-                </div>
-
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-gray-800 dark:text-zinc-200">
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-zinc-200">
                     基本情報設定
                   </h2>
-                  <p className="text-sm text-gray-500 dark:text-zinc-400">
+                  <p className="text-sm text-slate-500 dark:text-zinc-400">
                     クイズの基本情報を入力してください
                   </p>
                 </div>
@@ -129,7 +125,7 @@ export const BasicInfoModal = ({
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
+                      <label className="block text-sm font-medium text-slate-700 dark:text-zinc-200 mb-2">
                         タイトル
                       </label>
                       <input
@@ -137,12 +133,12 @@ export const BasicInfoModal = ({
                         value={title}
                         onChange={(e) => onTitleChange(e.target.value)}
                         placeholder="タイトルを入力"
-                        className="w-full bg-gray-50 border-2 border-gray-100 focus:border-b-sky-400 rounded-2xl px-5 py-4 outline-none transition-all font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-blue-400 rounded-md px-5 py-4 outline-none transition-all font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-sm dark:focus:border-b-zinc-400 ease-in-out duration-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
+                      <label className="block text-sm font-medium text-slate-700 dark:text-zinc-200 mb-2">
                         説明
                       </label>
                       <textarea
@@ -150,36 +146,36 @@ export const BasicInfoModal = ({
                         onChange={(e) => onDescriptionChange(e.target.value)}
                         placeholder="クイズの説明を入力"
                         rows={3}
-                        className="w-full lg:h-50 bg-gray-50 border-2 border-gray-100 focus:border-b-sky-400 rounded-2xl px-5 py-4 outline-none transition-all resize-none font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-lg focus:-translate-y-1 focus:shadow-2xl dark:focus:border-b-zinc-400 ease-in-out duration-500"
+                        className="w-full lg:h-50 bg-slate-50 border border-slate-200 focus:border-blue-400 rounded-md px-5 py-4 outline-none transition-all resize-none font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-sm  dark:focus:border-b-zinc-400 ease-in-out duration-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 dark:text-zinc-200">
+                    <label className="block text-sm font-medium text-slate-700 mb-2 dark:text-zinc-200">
                       サムネイル
                     </label>
 
-                    <div className="w-full h-48 sm:h-56 lg:h-76 aspect-video rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-zinc-800 dark:to-zinc-950 border-gray-300 flex items-center justify-center relative group dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
+                    <div className="w-full h-48 sm:h-56 lg:h-76 aspect-video rounded-md bg-gradient-to-br from-slate-100 to-slate-200 dark:from-zinc-800 dark:to-zinc-950 flex items-center justify-center relative group dark:hover:bg-zinc-950 ease-in-out duration-500">
                       {thumbnailPreview ? (
                         <>
                           <CreatePreviewImage
                             src={thumbnailPreview}
                             alt="thumbnail preview"
                             sizes="(max-width: 1024px) 100vw, 480px"
-                            className="object-cover rounded-2xl"
+                            className="object-cover rounded-md"
                           />
                           <button
                             type="button"
                             onClick={onThumbnailClear}
                             className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                           >
-                            <X className="w-4 h-4" />
+                            <X className="w-4 h-4 stroke-4" />
                           </button>
                         </>
                       ) : (
                         <label className="flex-1 text-center cursor-pointer">
-                          <div className="w-full h-48 sm:h-56 lg:h-76 rounded-2xl px-6 py-4 text-sky-600 hover:bg-sky-100 transition-all flex flex-col justify-center items-center gap-3 dark:text-zinc-400 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
+                          <div className="w-full h-48 sm:h-56 lg:h-76 rounded-md px-6 py-4 text-slate-500 hover:bg-blue-100 transition-all flex flex-col justify-center items-center gap-3 dark:text-zinc-400 dark:hover:bg-zinc-950 ease-in-out duration-500">
                             <Upload className="w-5 h-5" />
                             <p className="font-bold text-xs sm:text-sm">
                               サムネイルをアップロード
@@ -208,27 +204,31 @@ export const BasicInfoModal = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 dark:text-zinc-200 mb-2">
                       タイプ
                     </label>
 
                     <div className="grid grid-cols-2 gap-2">
                       {TYPE_OPTIONS.map((option) => {
                         const Icon = option.icon;
+                        const isSelected = quizType === option.value;
 
                         return (
                           <button
                             key={option.value}
                             type="button"
                             onClick={() => onQuizTypeChange(option.value)}
-                            className={`flex items-center justify-center gap-2 p-3 rounded-xl transition-all font-bold text-sm cursor-pointer bg-gradient-to-br ${
+                            className={`flex relative overflow-hidden items-center justify-center gap-2 p-3 rounded-md transition-all font-medium text-sm cursor-pointer ${
                               quizType === option.value
-                                ? "from-cyan-400 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700"
-                                : "bg-gray-100 dark:bg-zinc-700 text-gray-500 dark:text-zinc-400"
+                                ? "bg-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700"
+                                : "bg-slate-200/80 dark:bg-zinc-700 text-slate-500 dark:text-zinc-400"
                             }`}
                           >
-                            <Icon className="w-4 h-4" />
-                            {option.label}
+                            {isSelected && (
+                              <div className="pointer-events-none absolute inset-0 z-0 -translate-y-1/2 scale-100 rounded-full bg-cyan-200/70 blur-lg" />
+                            )}
+                            <Icon className="w-4 h-4 z-10" />
+                            <span className="z-10">{option.label}</span>
                           </button>
                         );
                       })}
@@ -237,7 +237,7 @@ export const BasicInfoModal = ({
 
                   <div>
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200 mb-2">
+                      <label className="block text-sm font-medium text-slate-700 dark:text-zinc-200 mb-2">
                         公開設定
                       </label>
 
@@ -245,34 +245,41 @@ export const BasicInfoModal = ({
                         <button
                           type="button"
                           onClick={() => onPublicChange(true)}
-                          className={`cursor-pointer text-sm flex-1 flex items-center justify-center gap-2 p-3 rounded-xl font-bold transition-all bg-gradient-to-br ${
+                          className={`relative overflow-hidden cursor-pointer text-sm flex-1 flex items-center justify-center gap-2 p-3 rounded-md transition-all ${
                             isPublic
-                              ? "from-sky-400 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 shadow-md"
-                              : "bg-gray-100 dark:bg-zinc-700 text-gray-500"
+                              ? "bg-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 font-bold"
+                              : "bg-slate-200/80 dark:bg-zinc-700 text-slate-500 font-medium"
                           }`}
                         >
-                          <Eye className="w-4 h-4" />
-                          公開
+                          {isPublic && (
+                            <div className="pointer-events-none absolute inset-0 z-0 -translate-y-1/2 scale-100 rounded-full bg-cyan-200/70 blur-lg" />
+                          )}
+                          <Eye className="w-4 h-4 z-10" />
+                          <span className="z-10">公開</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => onPublicChange(false)}
-                          className={`cursor-pointer text-sm flex-1 flex items-center justify-center gap-2 p-3 rounded-xl font-bold transition-all ${
+                          className={`relative overflow-hidden cursor-pointer text-sm flex-1 flex items-center justify-center gap-2 p-3 rounded-md transition-all ${
                             !isPublic
-                              ? "bg-zinc-800 text-white shadow-md"
-                              : "bg-gray-100 dark:bg-zinc-700 text-gray-500"
+                              ? "bg-slate-800 text-white shadow-md font-bold"
+                              : "bg-slate-200/80 dark:bg-zinc-700 text-slate-500 font-medium"
                           }`}
                         >
+                          {!isPublic && (
+                            <div className="pointer-events-none absolute inset-0 z-0 -translate-y-1/2 scale-100 rounded-full bg-white/50 blur-lg" />
+                          )}
                           <EyeOff className="w-4 h-4" />
                           非公開
                         </button>
                       </div>
                     </div>
 
+                    {/* 태그 기능 -> 일단 폐기 하고 추후에 넣을지 결정 */}
                     <div className="pt-2">
                       <div className="flex gap-2">
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() => onTagListOpenChange(!isTagListOpen)}
                           className={`flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer ${
@@ -291,10 +298,10 @@ export const BasicInfoModal = ({
                             {selectedTags.length > 0 &&
                               `(${selectedTags.length}/2)`}
                           </span>
-                        </button>
+                        </button> */}
 
                         {/* 태그 리스트가 닫혀 있어도 선택된 태그는 요약 배지로 보여준다. */}
-                        {!isTagListOpen && selectedTags.length > 0 && (
+                        {/* {!isTagListOpen && selectedTags.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mt-2 mb-2">
                             {selectedTags.map((tag) => (
                               <span
@@ -305,10 +312,10 @@ export const BasicInfoModal = ({
                               </span>
                             ))}
                           </div>
-                        )}
+                        )} */}
                       </div>
 
-                      <AnimatePresence>
+                      {/* <AnimatePresence>
                         {isTagListOpen && (
                           <motion.div
                             initial={{ opacity: 0, height: 0 }}
@@ -338,14 +345,14 @@ export const BasicInfoModal = ({
                             </div>
                           </motion.div>
                         )}
-                      </AnimatePresence>
+                      </AnimatePresence> */}
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="px-4 sm:px-6">
-                <label className="flex cursor-pointer gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
+              <div className="px-4">
+                <label className="flex cursor-pointer gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
                   <input
                     type="checkbox"
                     checked={isPolicyAccepted}
@@ -383,12 +390,15 @@ export const BasicInfoModal = ({
                   type="button"
                   disabled={!title || !isPolicyAccepted}
                   onClick={onComplete}
-                  className="w-full bg-gradient-to-r from-sky-400 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 font-black py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 disabled:opacity-30 cursor-pointer"
+                  className="relative overflow-hidden w-full bg-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 font-extrabold py-4 rounded-lg shadow-md flex items-center justify-center gap-2 disabled:opacity-30 cursor-pointer"
                 >
-                  {isPolicyAccepted
-                    ? "問題を作成する"
-                    : "確認事項に同意してください"}
-                  <ArrowRight className="w-5 h-5" />
+                  <div className="pointer-events-none absolute inset-0 z-0 -translate-y-1/2 scale-100 rounded-full bg-cyan-200/60 blur-lg" />
+                  <span className="z-10">
+                    {isPolicyAccepted
+                      ? "問題を作成する"
+                      : "確認事項に同意してください"}
+                  </span>
+                  <ArrowRight className="w-5 h-5 z-10 stroke-3" />
                 </button>
               </div>
             </div>

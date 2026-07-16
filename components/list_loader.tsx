@@ -10,9 +10,9 @@ const ListLoader = () => {
         >
           <div className="bg-slate-400/60 dark:bg-zinc-600/80 w-full h-44 animate-pulse" />
           <div className="flex flex-col gap-2 p-2">
-            <div className="bg-slate-400/60 dark:bg-zinc-600/80 w-2/4 h-4 animate-pulse" />
-            <div className="bg-slate-400/60 dark:bg-zinc-600/80 w-full h-4 animate-pulse" />
-            <div className="bg-slate-400/60 dark:bg-zinc-600/80 w-4/5 h-4 animate-pulse" />
+            <div className="bg-slate-400/60 dark:bg-zinc-600/80 w-2/4 h-4 animate-pulse rounded-sm" />
+            <div className="bg-slate-400/60 dark:bg-zinc-600/80 w-full h-4 animate-pulse rounded-sm" />
+            <div className="bg-slate-400/60 dark:bg-zinc-600/80 w-4/5 h-4 animate-pulse rounded-sm" />
           </div>
         </div>
       ))}
