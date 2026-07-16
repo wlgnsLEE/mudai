@@ -457,7 +457,10 @@ select:-webkit-autofill:focus {
 }
 
 .spinner {
-  font-size: 28px;
+  --spinner-size: 28px;
+  --spinner-color: #ffffff;
+
+  font-size: var(--spinner-size);
   position: relative;
   display: inline-block;
   width: 1em;
@@ -585,7 +588,7 @@ select:-webkit-autofill:focus {
 
 @keyframes spinner-fade9999 {
   0% {
-    background-color: #ffffff;
+    background-color: var(--spinner-color);
   }
 
   100% {

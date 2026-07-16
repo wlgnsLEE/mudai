@@ -48,7 +48,7 @@ export const TimeDurationInput = ({
   };
 
   return (
-    <div className="flex items-center justify-center gap-1 w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-2 py-3 dark:bg-zinc-900 dark:border-zinc-900 shadow-lg focus-within:-translate-y-1 focus-within:shadow-2xl dark:focus-within:border-b-zinc-400 ease-in-out duration-500 transition-all cursor-text">
+    <div className="flex items-center justify-center gap-1 w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-3 dark:bg-zinc-900 dark:border-zinc-900 shadow-sm  dark:focus-within:border-b-zinc-400 ease-in-out duration-500 transition-all cursor-text">
       <input
         type="number"
         value={isEmpty ? "" : h}
@@ -56,7 +56,7 @@ export const TimeDurationInput = ({
         className="w-10 text-center bg-transparent outline-none dark:text-zinc-200 font-bold"
         placeholder="00"
       />
-      <span className="font-bold text-gray-400 dark:text-zinc-600">:</span>
+      <span className="font-bold text-slate-400 dark:text-zinc-600">:</span>
       <input
         type="number"
         value={isEmpty ? "" : m}
@@ -64,7 +64,7 @@ export const TimeDurationInput = ({
         className="w-10 text-center bg-transparent outline-none dark:text-zinc-200 font-bold"
         placeholder="00"
       />
-      <span className="font-bold text-gray-400 dark:text-zinc-600">:</span>
+      <span className="font-bold text-slate-400 dark:text-zinc-600">:</span>
       <input
         type="number"
         value={isEmpty ? "" : s}

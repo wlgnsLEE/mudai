@@ -1,6 +1,7 @@
 import { Image as ImageIcon, Upload, X } from "lucide-react";
 import { CreatePreviewImage } from "./CreatePreviewImage";
 import type { CreateQuestion, UpdateQuestion } from "../types";
+import ButtonLoader from "@/components/button_loader";
 
 type ImageQuestionFieldsProps = {
   question: CreateQuestion;
@@ -30,20 +31,20 @@ export const ImageQuestionFields = ({
     <div className="grid sm:grid-cols-2 gap-6">
       {/* 문제 이미지 영역: 画像 / 一部表示 타입에서 실제 문제 이미지로 사용한다. */}
       <div>
-        <label className="block text-sm font-bold text-gray-700 mb-3 dark:text-zinc-200 flex items-center gap-1">
+        <label className="block text-sm font-medium text-slate-700 mb-3 dark:text-zinc-200 flex items-center gap-1">
           <ImageIcon className="w-4 h-4" />
           画像アップロード
         </label>
 
         {!hasQuestionImage && (
           <label className="block cursor-pointer">
-            <div className="h-42 md:h-64 lg:h-92 group bg-sky-50 border-2 border-sky-200 border-dashed rounded-xl px-6 py-10 hover:bg-sky-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
+            <div className="relative h-42 md:h-64 lg:h-92 group bg-slate-200 rounded-md px-6 py-10 hover:bg-blue-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 ease-in-out duration-500">
               {question.isUploading ? (
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500" />
+                <ButtonLoader size={50} color="#94a3b8" />
               ) : (
                 <div className="text-center">
-                  <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2 dark:text-zinc-400" />
-                  <p className="font-bold text-sky-700 text-sm dark:text-zinc-400">
+                  <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2 dark:text-zinc-400" />
+                  <p className="font-bold text-slate-700 text-sm dark:text-zinc-400">
                     クリックしてアップロード
                   </p>
                 </div>
@@ -62,12 +63,12 @@ export const ImageQuestionFields = ({
 
         <div className="flex items-center justify-center mt-2">
           {hasQuestionImage ? (
-            <div className="relative group w-full h-42 md:h-64 lg:h-92 rounded-xl bg-white dark:bg-zinc-900 shadow-md">
+            <div className="relative group w-full h-42 md:h-64 lg:h-92 rounded-md bg-white dark:bg-zinc-900 shadow-sm">
               <CreatePreviewImage
                 src={question.image_text}
                 alt="preview"
                 sizes="(max-width: 640px) 100vw, 50vw"
-                className="object-cover rounded-xl"
+                className="object-cover rounded-md"
               />
 
               <button
@@ -76,9 +77,9 @@ export const ImageQuestionFields = ({
                   // 문제 이미지를 비우면 다시 업로드 영역이 보인다.
                   onUpdateQuestion(questionIndex, "image_text", "")
                 }
-                className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg transition-all cursor-pointer"
+                className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 stroke-3" />
               </button>
             </div>
           ) : null}
@@ -87,14 +88,14 @@ export const ImageQuestionFields = ({
 
       {/* 정답 이미지 영역: 선택 항목이며, 지정하지 않았을 시 문제 이미지를 그대로 사용한다. */}
       <div className="sm:border-l border-gray-200 dark:border-zinc-700 sm:pl-6">
-        <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-1 dark:text-zinc-200">
-          <ImageIcon className="w-4 h-4 text-gray-700 dark:text-zinc-200" />
+        <label className="block text-sm font-medium text-slate-700 mb-3 flex items-center gap-1 dark:text-zinc-200">
+          <ImageIcon className="w-4 h-4 text-slate-700 dark:text-zinc-200" />
           正解の画像（任意）
         </label>
 
         <div className="flex items-center gap-4 justify-center">
           {hasAnswerImage ? (
-            <div className="relative group w-full h-42 md:h-64 lg:h-92 rounded-xl bg-white dark:bg-zinc-900 shadow-md">
+            <div className="relative group w-full h-42 md:h-64 lg:h-92 rounded-md bg-white dark:bg-zinc-900 shadow-sm">
               {/* <img
                 src={question.answer_image}
                 alt="answer preview"
@@ -104,7 +105,7 @@ export const ImageQuestionFields = ({
                 src={question.answer_image}
                 alt="answer preview"
                 sizes="(max-width: 640px) 100vw, 50vw"
-                className="object-cover rounded-xl"
+                className="object-cover rounded-md"
               />
 
               <button
@@ -113,20 +114,20 @@ export const ImageQuestionFields = ({
                   // 정답 이미지만 제거하고 텍스트 정답은 그대로 유지한다.
                   onUpdateQuestion(questionIndex, "answer_image", "")
                 }
-                className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg transition-all cursor-pointer"
+                className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 stroke-3" />
               </button>
             </div>
           ) : (
             <label className="block cursor-pointer w-full">
-              <div className="h-42 md:h-64 lg:h-92 bg-sky-50 border-2 border-sky-200 border-dashed rounded-xl px-6 py-10 hover:bg-sky-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950 hover:-translate-y-1 hover:shadow-2xl ease-in-out duration-500">
+              <div className="relative h-42 md:h-64 lg:h-92 bg-slate-200 rounded-md px-6 py-10 hover:bg-blue-100 transition-all flex justify-center items-center dark:bg-zinc-900 dark:border-zinc-900 dark:hover:bg-zinc-950  ease-in-out duration-500">
                 {question.isAnswerUploading ? (
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500" />
+                  <ButtonLoader size={50} color="#94a3b8" />
                 ) : (
                   <div className="text-center">
-                    <Upload className="w-8 h-8 text-sky-500 mx-auto mb-2 dark:text-zinc-400" />
-                    <p className="font-bold text-sky-700 text-sm dark:text-zinc-400">
+                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2 dark:text-zinc-400" />
+                    <p className="font-bold text-slate-700 text-sm dark:text-zinc-400">
                       クリックしてアップロード
                     </p>
                   </div>

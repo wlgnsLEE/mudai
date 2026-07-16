@@ -59,7 +59,7 @@ export const QuestionEditModal = ({
           />
 
           <motion.div
-            className={`relative w-full md:h-full bg-white dark:bg-zinc-800 rounded-[1.5rem] shadow-2xl border border-white/20 z-10 flex flex-col 
+            className={`relative w-full bg-white dark:bg-zinc-800 rounded-lg shadow-lg border border-slate-200 z-10 flex flex-col 
               ${
                 quizType === "文字だけ"
                   ? "max-h-[90vh] md:max-h-[68vh] max-w-4xl"
@@ -72,18 +72,19 @@ export const QuestionEditModal = ({
             {/* 상단 타이틀 구역 */}
             <div className="p-6 border-b dark:border-zinc-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="bg-gradient-to-br from-blue-500 to-cyan-500 text-white px-3 py-1 rounded-xl font-black dark:from-zinc-400 dark:to-zinc-700">
-                  Q{questionIndex + 1}
+                <span className="relative overflow-hidden bg-blue-500 text-white px-3 py-1 rounded-lg font-extrabold dark:from-zinc-400 dark:to-zinc-700">
+                  <div className="pointer-events-none absolute inset-0 z-0 -translate-y-1/2 scale-100 rounded-full bg-cyan-200/80 blur-lg" />
+                  <span className="relative z-10">Q{questionIndex + 1}</span>
                 </span>
-                <h3 className="text-xl font-black text-gray-800 dark:text-zinc-200">
+                <h3 className="text-xl font-extrabold text-slate-800 dark:text-zinc-200">
                   問題カードの編集
                 </h3>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-700 transition-all cursor-pointer"
+                className="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-zinc-700 transition-all cursor-pointer"
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5 text-slate-600 stroke-4" />
               </button>
             </div>
 
@@ -130,9 +131,11 @@ export const QuestionEditModal = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="bg-gradient-to-r from-sky-400 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 px-8 py-3.5 rounded-xl font-black shadow-md flex items-center gap-2 cursor-pointer text-sm"
+                className="relative overflow-hidden bg-blue-500 hover:bg-blue-700 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 px-8 py-3.5 rounded-md font-bold shadow-md flex items-center gap-2 cursor-pointer text-sm"
               >
-                <Check className="w-5 h-5" strokeWidth={4} /> 変更を適用
+                <div className="pointer-events-none absolute inset-0 z-0 -translate-y-1/2 scale-100 rounded-full bg-cyan-200/60 blur-lg" />
+                <Check className="w-5 h-5 stroke-3 z-10" />
+                <span className="z-10">変更を適用</span>
               </button>
             </div>
           </motion.div>
