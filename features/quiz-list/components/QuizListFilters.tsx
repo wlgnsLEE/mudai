@@ -127,10 +127,10 @@ export const QuizListFilters = ({
                   onCategoryMenuOpenChange(!isCategoryMenuOpen);
                   onTagMenuOpenChange(false);
                 }}
-                className={`flex h-full items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-8 py-4 cursor-pointer font-bold transition-all whitespace-nowrap ${
+                className={`flex h-full items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-8 py-4 cursor-pointer font-medium transition-all backdrop-blur-xl whitespace-nowrap ${
                   selectedCategory !== "すべて"
                     ? "bg-sky-50 border border-sky-300 text-sky-700 dark:text-zinc-700 dark:border-zinc-200 dark:bg-zinc-200"
-                    : "text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:bg-zinc-900 dark:hover:bg-zinc-950"
+                    : "text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:bg-zinc-900 dark:hover:bg-zinc-950"
                 }`}
                 whileHover={{ scale: 1.0 }}
                 whileTap={{ scale: 0.98 }}
@@ -272,11 +272,11 @@ export const QuizListFilters = ({
             <motion.button
               type="button"
               onClick={onQuickStartClick}
-              className="flex shrink-0 items-center justify-center gap-2  px-13 sm:px-8 py-4 text-xs sm:text-sm font-bold text-white transition-all duration-200 bg-gradient-to-br from-sky-400 to-blue-700 sm:from-slate-900 sm:to-slate-900 hover:bg-gradient-to-br hover:from-sky-400 hover:to-blue-700 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 cursor-pointer"
+              className="flex shrink-0 items-center justify-center gap-2  px-13 sm:px-8 py-4 text-xs sm:text-sm font-medium text-white transition-all duration-200 bg-gradient-to-br from-sky-400 to-blue-700 sm:from-slate-900 sm:to-slate-900 hover:bg-gradient-to-br hover:from-sky-400 hover:to-blue-700 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 cursor-pointer"
               whileHover={{ scale: 1.0 }}
               whileTap={{ scale: 0.98 }}
             >
-              <Zap className="h-4 w-4 sm:h-5 sm:w-5 fill-current" />
+              <Zap className="h-4 w-4 sm:h-5 sm:w-5 fill-current stroke-1" />
               <span className="hidden sm:inline">クイックスタート</span>
             </motion.button>
           </div>

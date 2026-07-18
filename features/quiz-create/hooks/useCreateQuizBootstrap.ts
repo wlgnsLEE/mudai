@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { RefObject } from "react";
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { supabase } from "@/lib/supabase";
@@ -45,6 +45,8 @@ export const useCreateQuizBootstrap = ({
   setIsPublic,
   setQuestions,
 }: UseCreateQuizBootstrapParams) => {
+  const [isEditQuizLoading, setIsEditQuizLoading] = useState(Boolean(editId));
+
   // create 페이지 진입 시 모바일 접근, 로그인 상태, 작성자 nickname을 확인한다.
   useEffect(() => {
     const checkAccess = async () => {
@@ -122,13 +124,21 @@ export const useCreateQuizBootstrap = ({
 
   // editId가 있는 경우 기존 퀴즈 데이터를 불러와 수정 화면 상태에 채운다.
   useEffect(() => {
-    if (!editId) return;
+    if (!editId) {
+      setIsEditQuizLoading(false);
+      return;
+    }
+
+    let isCancelled = false;
+    setIsEditQuizLoading(true);
 
     const fetchQuizData = async () => {
       try {
         const {
           data: { session },
         } = await supabase.auth.getSession();
+
+        if (isCancelled) return;
 
         if (!session) {
           showAlert(
@@ -146,7 +156,11 @@ export const useCreateQuizBootstrap = ({
         // 수정용 API는 공개 여부와 관계없이 작성자 본인만 접근할 수 있다.
         const result = await getQuizForEdit(editId, session.access_token);
 
-        if (result.status !== "success") return;
+        if (isCancelled) return;
+
+        if (result.status !== "success") {
+          throw new Error("Failed to load quiz data");
+        }
 
         const { quiz, questions: questionData } = result;
 
@@ -185,7 +199,10 @@ export const useCreateQuizBootstrap = ({
             youtube_url: question.youtube_url ?? "",
           })),
         );
+        setIsEditQuizLoading(false);
       } catch (error) {
+        if (isCancelled) return;
+
         console.error("データ読み込みエラー:", error);
 
         if (error instanceof ApiError && error.status === 403) {
@@ -227,6 +244,10 @@ export const useCreateQuizBootstrap = ({
     };
 
     fetchQuizData();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [
     editId,
     router,
@@ -240,4 +261,6 @@ export const useCreateQuizBootstrap = ({
     setTitle,
     setType,
   ]);
+
+  return { isEditQuizLoading };
 };

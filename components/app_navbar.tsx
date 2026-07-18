@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { BookOpen, LogIn, LogOut, PlusCircle } from "lucide-react";
+import { BookOpen, LogIn, LogOut, Plus, PlusCircle } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
@@ -31,7 +31,7 @@ const navItems = [
   {
     href: "/create",
     label: "クイズ作成",
-    icon: PlusCircle,
+    icon: Plus,
   },
   {
     href: "/my-quizzes",
@@ -178,10 +178,10 @@ export function AppNavbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`group flex items-center overflow-hidden sm:gap-2 px-2 py-4 h-full font-bold transition-all border-l ${
+                    className={`group flex items-center overflow-hidden sm:gap-2 px-2 py-4 h-full font-medium transition-all border-l ${
                       isActive
                         ? "text-xs sm:text-sm text-slate-700 dark:text-zinc-900 dark:shadow-none"
-                        : "text-xs sm:text-sm text-slate-500 hover:bg-slate-100 dark:text-zinc-300"
+                        : "text-xs sm:text-sm text-slate-600 hover:bg-slate-100 dark:text-zinc-300"
                     }`}
                   >
                     <Icon className="hidden sm:inline w-4 h-4 ease-in-out transition-transform duration-500  group-hover:translate-x-[3.0em] group-hover:scale-140" />
@@ -200,10 +200,10 @@ export function AppNavbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="group flex relative items-center overflow-hidden w-full items-center sm:gap-1 px-2 py-4 text-xs sm:text-sm font-bold text-red-500 border-l h-full transition cursor-pointer"
+                  className="group flex relative items-center overflow-hidden w-full items-center sm:gap-1 px-2 py-4 text-xs sm:text-sm font-medium text-red-500 border-l h-full transition cursor-pointer"
                 >
                   <span className="absolute inset-x-0 top-0 h-0 bg-red-500 transition-all duration-300 ease-in-out group-hover:h-full" />
-                  <LogOut className="h-4 w-4 ease-in-out transition-transform duration-500 group-hover:translate-x-[3.0em] group-hover:text-white group-hover:scale-140 group-hover:stroke-3" />
+                  <LogOut className="h-4 w-4 ease-in-out transition-transform duration-500 group-hover:translate-x-[3.0em] group-hover:text-white group-hover:scale-140 group-hover:stroke-2" />
                   <span className="ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
                     ログアウト
                   </span>
@@ -211,7 +211,7 @@ export function AppNavbar() {
               ) : (
                 <Link
                   href="/login"
-                  className="group flex relative items-center overflow-hidden items-center bg-slate-900 px-4 py-2.5 sm:gap-1 text-xs sm:text-sm font-bold text-white border-l h-full transition dark:text-zinc-200 dark:ring-zinc-700"
+                  className="group flex relative items-center overflow-hidden items-center bg-slate-900 px-4 py-2.5 sm:gap-1 text-xs sm:text-sm font-medium text-white border-l h-full transition dark:text-zinc-200 dark:ring-zinc-700"
                 >
                   <span className="absolute inset-x-0 top-0 h-0 bg-white transition-all duration-300 ease-in-out group-hover:h-full" />
                   <LogIn className="h-4 w-4 ease-in-out transition-transform duration-500 group-hover:translate-x-[2.5em] group-hover:text-slate-700 group-hover:scale-140 group-hover:stroke-2" />

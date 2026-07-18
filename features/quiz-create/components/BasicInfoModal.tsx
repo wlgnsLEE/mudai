@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { CreatePreviewImage } from "./CreatePreviewImage";
+import { BasicInfoModalSkeleton } from "./BasicInfoModalSkeleton";
 import type { QuizType } from "@/types/api";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -18,6 +19,8 @@ import {
 
 type BasicInfoModalProps = {
   isOpen: boolean;
+  isEditMode: boolean;
+  isLoading: boolean;
 
   title: string;
   description: string;
@@ -71,6 +74,8 @@ const TYPE_OPTIONS = [
 
 export const BasicInfoModal = ({
   isOpen,
+  isEditMode,
+  isLoading,
   title,
   description,
   thumbnailPreview,
@@ -105,18 +110,30 @@ export const BasicInfoModal = ({
 
           <motion.div
             className="relative w-full max-w-5xl lg:min-h-170 bg-white dark:bg-zinc-800 rounded-lg shadow-lg overflow-hidden border border-slate-200"
+            role="dialog"
+            aria-modal="true"
+            aria-busy={isLoading}
+            aria-labelledby="basic-info-modal-title"
             initial={{ scale: 0.9, y: 20, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.9, y: 20, opacity: 0 }}
           >
+            {isLoading ? (
+              <BasicInfoModalSkeleton />
+            ) : (
             <div className="space-y-4">
               <div className="flex items-center gap-3 p-4 pb-2 sm:p-6 sm:pb-3 border-b dark:border-zinc-700">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-zinc-200">
-                    基本情報設定
+                  <h2
+                    id="basic-info-modal-title"
+                    className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-zinc-200"
+                  >
+                    {isEditMode ? "基本情報を編集" : "基本情報設定"}
                   </h2>
                   <p className="text-sm text-slate-500 dark:text-zinc-400">
-                    クイズの基本情報を入力してください
+                    {isEditMode
+                      ? "クイズの基本情報を確認・変更してください"
+                      : "クイズの基本情報を入力してください"}
                   </p>
                 </div>
               </div>
@@ -394,14 +411,17 @@ export const BasicInfoModal = ({
                 >
                   <div className="pointer-events-none absolute inset-0 z-0 -translate-y-1/2 scale-100 rounded-full bg-cyan-200/60 blur-lg" />
                   <span className="z-10">
-                    {isPolicyAccepted
-                      ? "問題を作成する"
-                      : "確認事項に同意してください"}
+                    {!isPolicyAccepted
+                      ? "確認事項に同意してください"
+                      : isEditMode
+                        ? "変更を適用する"
+                        : "問題を作成する"}
                   </span>
                   <ArrowRight className="w-5 h-5 z-10 stroke-3" />
                 </button>
               </div>
             </div>
+            )}
           </motion.div>
         </div>
       )}

@@ -101,7 +101,7 @@ function CreateQuizContent() {
     showAlert,
   });
 
-  useCreateQuizBootstrap({
+  const { isEditQuizLoading } = useCreateQuizBootstrap({
     editId,
     router,
     closeAlert,
@@ -248,6 +248,8 @@ function CreateQuizContent() {
       {/* 기본 정보 모달: 제목/설명/썸네일/타입/공개설정/태그 입력을 담당 */}
       <BasicInfoModal
         isOpen={isSettingsOpen}
+        isEditMode={Boolean(editId)}
+        isLoading={Boolean(editId) && isEditQuizLoading}
         title={title}
         description={description}
         thumbnailPreview={thumbnailPreview}
