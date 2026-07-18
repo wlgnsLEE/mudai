@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, Suspense, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CustomAlert } from "@/components/custom_alert";
 import type { CleanupFile, QuizType } from "@/types/api";
@@ -14,6 +15,7 @@ import { useQuizTags } from "@/features/quiz-create/hooks/useQuizTags";
 import { useCreateQuestions } from "@/features/quiz-create/hooks/useCreateQuestions";
 import { useQuizSubmit } from "@/features/quiz-create/hooks/useQuizSubmit";
 import { usePendingUploadCleanup } from "@/features/quiz-create/hooks/usePendingUploadCleanup";
+import { useImagePieceEditor } from "@/features/quiz-create/hooks/useImagePieceEditor";
 
 // 페이지 컴포넌트들
 import { CreateHeader } from "@/features/quiz-create/components/CreateHeader";
@@ -23,6 +25,11 @@ import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCard
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
 import { AppNavbar } from "@/components/app_navbar";
 import { GridHoles } from "@/components/grid_cell_render";
+
+const ImagePieceEditorModal = dynamic(
+  () => import("@/features/quiz-create/components/ImagePieceEditorModal"),
+  { ssr: false },
+);
 
 function CreateQuizContent() {
   const router = useRouter();
@@ -147,12 +154,67 @@ function CreateQuizContent() {
   );
 
   // 이미지 업로드 로직
-  const { handleImageUpload, handleAnswerImageUpload } = useQuizImageUpload({
+  const { uploadQuestionImage, uploadAnswerImage } = useQuizImageUpload({
     userId,
     pendingUploads,
     updateQuestion,
     showAlert,
   });
+
+  const { session: imageEditorSession, openEditor, closeEditor } =
+    useImagePieceEditor();
+
+  const handleQuestionImageSelect = useCallback(
+    (index: number, file: File) => {
+      if (!file.type.startsWith("image/")) {
+        showAlert(
+          "画像を確認してください",
+          "画像ファイルを選択してください。",
+          "error",
+        );
+        return;
+      }
+
+      if (type === "一部表示") {
+        openEditor(index, file);
+        return;
+      }
+
+      void uploadQuestionImage(index, file);
+    },
+    [openEditor, showAlert, type, uploadQuestionImage],
+  );
+
+  const handleAnswerImageSelect = useCallback(
+    (index: number, file: File) => {
+      if (!file.type.startsWith("image/")) {
+        showAlert(
+          "画像を確認してください",
+          "画像ファイルを選択してください。",
+          "error",
+        );
+        return;
+      }
+
+      void uploadAnswerImage(index, file);
+    },
+    [showAlert, uploadAnswerImage],
+  );
+
+  const handleApplyEditedImage = useCallback(
+    async (file: File) => {
+      if (!imageEditorSession) return false;
+
+      const didUpload = await uploadQuestionImage(
+        imageEditorSession.questionIndex,
+        file,
+      );
+
+      if (didUpload) closeEditor();
+      return didUpload;
+    },
+    [closeEditor, imageEditorSession, uploadQuestionImage],
+  );
 
   const { buildThumbnailUrl } = useQuizThumbnailBuilder({
     userId,
@@ -239,10 +301,16 @@ function CreateQuizContent() {
         previewPlayer={previewPlayer}
         onClose={closeQuestionEditor}
         onUpdateQuestion={updateQuestion}
-        onImageUpload={handleImageUpload}
-        onAnswerImageUpload={handleAnswerImageUpload}
+        onImageUpload={handleQuestionImageSelect}
+        onAnswerImageUpload={handleAnswerImageSelect}
         onPreviewPlayerReady={setPreviewPlayer}
         onVideoDurationChange={setVideoDuration}
+      />
+
+      <ImagePieceEditorModal
+        session={imageEditorSession}
+        onCancel={closeEditor}
+        onApply={handleApplyEditedImage}
       />
 
       {/* 기본 정보 모달: 제목/설명/썸네일/타입/공개설정/태그 입력을 담당 */}

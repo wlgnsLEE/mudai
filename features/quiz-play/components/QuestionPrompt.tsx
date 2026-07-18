@@ -1,5 +1,6 @@
 import YouTube from "react-youtube";
 import Image from "next/image";
+import { useState, type SyntheticEvent } from "react";
 import { motion } from "motion/react";
 import {
   Music,
@@ -47,6 +48,31 @@ export const QuestionPrompt = ({
   const shouldShowAnswerImage =
     feedback !== "" && Boolean(question.answer_image);
   const hasImageQuestion = question.image_text.startsWith("http");
+  const displayedImageUrl = shouldShowAnswerImage
+    ? question.answer_image
+    : hasImageQuestion
+      ? question.image_text
+      : null;
+  const [loadedImageRatio, setLoadedImageRatio] = useState<{
+    url: string;
+    ratio: number;
+  } | null>(null);
+  const imageAspectRatio =
+    loadedImageRatio?.url === displayedImageUrl
+      ? loadedImageRatio.ratio
+      : 20 / 9;
+
+  const handleImageLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    if (!displayedImageUrl) return;
+
+    const { naturalWidth, naturalHeight } = event.currentTarget;
+    if (naturalWidth === 0 || naturalHeight === 0) return;
+
+    setLoadedImageRatio({
+      url: displayedImageUrl,
+      ratio: naturalWidth / naturalHeight,
+    });
+  };
 
   return (
     <div className="mb-6">
@@ -155,7 +181,12 @@ export const QuestionPrompt = ({
       ) : shouldShowAnswerImage ? (
         <motion.div
           key="answer-image"
-          className="w-full h-72 relative rounded-md overflow-hidden bg-slate-50 dark:bg-zinc-900"
+          className="relative min-h-72 w-full overflow-hidden rounded-md bg-slate-50 dark:bg-zinc-900"
+          style={{
+            aspectRatio: imageAspectRatio,
+            maxHeight: "min(65dvh, 640px)",
+          }}
+          layout
           initial={{ opacity: 0, rotateY: 90 }}
           animate={{ opacity: 1, rotateY: 0 }}
           transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
@@ -176,15 +207,22 @@ export const QuestionPrompt = ({
               src={question.answer_image}
               alt="正解画像"
               fill
-              sizes="(max-width: 768px) 100vw, 672px"
+              quality={95}
+              sizes="(max-width: 768px) calc(100vw - 64px), 640px"
               className="object-contain"
+              onLoad={handleImageLoad}
             />
           )}
         </motion.div>
       ) : hasImageQuestion ? (
         <motion.div
           key="question-image"
-          className="w-full h-72 relative rounded-md overflow-hidden shadow-md bg-slate-100 dark:bg-zinc-900"
+          className="relative min-h-72 w-full overflow-hidden rounded-md bg-slate-100 shadow-md dark:bg-zinc-900"
+          style={{
+            aspectRatio: imageAspectRatio,
+            maxHeight: "min(65dvh, 640px)",
+          }}
+          layout
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, rotateY: -90 }}
@@ -194,8 +232,10 @@ export const QuestionPrompt = ({
             src={question.image_text}
             alt="問題画像"
             fill
-            sizes="(max-width: 768px) 100vw, 672px"
+            quality={95}
+            sizes="(max-width: 768px) calc(100vw - 64px), 640px"
             className="object-contain"
+            onLoad={handleImageLoad}
           />
         </motion.div>
       ) : (

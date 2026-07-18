@@ -9,22 +9,23 @@ import type {
   UpdateQuestion,
   YoutubePreviewPlayer,
 } from "../types";
+import type { QuizType } from "@/types/api";
 
 type QuestionEditModalProps = {
   question: CreateQuestion | null;
   questionIndex: number | null;
-  quizType: string;
+  quizType: QuizType;
   videoDuration: number;
   previewPlayer: YoutubePreviewPlayer | null;
   onClose: () => void;
   onUpdateQuestion: UpdateQuestion;
   onImageUpload: (
     index: number,
-    e: React.ChangeEvent<HTMLInputElement>,
+    file: File,
   ) => void;
   onAnswerImageUpload: (
     index: number,
-    e: React.ChangeEvent<HTMLInputElement>,
+    file: File,
   ) => void;
   onPreviewPlayerReady: (player: YoutubePreviewPlayer) => void;
   onVideoDurationChange: (duration: number) => void;

@@ -35,7 +35,7 @@ export const useQuizImageUpload = ({
 
       const { error: uploadError } = await supabase.storage
         .from("quiz-images")
-        .upload(fileName, file);
+        .upload(fileName, file, { contentType: file.type });
 
       if (uploadError) throw uploadError;
 
@@ -54,18 +54,15 @@ export const useQuizImageUpload = ({
     [userId, pendingUploads],
   );
 
-  const handleImageUpload = useCallback(
-    async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
+  const uploadQuestionImage = useCallback(
+    async (index: number, file: File) => {
       if (!userId) {
         showAlert(
           "ログインが必要",
           "画像をアップロードするにはログインが必要です。",
           "error",
         );
-        return;
+        return false;
       }
 
       updateQuestion(index, "isUploading", true);
@@ -78,6 +75,7 @@ export const useQuizImageUpload = ({
 
         // 문제 이미지는 image_text 필드에 public URL로 저장한다.
         updateQuestion(index, "image_text", publicUrl);
+        return true;
       } catch (error) {
         console.error("question image upload error:", error);
         showAlert(
@@ -85,6 +83,7 @@ export const useQuizImageUpload = ({
           "画像のアップロード中にエラーが発生しました。",
           "error",
         );
+        return false;
       } finally {
         updateQuestion(index, "isUploading", false);
       }
@@ -92,18 +91,15 @@ export const useQuizImageUpload = ({
     [showAlert, updateQuestion, uploadQuizImage, userId],
   );
 
-  const handleAnswerImageUpload = useCallback(
-    async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
+  const uploadAnswerImage = useCallback(
+    async (index: number, file: File) => {
       if (!userId) {
         showAlert(
           "ログインが必要",
           "画像をアップロードするにはログインが必要です。",
           "error",
         );
-        return;
+        return false;
       }
 
       updateQuestion(index, "isAnswerUploading", true);
@@ -116,6 +112,7 @@ export const useQuizImageUpload = ({
 
         // 정답 이미지는 선택 항목이므로 answer_image에만 반영한다.
         updateQuestion(index, "answer_image", publicUrl);
+        return true;
       } catch (error) {
         console.error("answer image upload error:", error);
         showAlert(
@@ -123,6 +120,7 @@ export const useQuizImageUpload = ({
           "正解画像のアップロード中にエラーが発生しました。",
           "error",
         );
+        return false;
       } finally {
         updateQuestion(index, "isAnswerUploading", false);
       }
@@ -131,7 +129,7 @@ export const useQuizImageUpload = ({
   );
 
   return {
-    handleImageUpload,
-    handleAnswerImageUpload,
+    uploadQuestionImage,
+    uploadAnswerImage,
   };
 };

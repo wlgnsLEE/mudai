@@ -9,11 +9,11 @@ type ImageQuestionFieldsProps = {
   onUpdateQuestion: UpdateQuestion;
   onImageUpload: (
     index: number,
-    e: React.ChangeEvent<HTMLInputElement>,
+    file: File,
   ) => void;
   onAnswerImageUpload: (
     index: number,
-    e: React.ChangeEvent<HTMLInputElement>,
+    file: File,
   ) => void;
 };
 
@@ -54,7 +54,12 @@ export const ImageQuestionFields = ({
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => onImageUpload(questionIndex, e)}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+
+                if (file) onImageUpload(questionIndex, file);
+                event.currentTarget.value = "";
+              }}
               disabled={question.isUploading}
               className="hidden"
             />
@@ -137,7 +142,12 @@ export const ImageQuestionFields = ({
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => onAnswerImageUpload(questionIndex, e)}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+
+                  if (file) onAnswerImageUpload(questionIndex, file);
+                  event.currentTarget.value = "";
+                }}
                 disabled={question.isAnswerUploading}
                 className="hidden"
               />
