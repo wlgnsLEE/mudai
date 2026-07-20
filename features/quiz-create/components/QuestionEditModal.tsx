@@ -27,6 +27,7 @@ type QuestionEditModalProps = {
     index: number,
     file: File,
   ) => void;
+  onEditQuestionImage: (index: number, imageUrl: string) => Promise<void>;
   onPreviewPlayerReady: (player: YoutubePreviewPlayer) => void;
   onVideoDurationChange: (duration: number) => void;
 };
@@ -41,6 +42,7 @@ export const QuestionEditModal = ({
   onUpdateQuestion,
   onImageUpload,
   onAnswerImageUpload,
+  onEditQuestionImage,
   onPreviewPlayerReady,
   onVideoDurationChange,
 }: QuestionEditModalProps) => {
@@ -117,6 +119,8 @@ export const QuestionEditModal = ({
                   onUpdateQuestion={onUpdateQuestion}
                   onImageUpload={onImageUpload}
                   onAnswerImageUpload={onAnswerImageUpload}
+                  canEditQuestionImage={quizType === "一部表示"}
+                  onEditQuestionImage={onEditQuestionImage}
                 />
               )}
 

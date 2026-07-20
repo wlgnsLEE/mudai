@@ -13,11 +13,12 @@ import type Konva from "konva";
 import {
   Image as KonvaImage,
   Layer,
+  Line,
   Rect,
   Stage,
   Transformer,
 } from "react-konva";
-import { RotateCcw, Trash2, Undo2 } from "lucide-react";
+import { Grid3X3, RotateCcw, Trash2, Undo2 } from "lucide-react";
 
 type Point = { x: number; y: number };
 
@@ -42,29 +43,48 @@ type ImagePieceEditorCanvasProps = {
 };
 
 const MAX_WORKSPACE_EDGE = 1600;
-const RESULT_WORKSPACE_WIDTH = 1600;
-const RESULT_WORKSPACE_HEIGHT = 720;
-const EXPORT_WIDTH = 2560;
 const MAX_DISPLAY_HEIGHT = 440;
 const MIN_PIECE_SIZE = 12;
+const GRID_COLUMNS = 8;
+const GRID_ROWS = 4;
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.min(Math.max(value, min), max);
 };
 
-const exportStageToBlob = (stage: Konva.Stage, pixelRatio: number) => {
+const exportStageToBlob = (
+  stage: Konva.Stage,
+  targetWidth: number,
+  targetHeight: number,
+) => {
   return new Promise<Blob>((resolve, reject) => {
-    stage.toBlob({
-      pixelRatio,
-      callback: (blob) => {
-        if (blob) {
-          resolve(blob);
-          return;
-        }
+    const pixelRatio = Math.max(
+      targetWidth / stage.width(),
+      targetHeight / stage.height(),
+    );
+    const renderedCanvas = stage.toCanvas({ pixelRatio });
+    const outputCanvas = document.createElement("canvas");
+    const context = outputCanvas.getContext("2d");
 
-        reject(new Error("編集結果を作成できませんでした。"));
-      },
-    });
+    if (!context) {
+      reject(new Error("編集結果を作成できませんでした。"));
+      return;
+    }
+
+    outputCanvas.width = targetWidth;
+    outputCanvas.height = targetHeight;
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(renderedCanvas, 0, 0, targetWidth, targetHeight);
+
+    outputCanvas.toBlob((blob) => {
+      if (blob) {
+        resolve(blob);
+        return;
+      }
+
+      reject(new Error("編集結果を作成できませんでした。"));
+    }, "image/png");
   });
 };
 
@@ -74,6 +94,7 @@ export const ImagePieceEditorCanvas = forwardRef<
 >(({ sourceUrl }, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const resultStageRef = useRef<Konva.Stage>(null);
+  const resultGuideLayerRef = useRef<Konva.Layer>(null);
   const resultSelectionLayerRef = useRef<Konva.Layer>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const pieceNodeRefs = useRef(new Map<string, Konva.Image>());
@@ -85,6 +106,7 @@ export const ImagePieceEditorCanvas = forwardRef<
   const [selectedPieceId, setSelectedPieceId] = useState<string | null>(null);
   const [selectionStart, setSelectionStart] = useState<Point | null>(null);
   const [selectionEnd, setSelectionEnd] = useState<Point | null>(null);
+  const [isGridVisible, setIsGridVisible] = useState(true);
 
   useEffect(() => {
     const image = new window.Image();
@@ -149,22 +171,7 @@ export const ImagePieceEditorCanvas = forwardRef<
   }, [panelWidth, sourceWorkspaceSize]);
 
   const displayPanelHeight = Math.max(288, sourceDisplaySize.height + 18);
-
-  const resultDisplaySize = useMemo(() => {
-    const availableWidth = Math.min(
-      panelWidth,
-      (MAX_DISPLAY_HEIGHT * RESULT_WORKSPACE_WIDTH) / RESULT_WORKSPACE_HEIGHT,
-      RESULT_WORKSPACE_WIDTH,
-    );
-    const width = Math.max(20, Math.floor(availableWidth / 20) * 20);
-    const height = (width * RESULT_WORKSPACE_HEIGHT) / RESULT_WORKSPACE_WIDTH;
-
-    return {
-      width,
-      height,
-      scale: width / RESULT_WORKSPACE_WIDTH,
-    };
-  }, [panelWidth]);
+  const resultDisplaySize = sourceDisplaySize;
 
   const getWorkspacePoint = useCallback(
     (stage: Konva.Stage): Point | null => {
@@ -221,16 +228,6 @@ export const ImagePieceEditorCanvas = forwardRef<
 
     if (sourceWidth < MIN_PIECE_SIZE || sourceHeight < MIN_PIECE_SIZE) return;
 
-    const resultFitScale = Math.min(
-      RESULT_WORKSPACE_WIDTH / sourceWorkspaceSize.width,
-      RESULT_WORKSPACE_HEIGHT / sourceWorkspaceSize.height,
-    );
-    const resultOffsetX =
-      (RESULT_WORKSPACE_WIDTH - sourceWorkspaceSize.width * resultFitScale) / 2;
-    const resultOffsetY =
-      (RESULT_WORKSPACE_HEIGHT - sourceWorkspaceSize.height * resultFitScale) /
-      2;
-
     const id = `piece-${pieceSequenceRef.current++}`;
     const piece: ImagePiece = {
       id,
@@ -238,15 +235,15 @@ export const ImagePieceEditorCanvas = forwardRef<
       sourceY,
       sourceWidth,
       sourceHeight,
-      x: resultOffsetX + sourceX * resultFitScale,
-      y: resultOffsetY + sourceY * resultFitScale,
-      width: sourceWidth * resultFitScale,
-      height: sourceHeight * resultFitScale,
+      x: sourceX,
+      y: sourceY,
+      width: sourceWidth,
+      height: sourceHeight,
     };
 
     setPieces((current) => [...current, piece]);
     setSelectedPieceId(id);
-  }, [selectionEnd, selectionStart, sourceWorkspaceSize]);
+  }, [selectionEnd, selectionStart]);
 
   const selectionRect = useMemo(() => {
     if (!selectionStart || !selectionEnd) return null;
@@ -321,12 +318,12 @@ export const ImagePieceEditorCanvas = forwardRef<
                 x: clamp(
                   piece.x + offset.x,
                   0,
-                  RESULT_WORKSPACE_WIDTH - piece.width,
+                  sourceWorkspaceSize.width - piece.width,
                 ),
                 y: clamp(
                   piece.y + offset.y,
                   0,
-                  RESULT_WORKSPACE_HEIGHT - piece.height,
+                  sourceWorkspaceSize.height - piece.height,
                 ),
               }
             : piece,
@@ -336,7 +333,7 @@ export const ImagePieceEditorCanvas = forwardRef<
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [removeSelectedPiece, selectedPieceId]);
+  }, [removeSelectedPiece, selectedPieceId, sourceWorkspaceSize]);
 
   useImperativeHandle(
     ref,
@@ -347,27 +344,33 @@ export const ImagePieceEditorCanvas = forwardRef<
         }
 
         const stage = resultStageRef.current;
-        if (!stage) {
+        if (!stage || !sourceImage) {
           throw new Error("編集結果を作成できませんでした。");
         }
 
+        resultGuideLayerRef.current?.hide();
         resultSelectionLayerRef.current?.hide();
 
         try {
           const blob = await exportStageToBlob(
             stage,
-            EXPORT_WIDTH / resultDisplaySize.width,
+            sourceImage.naturalWidth,
+            sourceImage.naturalHeight,
           );
 
           return new File([blob], `partial-question-${Date.now()}.png`, {
             type: "image/png",
           });
         } finally {
+          if (isGridVisible) {
+            resultGuideLayerRef.current?.show();
+          }
+
           resultSelectionLayerRef.current?.show();
         }
       },
     }),
-    [pieces.length, resultDisplaySize.width],
+    [isGridVisible, pieces.length, sourceImage],
   );
 
   if (!sourceImage || containerWidth === 0) {
@@ -452,6 +455,20 @@ export const ImagePieceEditorCanvas = forwardRef<
           <div className="flex gap-2">
             <button
               type="button"
+              onClick={() => setIsGridVisible((current) => !current)}
+              aria-label="配置グリッドを切り替える"
+              aria-pressed={isGridVisible}
+              title={isGridVisible ? "グリッドを非表示" : "グリッドを表示"}
+              className={`flex size-11 cursor-pointer items-center justify-center rounded-md border transition-colors ${
+                isGridVisible
+                  ? "border-blue-300 bg-blue-50 text-blue-600 dark:border-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
+                  : "border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              }`}
+            >
+              <Grid3X3 className="size-4" />
+            </button>
+            <button
+              type="button"
               onClick={undoLastPiece}
               disabled={pieces.length === 0}
               aria-label="最後のピースを取り消す"
@@ -484,7 +501,7 @@ export const ImagePieceEditorCanvas = forwardRef<
         </div>
 
         <div
-          className="flex items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-100 p-2 dark:border-zinc-700 dark:bg-zinc-900"
+          className="flex items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50 p-2 dark:border-zinc-700 dark:bg-zinc-900"
           style={{ height: displayPanelHeight }}
         >
           <Stage
@@ -492,8 +509,10 @@ export const ImagePieceEditorCanvas = forwardRef<
             width={resultDisplaySize.width}
             height={resultDisplaySize.height}
             onMouseDown={(event) => {
-              if (event.target === event.target.getStage())
+              if (event.target === event.target.getStage()) {
                 setSelectedPieceId(null);
+                event.target.getStage()!.container().style.cursor = "default";
+              }
             }}
             style={{ touchAction: "none" }}
           >
@@ -501,7 +520,7 @@ export const ImagePieceEditorCanvas = forwardRef<
               <Rect
                 width={resultDisplaySize.width}
                 height={resultDisplaySize.height}
-                fill="#f8fafc"
+                fill="#ffffff"
                 listening={false}
               />
               {pieces.map((piece) => {
@@ -532,6 +551,20 @@ export const ImagePieceEditorCanvas = forwardRef<
                     draggable
                     onClick={() => setSelectedPieceId(piece.id)}
                     onTap={() => setSelectedPieceId(piece.id)}
+                    onMouseEnter={(event) => {
+                      const stage = event.target.getStage();
+                      if (stage) stage.container().style.cursor = "grab";
+                    }}
+                    onMouseLeave={(event) => {
+                      if (event.target.isDragging()) return;
+
+                      const stage = event.target.getStage();
+                      if (stage) stage.container().style.cursor = "default";
+                    }}
+                    onDragStart={(event) => {
+                      const stage = event.target.getStage();
+                      if (stage) stage.container().style.cursor = "grabbing";
+                    }}
                     dragBoundFunc={(position) => ({
                       x: clamp(
                         position.x,
@@ -547,6 +580,9 @@ export const ImagePieceEditorCanvas = forwardRef<
                       ),
                     })}
                     onDragEnd={(event) => {
+                      const stage = event.target.getStage();
+                      if (stage) stage.container().style.cursor = "grab";
+
                       const x = event.target.x() / resultDisplaySize.scale;
                       const y = event.target.y() / resultDisplaySize.scale;
 
@@ -568,8 +604,8 @@ export const ImagePieceEditorCanvas = forwardRef<
                         resultDisplaySize.scale;
                       const fitScale = Math.min(
                         1,
-                        RESULT_WORKSPACE_WIDTH / transformedWidth,
-                        RESULT_WORKSPACE_HEIGHT / transformedHeight,
+                        sourceWorkspaceSize.width / transformedWidth,
+                        sourceWorkspaceSize.height / transformedHeight,
                       );
                       const width = transformedWidth * fitScale;
                       const height = transformedHeight * fitScale;
@@ -580,12 +616,12 @@ export const ImagePieceEditorCanvas = forwardRef<
                       const x = clamp(
                         node.x() / resultDisplaySize.scale,
                         0,
-                        RESULT_WORKSPACE_WIDTH - width,
+                        sourceWorkspaceSize.width - width,
                       );
                       const y = clamp(
                         node.y() / resultDisplaySize.scale,
                         0,
-                        RESULT_WORKSPACE_HEIGHT - height,
+                        sourceWorkspaceSize.height - height,
                       );
 
                       setPieces((current) =>
@@ -596,6 +632,48 @@ export const ImagePieceEditorCanvas = forwardRef<
                         ),
                       );
                     }}
+                  />
+                );
+              })}
+            </Layer>
+
+            <Layer
+              ref={resultGuideLayerRef}
+              visible={isGridVisible}
+              listening={false}
+            >
+              {Array.from({ length: GRID_COLUMNS - 1 }, (_, index) => {
+                const x =
+                  (resultDisplaySize.width / GRID_COLUMNS) * (index + 1);
+
+                return (
+                  <Line
+                    key={`vertical-${index}`}
+                    points={[x, 0, x, resultDisplaySize.height]}
+                    stroke="#64748b"
+                    strokeWidth={1}
+                    opacity={0.45}
+                    dash={[4, 6]}
+                    listening={false}
+                    perfectDrawEnabled={false}
+                  />
+                );
+              })}
+
+              {Array.from({ length: GRID_ROWS - 1 }, (_, index) => {
+                const y =
+                  (resultDisplaySize.height / GRID_ROWS) * (index + 1);
+
+                return (
+                  <Line
+                    key={`horizontal-${index}`}
+                    points={[0, y, resultDisplaySize.width, y]}
+                    stroke="#64748b"
+                    strokeWidth={1}
+                    opacity={0.45}
+                    dash={[4, 6]}
+                    listening={false}
+                    perfectDrawEnabled={false}
                   />
                 );
               })}

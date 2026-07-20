@@ -1,4 +1,5 @@
-import { Image as ImageIcon, Upload, X } from "lucide-react";
+import { useState } from "react";
+import { Crop, Image as ImageIcon, Upload, X } from "lucide-react";
 import { CreatePreviewImage } from "./CreatePreviewImage";
 import type { CreateQuestion, UpdateQuestion } from "../types";
 import ButtonLoader from "@/components/button_loader";
@@ -15,6 +16,8 @@ type ImageQuestionFieldsProps = {
     index: number,
     file: File,
   ) => void;
+  canEditQuestionImage: boolean;
+  onEditQuestionImage: (index: number, imageUrl: string) => Promise<void>;
 };
 
 export const ImageQuestionFields = ({
@@ -23,9 +26,24 @@ export const ImageQuestionFields = ({
   onUpdateQuestion,
   onImageUpload,
   onAnswerImageUpload,
+  canEditQuestionImage,
+  onEditQuestionImage,
 }: ImageQuestionFieldsProps) => {
+  const [isOpeningEditor, setIsOpeningEditor] = useState(false);
   const hasQuestionImage = question.image_text.startsWith("http");
   const hasAnswerImage = Boolean(question.answer_image);
+
+  const handleEditQuestionImage = async () => {
+    if (isOpeningEditor) return;
+
+    setIsOpeningEditor(true);
+
+    try {
+      await onEditQuestionImage(questionIndex, question.image_text);
+    } finally {
+      setIsOpeningEditor(false);
+    }
+  };
 
   return (
     <div className="grid sm:grid-cols-2 gap-6">
@@ -76,16 +94,38 @@ export const ImageQuestionFields = ({
                 className="object-cover rounded-md"
               />
 
-              <button
-                type="button"
-                onClick={() =>
-                  // 문제 이미지를 비우면 다시 업로드 영역이 보인다.
-                  onUpdateQuestion(questionIndex, "image_text", "")
-                }
-                className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer"
-              >
-                <X className="w-4 h-4 stroke-3" />
-              </button>
+              <div className="absolute -right-2 -top-2 z-10 flex gap-1">
+                {canEditQuestionImage && (
+                  <button
+                    type="button"
+                    onClick={() => void handleEditQuestionImage()}
+                    disabled={isOpeningEditor}
+                    aria-label="問題画像を再編集する"
+                    title="画像を再編集"
+                    className="flex size-6 cursor-pointer items-center justify-center rounded-full bg-blue-500 text-white shadow-md transition-colors hover:bg-blue-600 disabled:cursor-wait disabled:opacity-70"
+                  >
+                    {isOpeningEditor ? (
+                      <ButtonLoader size={14} color="#ffffff" />
+                    ) : (
+                      <Crop className="size-3.5 stroke-[2.5]" />
+                    )}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    // 문제 이미지를 비우면 다시 업로드 영역이 보인다.
+                    onUpdateQuestion(questionIndex, "image_text", "")
+                  }
+                  disabled={isOpeningEditor}
+                  aria-label="問題画像を削除する"
+                  title="画像を削除"
+                  className="flex size-6 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white shadow-md transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  <X className="size-4 stroke-3" />
+                </button>
+              </div>
             </div>
           ) : null}
         </div>

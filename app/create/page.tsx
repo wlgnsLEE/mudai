@@ -15,7 +15,10 @@ import { useQuizTags } from "@/features/quiz-create/hooks/useQuizTags";
 import { useCreateQuestions } from "@/features/quiz-create/hooks/useCreateQuestions";
 import { useQuizSubmit } from "@/features/quiz-create/hooks/useQuizSubmit";
 import { usePendingUploadCleanup } from "@/features/quiz-create/hooks/usePendingUploadCleanup";
-import { useImagePieceEditor } from "@/features/quiz-create/hooks/useImagePieceEditor";
+import {
+  createSourceFileFromImageUrl,
+  useImagePieceEditor,
+} from "@/features/quiz-create/hooks/useImagePieceEditor";
 
 // 페이지 컴포넌트들
 import { CreateHeader } from "@/features/quiz-create/components/CreateHeader";
@@ -201,6 +204,24 @@ function CreateQuizContent() {
     [showAlert, uploadAnswerImage],
   );
 
+  const handleEditQuestionImage = useCallback(
+    async (index: number, imageUrl: string) => {
+      try {
+        const sourceFile = await createSourceFileFromImageUrl(imageUrl);
+
+        openEditor(index, sourceFile);
+      } catch (error) {
+        console.error("question image editor open error:", error);
+        showAlert(
+          "画像を読み込めませんでした",
+          "編集する画像の読み込みに失敗しました。もう一度お試しください。",
+          "error",
+        );
+      }
+    },
+    [openEditor, showAlert],
+  );
+
   const handleApplyEditedImage = useCallback(
     async (file: File) => {
       if (!imageEditorSession) return false;
@@ -303,6 +324,7 @@ function CreateQuizContent() {
         onUpdateQuestion={updateQuestion}
         onImageUpload={handleQuestionImageSelect}
         onAnswerImageUpload={handleAnswerImageSelect}
+        onEditQuestionImage={handleEditQuestionImage}
         onPreviewPlayerReady={setPreviewPlayer}
         onVideoDurationChange={setVideoDuration}
       />
