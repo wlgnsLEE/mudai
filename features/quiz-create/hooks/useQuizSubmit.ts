@@ -11,7 +11,6 @@ type UseQuizSubmitParams = {
   editId: string | null;
 
   title: string;
-  author: string;
   userId: string | null;
   quizType: QuizType;
   selectedTags: string[];
@@ -51,7 +50,6 @@ const hasInvalidQuestion = ({
 
 const buildQuizPayload = ({
   title,
-  author,
   userId,
   quizType,
   selectedTags,
@@ -61,7 +59,6 @@ const buildQuizPayload = ({
   questions,
 }: {
   title: string;
-  author: string;
   userId: string | null;
   quizType: QuizType;
   selectedTags: string[];
@@ -73,7 +70,6 @@ const buildQuizPayload = ({
   return {
     title,
     type: quizType,
-    author,
     user_id: userId,
     tags: selectedTags,
     description,
@@ -98,7 +94,6 @@ const buildQuizPayload = ({
 export const useQuizSubmit = ({
   editId,
   title,
-  author,
   userId,
   quizType,
   selectedTags,
@@ -117,7 +112,7 @@ export const useQuizSubmit = ({
     async (event: React.FormEvent) => {
       event.preventDefault();
 
-      if (!title || !author || hasInvalidQuestion({ questions, quizType })) {
+      if (!title || hasInvalidQuestion({ questions, quizType })) {
         showAlert(
           "入力確認",
           "問題の内容(画像/URL)と答えをすべて入力してください。",
@@ -134,7 +129,6 @@ export const useQuizSubmit = ({
 
         const quizPayload = buildQuizPayload({
           title,
-          author,
           userId,
           quizType,
           selectedTags,
@@ -195,7 +189,6 @@ export const useQuizSubmit = ({
     },
     [
       accessTokenRef,
-      author,
       buildThumbnailUrl,
       description,
       editId,

@@ -6,7 +6,6 @@ export type Quiz = {
   id: number;
   title: string;
   type: QuizType;
-  author: string;
   user_id?: string;
   tags: string[];
   plays: number;
@@ -113,7 +112,6 @@ export type QuizQuestionPayload = {
 export type QuizMutationPayload = {
   title: string;
   type: QuizType;
-  author: string;
   user_id: string | null;
   tags: string[];
   description: string;

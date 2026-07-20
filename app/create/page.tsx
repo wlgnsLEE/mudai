@@ -39,7 +39,6 @@ function CreateQuizContent() {
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
   const [type, setType] = useState<QuizType>("画像");
   const [isPublic, setIsPublic] = useState(true);
@@ -118,7 +117,6 @@ function CreateQuizContent() {
     showAlert,
     accessTokenRef,
     setIsCheckingAuth,
-    setAuthor,
     setUserId,
     setTitle,
     setType,
@@ -250,7 +248,6 @@ function CreateQuizContent() {
   const { handleSubmit } = useQuizSubmit({
     editId,
     title,
-    author,
     userId,
     quizType: type,
     selectedTags,

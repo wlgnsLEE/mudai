@@ -39,21 +39,7 @@ CREATE TYPE "storage"."buckettype" AS ENUM (
 ALTER TYPE "storage"."buckettype" OWNER TO "supabase_storage_admin";
 
 
-CREATE OR REPLACE FUNCTION "public"."check_nickname_exists"("checking_nickname" "text") RETURNS boolean
-    LANGUAGE "plpgsql"
-    AS $$
-BEGIN
-  RETURN EXISTS (
-    SELECT 1 FROM public.profiles WHERE nickname = checking_nickname
-  );
-END;
-$$;
-
-
-ALTER FUNCTION "public"."check_nickname_exists"("checking_nickname" "text") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_author" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") RETURNS bigint
+CREATE OR REPLACE FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") RETURNS bigint
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
     AS $$
@@ -83,7 +69,6 @@ begin
   insert into public.quizzes (
     title,
     type,
-    author,
     user_id,
     tags,
     description,
@@ -94,7 +79,6 @@ begin
   values (
     p_title,
     p_type,
-    p_author,
     v_user_id,
     coalesce(p_tags, '{}'::text[]),
     p_description,
@@ -149,7 +133,7 @@ end;
 $$;
 
 
-ALTER FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_author" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") OWNER TO "postgres";
+ALTER FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."delete_quiz_with_questions"("p_quiz_id" bigint) RETURNS "jsonb"
@@ -216,25 +200,6 @@ $$;
 
 
 ALTER FUNCTION "public"."delete_quiz_with_questions"("p_quiz_id" bigint) OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."handle_new_user"() RETURNS "trigger"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    AS $$
-begin
-  insert into public.profiles (id, nickname, avatar_url, is_initial_setup)
-  values (
-    new.id,
-    coalesce(new.raw_user_meta_data->>'name', new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
-    coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture', ''),
-    false -- 처음 가입 시에는 설정을 완료하지 않은 상태로 저장
-  );
-  return new;
-end;
-$$;
-
-
-ALTER FUNCTION "public"."handle_new_user"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."increment_quiz_play"("p_quiz_id" bigint) RETURNS integer
@@ -1341,18 +1306,6 @@ SET default_table_access_method = "heap";
 
 
 
-CREATE TABLE IF NOT EXISTS "public"."profiles" (
-    "id" "uuid" NOT NULL,
-    "nickname" "text",
-    "avatar_url" "text",
-    "updated_at" timestamp with time zone DEFAULT "timezone"('utc'::"text", "now"()) NOT NULL,
-    "is_initial_setup" boolean DEFAULT false
-);
-
-
-ALTER TABLE "public"."profiles" OWNER TO "postgres";
-
-
 CREATE TABLE IF NOT EXISTS "public"."questions" (
     "id" integer NOT NULL,
     "quiz_id" integer,
@@ -1393,7 +1346,6 @@ CREATE TABLE IF NOT EXISTS "public"."quizzes" (
     "id" integer NOT NULL,
     "title" "text" NOT NULL,
     "type" "text" NOT NULL,
-    "author" "text" NOT NULL,
     "plays" integer DEFAULT 0,
     "user_id" "uuid",
     "tags" "text"[] DEFAULT '{}'::"text"[],
@@ -1570,16 +1522,6 @@ ALTER TABLE ONLY "public"."quizzes" ALTER COLUMN "id" SET DEFAULT "nextval"('"pu
 
 
 
-ALTER TABLE ONLY "public"."profiles"
-    ADD CONSTRAINT "profiles_nickname_key" UNIQUE ("nickname");
-
-
-
-ALTER TABLE ONLY "public"."profiles"
-    ADD CONSTRAINT "profiles_pkey" PRIMARY KEY ("id");
-
-
-
 ALTER TABLE ONLY "public"."questions"
     ADD CONSTRAINT "questions_pkey" PRIMARY KEY ("id");
 
@@ -1636,10 +1578,6 @@ ALTER TABLE ONLY "storage"."s3_multipart_uploads"
 ALTER TABLE ONLY "storage"."vector_indexes"
     ADD CONSTRAINT "vector_indexes_pkey" PRIMARY KEY ("id");
 
-
-
-
-CREATE INDEX "quizzes_author_trgm_idx" ON "public"."quizzes" USING "gin" ("author" "public"."gin_trgm_ops") WHERE ("is_public" = true);
 
 
 
@@ -1708,11 +1646,6 @@ CREATE OR REPLACE TRIGGER "update_objects_updated_at" BEFORE UPDATE ON "storage"
 
 
 
-ALTER TABLE ONLY "public"."profiles"
-    ADD CONSTRAINT "profiles_id_fkey" FOREIGN KEY ("id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
 ALTER TABLE ONLY "public"."questions"
     ADD CONSTRAINT "questions_quiz_id_fkey" FOREIGN KEY ("quiz_id") REFERENCES "public"."quizzes"("id");
 
@@ -1753,10 +1686,6 @@ ALTER TABLE ONLY "storage"."vector_indexes"
 
 
 
-CREATE POLICY "Public profiles are viewable by everyone." ON "public"."profiles" FOR SELECT USING (true);
-
-
-
 CREATE POLICY "Public quizzes are readable, owners can read own quizzes" ON "public"."quizzes" FOR SELECT USING ((("is_public" = true) OR ("auth"."uid"() = "user_id")));
 
 
@@ -1766,14 +1695,6 @@ CREATE POLICY "Questions are readable for public quizzes or owners" ON "public".
   WHERE (("q"."id" = "questions"."quiz_id") AND (("q"."is_public" = true) OR ("q"."user_id" = "auth"."uid"()))))));
 
 
-
-
-CREATE POLICY "Users can update own profile." ON "public"."profiles" FOR UPDATE USING (("auth"."uid"() = "id"));
-
-
-
-
-ALTER TABLE "public"."profiles" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."questions" ENABLE ROW LEVEL SECURITY;
@@ -1839,27 +1760,16 @@ GRANT ALL ON SCHEMA "storage" TO "dashboard_user";
 
 
 
-GRANT ALL ON FUNCTION "public"."check_nickname_exists"("checking_nickname" "text") TO "anon";
-GRANT ALL ON FUNCTION "public"."check_nickname_exists"("checking_nickname" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."check_nickname_exists"("checking_nickname" "text") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_author" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_author" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") TO "service_role";
-GRANT ALL ON FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_author" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") FROM PUBLIC;
+REVOKE ALL ON FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") FROM "anon";
+GRANT ALL ON FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") TO "service_role";
+GRANT ALL ON FUNCTION "public"."create_quiz_with_questions"("p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") TO "authenticated";
 
 
 
 REVOKE ALL ON FUNCTION "public"."delete_quiz_with_questions"("p_quiz_id" bigint) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."delete_quiz_with_questions"("p_quiz_id" bigint) TO "service_role";
 GRANT ALL ON FUNCTION "public"."delete_quiz_with_questions"("p_quiz_id" bigint) TO "authenticated";
-
-
-
-GRANT ALL ON FUNCTION "public"."handle_new_user"() TO "anon";
-GRANT ALL ON FUNCTION "public"."handle_new_user"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."handle_new_user"() TO "service_role";
 
 
 
@@ -1871,12 +1781,6 @@ GRANT ALL ON FUNCTION "public"."increment_quiz_play"("p_quiz_id" bigint) TO "ser
 REVOKE ALL ON FUNCTION "public"."update_quiz_with_questions"("p_quiz_id" bigint, "p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."update_quiz_with_questions"("p_quiz_id" bigint, "p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") TO "service_role";
 GRANT ALL ON FUNCTION "public"."update_quiz_with_questions"("p_quiz_id" bigint, "p_title" "text", "p_type" "text", "p_tags" "text"[], "p_description" "text", "p_thumbnail_url" "text", "p_is_public" boolean, "p_questions" "jsonb") TO "authenticated";
-
-
-
-GRANT ALL ON TABLE "public"."profiles" TO "anon";
-GRANT ALL ON TABLE "public"."profiles" TO "authenticated";
-GRANT ALL ON TABLE "public"."profiles" TO "service_role";
 
 
 
@@ -2004,7 +1908,5 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "storage" GRANT ALL ON TA
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "storage" GRANT ALL ON TABLES TO "anon";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "storage" GRANT ALL ON TABLES TO "authenticated";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "storage" GRANT ALL ON TABLES TO "service_role";
-
-
 
 

@@ -189,7 +189,6 @@ export const AdminReportsPanel = ({ accessToken }: AdminReportsPanelProps) => {
 
                     <p className="mt-1 text-sm text-slate-400">
                       quiz #{report.quiz_id}
-                      {quiz?.author ? ` / author: ${quiz.author}` : ""}
                       {quiz?.is_public === false ? " / 非公開" : ""}
                     </p>
 

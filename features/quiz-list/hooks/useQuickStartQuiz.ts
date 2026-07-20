@@ -181,7 +181,6 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
         id: 0,
         title: `⚡ クイック: ${qsArtist}`,
         type: "動画",
-        author: "Quick Start",
         tags: [],
         plays: 0,
         description: `自動生成 (${

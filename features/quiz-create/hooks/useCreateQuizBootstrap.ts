@@ -16,7 +16,6 @@ type UseCreateQuizBootstrapParams = {
   accessTokenRef: RefObject<string | null>;
 
   setIsCheckingAuth: (value: boolean) => void;
-  setAuthor: (value: string) => void;
   setUserId: (value: string | null) => void;
 
   setTitle: (value: string) => void;
@@ -35,7 +34,6 @@ export const useCreateQuizBootstrap = ({
   showAlert,
   accessTokenRef,
   setIsCheckingAuth,
-  setAuthor,
   setUserId,
   setTitle,
   setType,
@@ -47,7 +45,7 @@ export const useCreateQuizBootstrap = ({
 }: UseCreateQuizBootstrapParams) => {
   const [isEditQuizLoading, setIsEditQuizLoading] = useState(Boolean(editId));
 
-  // create 페이지 진입 시 모바일 접근, 로그인 상태, 작성자 nickname을 확인한다.
+  // create 페이지 진입 시 모바일 접근과 로그인 상태를 확인한다.
   useEffect(() => {
     const checkAccess = async () => {
       const isWidthMobile = window.innerWidth < 512;
@@ -85,28 +83,8 @@ export const useCreateQuizBootstrap = ({
         return;
       }
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("nickname")
-        .eq("id", session.user.id)
-        .single();
-
-      if (!profile?.nickname) {
-        showAlert(
-          "エラー",
-          "サーバとの通信中にエラーが発生しました",
-          "error",
-          () => {
-            closeAlert();
-            router.push("../");
-          },
-        );
-        return;
-      }
-
       // 이후 저장/cleanup 요청에서 재사용할 수 있도록 최신 access token을 보관한다.
       accessTokenRef.current = session.access_token;
-      setAuthor(profile.nickname);
       setUserId(session.user.id);
       setIsCheckingAuth(false);
     };
@@ -117,7 +95,6 @@ export const useCreateQuizBootstrap = ({
     closeAlert,
     showAlert,
     accessTokenRef,
-    setAuthor,
     setIsCheckingAuth,
     setUserId,
   ]);

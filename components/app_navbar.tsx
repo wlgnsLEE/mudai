@@ -9,18 +9,7 @@ import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
 import { CustomAlert } from "@/components/custom_alert";
-import NicknameModal from "@/components/nickname_modal";
 import { ThemeToggle } from "@/components/theme_toggle";
-
-type UserProfile = {
-  id: string;
-  nickname: string | null;
-  is_initial_setup: boolean;
-};
-
-type AppUser = User & {
-  profile: UserProfile | null;
-};
 
 const navItems = [
   // {
@@ -43,9 +32,8 @@ const navItems = [
 export function AppNavbar() {
   const pathname = usePathname();
 
-  const [user, setUser] = useState<AppUser | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [showNicknameModal, setShowNicknameModal] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -61,39 +49,20 @@ export function AppNavbar() {
   };
 
   useEffect(() => {
-    const fetchAndSetProfile = async (sessionUser: User | null | undefined) => {
-      if (!sessionUser) {
-        setUser(null);
-        return;
-      }
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("id, nickname, is_initial_setup")
-        .eq("id", sessionUser.id)
-        .single<UserProfile>();
-
-      setUser({ ...sessionUser, profile });
-
-      if (profile && !profile.is_initial_setup) {
-        setShowNicknameModal(true);
-      }
-    };
-
-    const initProfile = async () => {
+    const initUser = async () => {
       const {
         data: { session },
       } = await supabase.auth.getSession();
 
-      fetchAndSetProfile(session?.user);
+      setUser(session?.user ?? null);
     };
 
-    initProfile();
+    initUser();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      fetchAndSetProfile(session?.user);
+      setUser(session?.user ?? null);
     });
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -120,23 +89,6 @@ export function AppNavbar() {
       message: "ログアウトしました！",
       type: "success",
     });
-  };
-
-  const handleNicknameComplete = (newNickname: string) => {
-    setUser((prev) => {
-      if (!prev) return prev;
-
-      return {
-        ...prev,
-        profile: {
-          id: prev.id,
-          nickname: newNickname,
-          is_initial_setup: true,
-        },
-      };
-    });
-
-    setShowNicknameModal(false);
   };
 
   return (
@@ -224,14 +176,6 @@ export function AppNavbar() {
           </div>
         </div>
       </motion.header>
-
-      {user && (
-        <NicknameModal
-          isOpen={showNicknameModal}
-          userId={user.id}
-          onComplete={handleNicknameComplete}
-        />
-      )}
 
       <CustomAlert
         isOpen={alertConfig.isOpen}

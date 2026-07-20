@@ -173,7 +173,7 @@ export default function AdminPage() {
           <input
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="タイトル・作者で検索"
+            placeholder="タイトルで検索"
             className="rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm outline-none focus:border-violet-400"
           />
 
@@ -209,7 +209,6 @@ export default function AdminPage() {
                 <tr>
                   <th className="px-4 py-3">ID</th>
                   <th className="px-4 py-3">タイトル</th>
-                  <th className="px-4 py-3">作者</th>
                   <th className="px-4 py-3">タイプ</th>
                   <th className="px-4 py-3">再生</th>
                   <th className="px-4 py-3">状態</th>
@@ -226,7 +225,6 @@ export default function AdminPage() {
                         user: {quiz.user_id ?? "-"}
                       </p>
                     </td>
-                    <td className="px-4 py-3">{quiz.author}</td>
                     <td className="px-4 py-3">{quiz.type}</td>
                     <td className="px-4 py-3">{quiz.plays}</td>
                     <td className="px-4 py-3">
