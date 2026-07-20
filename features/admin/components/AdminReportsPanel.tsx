@@ -8,7 +8,12 @@ import {
   getAdminReportListFromPath,
   updateAdminReportStatus,
 } from "@/lib/api/reports";
-import type { QuizReport, QuizReportStatus } from "@/types/api";
+import { sendAdminNotification } from "@/lib/api/notifications";
+import type {
+  NotificationKind,
+  QuizReport,
+  QuizReportStatus,
+} from "@/types/api";
 
 const REPORT_STATUS_OPTIONS: {
   label: string;
@@ -40,12 +45,31 @@ type AdminReportsPanelProps = {
   accessToken: string | null;
 };
 
+type NotificationDraft = {
+  kind: NotificationKind;
+  title: string;
+  body: string;
+};
+
+const EMPTY_NOTIFICATION_DRAFT: NotificationDraft = {
+  kind: "message",
+  title: "",
+  body: "",
+};
+
 export const AdminReportsPanel = ({ accessToken }: AdminReportsPanelProps) => {
   const [reportStatus, setReportStatus] = useState<QuizReportStatus | "all">(
     "open",
   );
   const [actionReportId, setActionReportId] = useState<number | null>(null);
+  const [sendingReportId, setSendingReportId] = useState<number | null>(null);
   const [adminNotes, setAdminNotes] = useState<Record<number, string>>({});
+  const [notificationDrafts, setNotificationDrafts] = useState<
+    Record<number, NotificationDraft>
+  >({});
+  const [notificationFeedback, setNotificationFeedback] = useState<
+    Record<number, string>
+  >({});
   const [message, setMessage] = useState("");
 
   const getKey = (
@@ -114,6 +138,67 @@ export const AdminReportsPanel = ({ accessToken }: AdminReportsPanelProps) => {
     }
   };
 
+  const updateNotificationDraft = (
+    reportId: number,
+    patch: Partial<NotificationDraft>,
+  ) => {
+    setNotificationDrafts((prev) => ({
+      ...prev,
+      [reportId]: {
+        ...(prev[reportId] ?? EMPTY_NOTIFICATION_DRAFT),
+        ...patch,
+      },
+    }));
+  };
+
+  const handleSendNotification = async (report: QuizReport) => {
+    if (!accessToken || !report.quizzes?.user_id) return;
+
+    const draft = notificationDrafts[report.id] ?? EMPTY_NOTIFICATION_DRAFT;
+    const title = draft.title.trim();
+    const body = draft.body.trim();
+
+    if (!title || !body) return;
+
+    const kindLabel = draft.kind === "warning" ? "警告" : "通常メッセージ";
+
+    if (
+      !window.confirm(
+        `${kindLabel}としてクイズの作成者に送信しますか？`,
+      )
+    ) {
+      return;
+    }
+
+    try {
+      setSendingReportId(report.id);
+      setNotificationFeedback((prev) => ({ ...prev, [report.id]: "" }));
+
+      await sendAdminNotification(
+        report.id,
+        { kind: draft.kind, title, body },
+        accessToken,
+      );
+
+      setNotificationDrafts((prev) => ({
+        ...prev,
+        [report.id]: { ...EMPTY_NOTIFICATION_DRAFT },
+      }));
+      setNotificationFeedback((prev) => ({
+        ...prev,
+        [report.id]: "作成者にお知らせを送信しました。",
+      }));
+    } catch (error) {
+      console.error("admin notification send error:", error);
+      setNotificationFeedback((prev) => ({
+        ...prev,
+        [report.id]: "お知らせの送信に失敗しました。",
+      }));
+    } finally {
+      setSendingReportId(null);
+    }
+  };
+
   return (
     <section className="mt-12">
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
@@ -161,6 +246,9 @@ export const AdminReportsPanel = ({ accessToken }: AdminReportsPanelProps) => {
           {reports.map((report) => {
             const quiz = report.quizzes;
             const isProcessing = actionReportId === report.id;
+            const isSending = sendingReportId === report.id;
+            const notificationDraft =
+              notificationDrafts[report.id] ?? EMPTY_NOTIFICATION_DRAFT;
 
             return (
               <article
@@ -226,6 +314,104 @@ export const AdminReportsPanel = ({ accessToken }: AdminReportsPanelProps) => {
                     placeholder="対応内容や判断理由を記録できます。"
                     className="w-full resize-none rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none focus:border-rose-400 disabled:opacity-50"
                   />
+                </div>
+
+                <div className="mt-5 border-t border-white/10 pt-5">
+                  <div className="mb-3">
+                    <p className="text-xs font-bold text-slate-200">
+                      作成者へのお知らせ
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      管理者メモとは別に、クイズの作成者へ表示されます。
+                    </p>
+                  </div>
+
+                  {quiz?.user_id ? (
+                    <div className="space-y-3">
+                      <div className="inline-flex border border-white/10 bg-slate-950 p-1">
+                        {(
+                          [
+                            ["message", "通常メッセージ"],
+                            ["warning", "警告"],
+                          ] as const
+                        ).map(([kind, label]) => (
+                          <button
+                            key={kind}
+                            type="button"
+                            aria-pressed={notificationDraft.kind === kind}
+                            disabled={isSending}
+                            onClick={() =>
+                              updateNotificationDraft(report.id, { kind })
+                            }
+                            className={`px-3 py-2 text-xs font-bold transition ${
+                              notificationDraft.kind === kind
+                                ? kind === "warning"
+                                  ? "bg-rose-500 text-white"
+                                  : "bg-sky-500 text-white"
+                                : "text-slate-400 hover:text-white"
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <input
+                        value={notificationDraft.title}
+                        onChange={(event) =>
+                          updateNotificationDraft(report.id, {
+                            title: event.target.value.slice(0, 120),
+                          })
+                        }
+                        disabled={isSending}
+                        maxLength={120}
+                        placeholder="お知らせのタイトル"
+                        className="w-full border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none focus:border-sky-400 disabled:opacity-50"
+                      />
+
+                      <textarea
+                        value={notificationDraft.body}
+                        onChange={(event) =>
+                          updateNotificationDraft(report.id, {
+                            body: event.target.value.slice(0, 2000),
+                          })
+                        }
+                        disabled={isSending}
+                        maxLength={2000}
+                        rows={4}
+                        placeholder="作成者に伝える内容を入力してください。"
+                        className="w-full resize-none border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none focus:border-sky-400 disabled:opacity-50"
+                      />
+
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-xs text-slate-500">
+                          {notificationDraft.body.length}/2000
+                        </p>
+                        <button
+                          type="button"
+                          disabled={
+                            isSending ||
+                            !notificationDraft.title.trim() ||
+                            !notificationDraft.body.trim()
+                          }
+                          onClick={() => void handleSendNotification(report)}
+                          className="bg-sky-500 px-4 py-2 text-xs font-bold text-white hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isSending ? "送信中..." : "作成者に送信"}
+                        </button>
+                      </div>
+
+                      {notificationFeedback[report.id] && (
+                        <p className="text-xs font-semibold text-slate-300">
+                          {notificationFeedback[report.id]}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-500">
+                      作成者情報がないため、お知らせを送信できません。
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">

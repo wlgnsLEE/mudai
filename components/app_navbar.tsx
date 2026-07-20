@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { BookOpen, LogIn, LogOut, Plus, PlusCircle } from "lucide-react";
+import { motion } from "motion/react";
+import { Bell, BookOpen, LogIn, LogOut, Plus } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
 import { CustomAlert } from "@/components/custom_alert";
-import { ThemeToggle } from "@/components/theme_toggle";
+import { NotificationPanel } from "@/components/notification_panel";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 
 const navItems = [
   // {
@@ -33,9 +34,25 @@ export function AppNavbar() {
   const pathname = usePathname();
 
   const [user, setUser] = useState<User | null>(null);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const {
+    notifications,
+    unreadCount,
+    hasMore,
+    isLoading: isNotificationLoading,
+    isValidating: isNotificationValidating,
+    error: notificationError,
+    markRead,
+    markAllRead,
+    loadMore,
+  } = useNotifications({
+    userId: user?.id ?? null,
+    accessToken,
+  });
 
   const [alertConfig, setAlertConfig] = useState({
     isOpen: false,
@@ -55,6 +72,7 @@ export function AppNavbar() {
       } = await supabase.auth.getSession();
 
       setUser(session?.user ?? null);
+      setAccessToken(session?.access_token ?? null);
     };
 
     initUser();
@@ -63,11 +81,16 @@ export function AppNavbar() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      setAccessToken(session?.access_token ?? null);
+
+      if (!session) {
+        setIsNotificationOpen(false);
+      }
     });
 
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false);
+        setIsNotificationOpen(false);
       }
     };
 
@@ -82,7 +105,7 @@ export function AppNavbar() {
   const handleLogout = async () => {
     await supabase.auth.signOut();
 
-    setIsMenuOpen(false);
+    setIsNotificationOpen(false);
     setAlertConfig({
       isOpen: true,
       title: "ログアウト完了",
@@ -130,14 +153,14 @@ export function AppNavbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`group flex items-center overflow-hidden sm:gap-2 px-2 py-4 h-full font-medium transition-all border-l ${
+                    className={`group flex items-center overflow-hidden sm:gap-2 px-6 sm:px-2 py-4 h-full font-medium transition-all border-l ${
                       isActive
                         ? "text-xs sm:text-sm text-slate-700 dark:text-zinc-900 dark:shadow-none"
                         : "text-xs sm:text-sm text-slate-600 hover:bg-slate-100 dark:text-zinc-300"
                     }`}
                   >
-                    <Icon className="hidden sm:inline w-4 h-4 ease-in-out transition-transform duration-500  group-hover:translate-x-[3.0em] group-hover:scale-140" />
-                    <span className="sm:ml-[0.3em] transition-all duration-300 ease-in-out sm:group-hover:translate-y-[5em]">
+                    <Icon className="w-4 h-4 ease-in-out transition-transform duration-500  sm:group-hover:translate-x-[3.0em] sm:group-hover:scale-140" />
+                    <span className="hidden sm:inline sm:ml-[0.3em] transition-all duration-300 ease-in-out sm:group-hover:translate-y-[5em]">
                       {item.label}
                     </span>
                   </Link>
@@ -145,21 +168,57 @@ export function AppNavbar() {
               })}
             </nav>
 
-            <div className="flex items-center h-full gap-2">
-              {/* <ThemeToggle /> */}
-
+            <div className="flex items-center h-full">
               {user ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="group flex relative items-center overflow-hidden w-full items-center sm:gap-1 px-2 py-4 text-xs sm:text-sm font-medium text-red-500 border-l h-full transition cursor-pointer"
-                >
-                  <span className="absolute inset-x-0 top-0 h-0 bg-red-500 transition-all duration-300 ease-in-out group-hover:h-full" />
-                  <LogOut className="h-4 w-4 ease-in-out transition-transform duration-500 group-hover:translate-x-[3.0em] group-hover:text-white group-hover:scale-140 group-hover:stroke-2" />
-                  <span className="ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
-                    ログアウト
-                  </span>
-                </button>
+                <>
+                  <div ref={menuRef} className="relative h-full">
+                    <button
+                      type="button"
+                      aria-label="お知らせ"
+                      aria-expanded={isNotificationOpen}
+                      aria-controls="notification-panel"
+                      onClick={() => setIsNotificationOpen((prev) => !prev)}
+                      className="group relative overflow-hidden flex h-full w-full sm:gap-2 px-6 sm:px-2 py-4 font-medium text-xs sm:text-sm items-center justify-center border-l text-slate-600 transition hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Bell className="w-4 h-4 ease-in-out transition-transform duration-500  sm:group-hover:translate-x-[2.5em] sm:group-hover:scale-140" />
+                      {unreadCount > 0 && (
+                        <span className="absolute right-1 top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white">
+                          {unreadCount > 99 ? "99+" : unreadCount}
+                        </span>
+                      )}
+                      <span className="hidden sm:inline sm:ml-[0.3em] transition-all duration-300 ease-in-out sm:group-hover:translate-y-[5em]">
+                        お知らせ
+                      </span>
+                    </button>
+
+                    {isNotificationOpen && (
+                      <NotificationPanel
+                        notifications={notifications}
+                        unreadCount={unreadCount}
+                        hasMore={hasMore}
+                        isLoading={isNotificationLoading}
+                        isValidating={isNotificationValidating}
+                        error={notificationError}
+                        onMarkRead={markRead}
+                        onMarkAllRead={markAllRead}
+                        onLoadMore={loadMore}
+                        onClose={() => setIsNotificationOpen(false)}
+                      />
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="group flex relative items-center overflow-hidden sm:gap-1 px-6 sm:px-2 py-4 text-xs sm:text-sm font-medium text-white sm:text-red-500 bg-red-500 sm:bg-white border-l h-full transition cursor-pointer"
+                  >
+                    <span className="hidden sm:inline absolute inset-x-0 top-0 h-0 bg-red-500 transition-all duration-300 ease-in-out group-hover:h-full" />
+                    <LogOut className="h-4 w-4 ease-in-out transition-transform duration-500 sm:group-hover:translate-x-[3.0em] sm:group-hover:text-white sm:group-hover:scale-140 sm:group-hover:stroke-2" />
+                    <span className="hidden sm:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                      ログアウト
+                    </span>
+                  </button>
+                </>
               ) : (
                 <Link
                   href="/login"

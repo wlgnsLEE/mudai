@@ -192,3 +192,37 @@ export type AdminReportListResponse = ApiSuccess<{
 export type UpdateAdminReportStatusResponse = ApiSuccess<{
   report: QuizReport;
 }>;
+
+export type NotificationKind = "message" | "warning";
+
+export type UserNotification = {
+  id: number;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  quiz_id: number | null;
+  report_id: number | null;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type NotificationListResponse = ApiSuccess<{
+  data: UserNotification[];
+  unread_count: number;
+  next_cursor: number | null;
+  has_more: boolean;
+  limit: number;
+}>;
+
+export type MarkNotificationReadResponse = ApiSuccess<{
+  notification: UserNotification;
+}>;
+
+export type MarkAllNotificationsReadResponse = ApiSuccess<{
+  updated: number;
+  read_at: string;
+}>;
+
+export type SendAdminNotificationResponse = ApiSuccess<{
+  notification: UserNotification;
+}>;
