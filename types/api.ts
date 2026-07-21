@@ -91,9 +91,22 @@ export type NormalizeTextResponse = ApiSuccess<{
   romaji: string;
 }>;
 
-export type PlayCountResponse = ApiSuccess<{
-  // 증가 후 최신 플레이 수
+export type QuizResultRanking = {
+  is_available: boolean;
+  rank: number | null;
+  total_attempts: number;
+  top_percent: number | null;
+};
+
+export type QuizResultPayload = {
+  attempt_id: string;
+  score: number;
+  total_questions: number;
+};
+
+export type QuizResultResponse = ApiSuccess<{
   plays: number;
+  ranking: QuizResultRanking;
 }>;
 
 export type QuizQuestionPayload = {

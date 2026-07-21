@@ -45,7 +45,7 @@ export const QuizCard = ({ quiz, isMobile }: QuizCardProps) => {
     >
       <Link
         href={`/quiz?id=${quiz.id}`}
-        className="group block bg-white dark:bg-zinc-800 duration-300 overflow-hidden h-full border border-slate-200"
+        className="group block bg-white dark:bg-zinc-800 duration-300 overflow-hidden h-full rounded-sm border border-slate-200"
       >
         <div className="relative h-44 overflow-hidden">
           <div

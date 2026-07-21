@@ -20,7 +20,7 @@ import { useYoutubeAudioTimer } from "@/features/quiz-play/hooks/useYoutubeAudio
 import { useAnswerChecker } from "@/features/quiz-play/hooks/useAnswerChecker";
 import { useQuizSessionControls } from "@/features/quiz-play/hooks/useQuizSessionControls";
 import { useYoutubeQuestionPlayer } from "@/features/quiz-play/hooks/useYoutubeQuestionPlayer";
-import { useRecordQuizPlay } from "@/features/quiz-play/hooks/useRecordQuizPlay";
+import { useSubmitQuizResult } from "@/features/quiz-play/hooks/useSubmitQuizResult";
 
 // 페이지 컴포넌트들
 import { EmptyQuestionsScreen } from "@/features/quiz-play/components/EmptyQuestionsScreen";
@@ -43,9 +43,9 @@ function QuizContent() {
   const [isLoading, setIsLoading] = useState(true);
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [attemptId, setAttemptId] = useState("");
   const [userInput, setUserInput] = useState("");
   const [combo, setCombo] = useState(0);
-  const [maxCombo, setMaxCombo] = useState(0);
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [isCorrect, setIsCorrect] = useState(false);
@@ -111,10 +111,13 @@ function QuizContent() {
     router.push("/list");
   }, [router]);
 
-  useRecordQuizPlay({
+  const { ranking, isRankingLoading, rankingError } = useSubmitQuizResult({
     isFinished,
     quiz,
     mode,
+    attemptId,
+    score,
+    totalQuestions: activeQuestions.length,
   });
 
   useQuizLoader({
@@ -174,7 +177,6 @@ function QuizContent() {
       setFeedback,
       setIsCorrect,
       setCombo,
-      setMaxCombo,
       setScore,
       setCurrentIndex,
       setTimeLeft,
@@ -191,8 +193,8 @@ function QuizContent() {
     setIsReady,
     setCountdown,
     setCurrentIndex,
+    setAttemptId,
     setCombo,
-    setMaxCombo,
     setScore,
     setIsFinished,
     setUserInput,
@@ -283,7 +285,10 @@ function QuizContent() {
       <QuizResultScreen
         score={score}
         totalQuestions={activeQuestions.length}
-        maxCombo={maxCombo}
+        showRanking={mode !== "quickstart"}
+        ranking={ranking}
+        isRankingLoading={isRankingLoading}
+        rankingError={rankingError}
         onRestart={restartQuiz}
       />
     );

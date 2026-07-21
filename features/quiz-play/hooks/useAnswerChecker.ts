@@ -13,7 +13,6 @@ type UseAnswerCheckerParams = {
   setFeedback: Dispatch<SetStateAction<string>>;
   setIsCorrect: Dispatch<SetStateAction<boolean>>;
   setCombo: Dispatch<SetStateAction<number>>;
-  setMaxCombo: Dispatch<SetStateAction<number>>;
   setScore: Dispatch<SetStateAction<number>>;
   setCurrentIndex: Dispatch<SetStateAction<number>>;
   setTimeLeft: Dispatch<SetStateAction<number>>;
@@ -56,7 +55,6 @@ export const useAnswerChecker = ({
   setFeedback,
   setIsCorrect,
   setCombo,
-  setMaxCombo,
   setScore,
   setCurrentIndex,
   setTimeLeft,
@@ -160,14 +158,7 @@ export const useAnswerChecker = ({
         setFeedback("正解！");
         setIsCorrect(true);
 
-        setCombo((prevCombo) => {
-          const nextCombo = prevCombo + 1;
-
-          // combo 업데이트와 동시에 maxCombo도 최신값 기준으로 갱신한다.
-          setMaxCombo((prevMaxCombo) => Math.max(prevMaxCombo, nextCombo));
-
-          return nextCombo;
-        });
+        setCombo((prevCombo) => prevCombo + 1);
 
         setScore((prevScore) => prevScore + 1);
         return;
@@ -186,7 +177,6 @@ export const useAnswerChecker = ({
     setFeedback,
     setIsCheckingAnswer,
     setIsCorrect,
-    setMaxCombo,
     setScore,
     userInput,
   ]);

@@ -1,34 +1,120 @@
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Flame, Home, RotateCw } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Home, RotateCw } from "lucide-react";
 import { GridHoles } from "@/components/grid_cell_render";
+import {
+  getNormalDistributionMarkerPosition,
+  getNormalDistributionUserBarIndex,
+  NORMAL_DISTRIBUTION_BARS,
+} from "@/features/quiz-play/utils/normalDistribution";
+import type { QuizResultRanking } from "@/types/api";
 
 type QuizResultScreenProps = {
   score: number;
   totalQuestions: number;
-  maxCombo: number;
+  showRanking: boolean;
+  ranking: QuizResultRanking | null;
+  isRankingLoading: boolean;
+  rankingError: unknown;
   onRestart: () => void;
 };
+
+type NormalDistributionChartProps = {
+  topPercent: number;
+  totalAttempts: number;
+};
+
+const NormalDistributionChart = ({
+  topPercent,
+  totalAttempts,
+}: NormalDistributionChartProps) => {
+  const userBarIndex = getNormalDistributionUserBarIndex(topPercent);
+  const markerPosition = getNormalDistributionMarkerPosition(topPercent);
+
+  return (
+    <div
+      className="rounded-md border border-sky-200 bg-white px-3 pb-3 pt-4 dark:border-zinc-600 dark:bg-zinc-700"
+      aria-label={`一般的な分布上で上位${topPercent}%に相当する位置`}
+    >
+      <p className="mb-4 text-xs font-bold text-slate-600 dark:text-zinc-200">
+        ランキング位置の目安
+      </p>
+
+      <div className="relative h-24 border-b border-slate-300">
+        <div className="absolute inset-0 flex items-end gap-[2px]">
+          {NORMAL_DISTRIBUTION_BARS.map((height, index) => {
+            const isUserBar = index === userBarIndex;
+            const isTopRange = index >= userBarIndex;
+
+            return (
+              <motion.div
+                key={index}
+                className={`min-w-0 flex-1 rounded-t-sm ${
+                  isUserBar
+                    ? "bg-blue-600"
+                    : isTopRange
+                      ? "bg-slate-300"
+                      : "bg-blue-300"
+                }`}
+                initial={{ height: 0 }}
+                animate={{ height: `${Math.max(2, height * 100)}%` }}
+                transition={{ duration: 0.5, delay: index * 0.015 }}
+              />
+            );
+          })}
+        </div>
+
+        <div
+          className="absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-blue-700"
+          style={{ left: `${markerPosition}%` }}
+        >
+          <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-blue-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            あなた
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-2 flex justify-between text-[10px] font-medium text-slate-500 dark:text-zinc-300">
+        <span>下位</span>
+        <span>中央値</span>
+        <span>上位</span>
+      </div>
+
+      <p className="mt-3 text-[10px] font-medium text-slate-500 dark:text-zinc-300">
+        {totalAttempts}回のプレイ結果をもとに算出
+      </p>
+    </div>
+  );
+};
+
+const RankingPendingPanel = () => (
+  <div className="flex min-h-[205px] flex-col items-center justify-center rounded-md border border-sky-200 bg-white px-5 text-center dark:border-zinc-600 dark:bg-zinc-700">
+    <p className="text-sm font-bold text-slate-700 dark:text-zinc-200">
+      ランキングを集計中です
+    </p>
+    <p className="mt-2 text-xs font-medium leading-5 text-slate-500 dark:text-zinc-300">
+      十分なプレイ結果が集まり次第、表示されます
+    </p>
+  </div>
+);
 
 export const QuizResultScreen = ({
   score,
   totalQuestions,
-  maxCombo,
+  showRanking,
+  ranking,
+  isRankingLoading,
+  rankingError,
   onRestart,
 }: QuizResultScreenProps) => {
   // totalQuestions가 0일 가능성까지 방어해서 NaN 표시를 막는다.
   const percentage =
     totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
+  const availableTopPercent = ranking?.is_available
+    ? ranking.top_percent
+    : null;
 
   const isPerfect = totalQuestions > 0 && score === totalQuestions;
-
-  const resultIcon = isPerfect
-    ? "🏆"
-    : percentage >= 70
-      ? "🎉"
-      : percentage >= 40
-        ? "👍"
-        : "💪";
 
   const title = isPerfect ? "パーフェクト！" : "クイズ終了！";
 
@@ -46,38 +132,6 @@ export const QuizResultScreen = ({
 
       <GridHoles />
 
-      {/* 全問正解時の軽い 축하 이펙트 */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Math.random()부분에서 impure function 에러가 뜸 -> 나중에 개선 */}
-        {/* {isPerfect && (
-          <>
-            {[...Array(20)].map((_, index) => (
-              <motion.div
-                key={index}
-                className="absolute text-4xl"
-                initial={{
-                  y: -100,
-                  // client component 안에서만 렌더링되므로 window 사용 가능
-                  x: Math.random() * window.innerWidth,
-                  opacity: 0,
-                }}
-                animate={{
-                  y: window.innerHeight + 100,
-                  opacity: [0, 1, 1, 0],
-                }}
-                transition={{
-                  duration: 3 + Math.random() * 2,
-                  repeat: Infinity,
-                  delay: Math.random() * 2,
-                }}
-              >
-                🎉
-              </motion.div>
-            ))}
-          </>
-        )} */}
-      </div>
-
       <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
         <motion.div
           className="max-w-lg w-full bg-white rounded-lg shadow-lg px-6 py-10 text-center border border-slate-100 dark:bg-zinc-700 dark:border-zinc-600"
@@ -85,14 +139,6 @@ export const QuizResultScreen = ({
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ type: "spring", duration: 0.6 }}
         >
-          {/* <motion.div
-            className="inline-block mb-6"
-            animate={{ rotate: [0, -10, 10, -10, 0] }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <div className="text-8xl mb-2">{resultIcon}</div>
-          </motion.div> */}
-
           <h2 className="text-4xl font-black text-slate-800 dark:text-zinc-200 mb-2">
             {title}
           </h2>
@@ -130,9 +176,13 @@ export const QuizResultScreen = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="bg-white dark:bg-zinc-700 dark:border dark:border-zinc-600 rounded-xl p-3 shadow-sm">
-                <p className="text-gray-500 dark:text-zinc-300 font-medium mb-1">
+            <div
+              className={`grid gap-4 text-sm ${
+                showRanking ? "grid-cols-2" : "grid-cols-1"
+              }`}
+            >
+              <div className="bg-white dark:bg-zinc-700 dark:border dark:border-zinc-600 rounded-lg p-3 shadow-sm">
+                <p className="text-slate-500 dark:text-zinc-300 font-medium mb-1">
                   正解率
                 </p>
                 <p className="text-2xl font-black text-gray-800 dark:text-zinc-200">
@@ -140,16 +190,52 @@ export const QuizResultScreen = ({
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-zinc-700 dark:border dark:border-zinc-600 rounded-xl p-3 shadow-sm">
-                <div className="flex items-center justify-center gap-1 text-gray-500 dark:text-zinc-300 font-medium mb-1">
-                  <Flame className="w-4 h-4" />
-                  <span>最大コンボ</span>
+              {showRanking && (
+                <div className="bg-white dark:bg-zinc-700 dark:border dark:border-zinc-600 rounded-lg p-3 shadow-sm">
+                  <div className="flex items-center justify-center gap-1 text-slate-500 dark:text-zinc-300 font-medium mb-1">
+                    <ChartNoAxesColumnIncreasing className="w-4 h-4" />
+                    <span className="font-medium tracking-tighter">
+                      全プレイ中
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center text-lg font-bold text-sky-500 dark:text-zinc-200">
+                    {isRankingLoading ? (
+                      <span className="mt-1">集計中...</span>
+                    ) : availableTopPercent !== null ? (
+                      <div className="space-x-2">
+                        <span className="mt-1">上位</span>
+                        <span className="text-2xl font-black">
+                          {availableTopPercent}%
+                        </span>
+                      </div>
+                    ) : ranking ? (
+                      <span className="mt-1">集計中</span>
+                    ) : (
+                      "--"
+                    )}
+                  </div>
                 </div>
-                <p className="text-2xl font-black text-sky-500 dark:text-zinc-200">
-                  {maxCombo}
-                </p>
-              </div>
+              )}
             </div>
+
+            {showRanking && (
+              <div className="mt-4">
+                {ranking && availableTopPercent !== null ? (
+                  <NormalDistributionChart
+                    topPercent={availableTopPercent}
+                    totalAttempts={ranking.total_attempts}
+                  />
+                ) : ranking ? (
+                  <RankingPendingPanel />
+                ) : isRankingLoading ? (
+                  <div className="min-h-[205px] animate-pulse rounded-md border border-sky-200 bg-white dark:border-zinc-600 dark:bg-zinc-700/70" />
+                ) : rankingError ? (
+                  <p className="rounded-md border border-slate-200 bg-white px-3 py-5 text-sm font-medium text-slate-500 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
+                    順位を取得できませんでした。
+                  </p>
+                ) : null}
+              </div>
+            )}
           </div>
 
           <div className="space-y-3">

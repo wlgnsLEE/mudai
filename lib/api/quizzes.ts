@@ -3,11 +3,12 @@ import type {
   CreateQuizResponse,
   DeleteQuizResponse,
   MyQuizzesResponse,
-  PlayCountResponse,
   QuizDetailResponse,
   QuizListCategory,
   QuizListResponse,
   QuizMutationPayload,
+  QuizResultPayload,
+  QuizResultResponse,
   UpdateQuizResponse,
 } from "@/types/api";
 
@@ -97,12 +98,16 @@ export const deleteQuiz = async (
   });
 };
 
-export const recordQuizPlay = async (
+export const submitQuizResult = async (
   quizId: number,
-): Promise<PlayCountResponse> => {
-  // 플레이 수 증가는 로그인 필수가 아니므로 token 없이 호출한다.
-  return apiFetch<PlayCountResponse>(`/api/quizzes/${quizId}/play`, {
+  payload: QuizResultPayload,
+  token?: string | null,
+): Promise<QuizResultResponse> => {
+  // 공개 퀴즈는 비로그인 결과도 집계하고, 비공개 퀴즈는 작성자 token을 사용한다.
+  return apiFetch<QuizResultResponse>(`/api/quizzes/${quizId}/results`, {
     method: "POST",
+    token,
+    body: JSON.stringify(payload),
   });
 };
 

@@ -12,8 +12,8 @@ type UseQuizSessionControlsParams = {
   setCountdown: Dispatch<SetStateAction<number | null>>;
 
   setCurrentIndex: Dispatch<SetStateAction<number>>;
+  setAttemptId: Dispatch<SetStateAction<string>>;
   setCombo: Dispatch<SetStateAction<number>>;
-  setMaxCombo: Dispatch<SetStateAction<number>>;
   setScore: Dispatch<SetStateAction<number>>;
   setIsFinished: Dispatch<SetStateAction<boolean>>;
   setUserInput: Dispatch<SetStateAction<string>>;
@@ -36,8 +36,8 @@ export const useQuizSessionControls = ({
   setIsReady,
   setCountdown,
   setCurrentIndex,
+  setAttemptId,
   setCombo,
-  setMaxCombo,
   setScore,
   setIsFinished,
   setUserInput,
@@ -51,10 +51,18 @@ export const useQuizSessionControls = ({
     const selected = shuffled.slice(0, selectedCount);
 
     // 시작 전 설정에서 고른 출제 수만큼 activeQuestions를 구성한다.
+    setAttemptId(crypto.randomUUID());
     setActiveQuestions(selected);
     setIsReady(true);
     setCountdown(3);
-  }, [questions, selectedCount, setActiveQuestions, setCountdown, setIsReady]);
+  }, [
+    questions,
+    selectedCount,
+    setActiveQuestions,
+    setAttemptId,
+    setCountdown,
+    setIsReady,
+  ]);
 
   const restartQuiz = useCallback(() => {
     // quickstart는 시작 전 설정 화면 없이 바로 카운트다운으로 재시작한다.
@@ -67,7 +75,6 @@ export const useQuizSessionControls = ({
 
     setCurrentIndex(0);
     setCombo(0);
-    setMaxCombo(0);
     setScore(0);
     setIsFinished(false);
     setUserInput("");
@@ -86,7 +93,6 @@ export const useQuizSessionControls = ({
     setIsFinished,
     setIsPlaying,
     setIsReady,
-    setMaxCombo,
     setScore,
     setUserInput,
   ]);
