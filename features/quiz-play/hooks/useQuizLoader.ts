@@ -6,6 +6,7 @@ import { getQuizDetail } from "@/lib/api/quizzes";
 import type { Question, Quiz } from "@/types/api";
 import type { ShowQuizAlert } from "../types";
 import { parseQuickStartSession } from "../utils/quickStartStorage";
+import { shuffleArray } from "../utils/shuffleArray";
 
 type UseQuizLoaderParams = {
   quizId: string | null;
@@ -23,11 +24,6 @@ type UseQuizLoaderParams = {
   setIsReady: Dispatch<SetStateAction<boolean>>;
   setCountdown: Dispatch<SetStateAction<number | null>>;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
-};
-
-const shuffleQuestions = (questions: Question[]) => {
-  // 원본 배열을 직접 바꾸지 않기 위해 복사 후 셔플한다.
-  return [...questions].sort(() => 0.5 - Math.random());
 };
 
 export const useQuizLoader = ({
@@ -86,7 +82,7 @@ export const useQuizLoader = ({
       setQuiz(parsedQuiz);
       setQuestions(parsedQuestions);
 
-      const shuffledQuestions = shuffleQuestions(parsedQuestions);
+      const shuffledQuestions = shuffleArray(parsedQuestions);
       const targetCount = parsedQuiz.questionCount;
 
       const selected = shuffledQuestions.slice(0, targetCount);

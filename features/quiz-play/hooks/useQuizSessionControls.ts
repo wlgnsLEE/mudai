@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { Question } from "@/types/api";
+import { shuffleArray } from "../utils/shuffleArray";
 
 type UseQuizSessionControlsParams = {
   mode: string | null;
@@ -23,11 +24,6 @@ type UseQuizSessionControlsParams = {
   setIsBuffering: Dispatch<SetStateAction<boolean>>;
 };
 
-const shuffleQuestions = (questions: Question[]) => {
-  // 원본 questions 배열을 직접 변경하지 않도록 복사 후 섞는다.
-  return [...questions].sort(() => 0.5 - Math.random());
-};
-
 export const useQuizSessionControls = ({
   mode,
   questions,
@@ -47,7 +43,7 @@ export const useQuizSessionControls = ({
   setIsBuffering,
 }: UseQuizSessionControlsParams) => {
   const handleStartQuiz = useCallback(() => {
-    const shuffled = shuffleQuestions(questions);
+    const shuffled = shuffleArray(questions);
     const selected = shuffled.slice(0, selectedCount);
 
     // 시작 전 설정에서 고른 출제 수만큼 activeQuestions를 구성한다.
