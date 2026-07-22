@@ -69,6 +69,7 @@ export const AnswerPanel = ({
       <input
         type="text"
         value={userInput}
+        maxLength={200}
         onChange={(event) => onUserInputChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter" && !hasFeedback) {

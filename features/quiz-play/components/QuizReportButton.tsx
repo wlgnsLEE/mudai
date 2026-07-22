@@ -176,6 +176,7 @@ export const QuizReportButton = ({
 
             <textarea
               value={message}
+              maxLength={1000}
               onChange={(event) =>
                 setMessage(event.target.value.slice(0, 1000))
               }

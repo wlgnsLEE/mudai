@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type { YoutubePreviewPlayer } from "../types";
 import { createEmptyQuestion, ShowAlert, type CreateQuestion } from "../types";
+import { QUIZ_INPUT_LIMITS } from "../constants";
 
 type UseCreateQuestionsParams = {
   showAlert: ShowAlert;
@@ -41,6 +42,15 @@ export const useCreateQuestions = ({ showAlert }: UseCreateQuestionsParams) => {
   }, [resetVideoPreviewState]);
 
   const handleAddNewQuestion = useCallback(() => {
+    if (questions.length >= QUIZ_INPUT_LIMITS.questions) {
+      showAlert(
+        "問題数の上限",
+        `問題は最大${QUIZ_INPUT_LIMITS.questions}問まで追加できます。`,
+        "info",
+      );
+      return;
+    }
+
     // 기본 문제 구조를 한 곳에서 생성해 필드 누락을 방지한다.
     const newQuestion = createEmptyQuestion();
     const newQuestionIndex = questions.length;
@@ -48,7 +58,7 @@ export const useCreateQuestions = ({ showAlert }: UseCreateQuestionsParams) => {
     resetVideoPreviewState();
     setQuestions((prevQuestions) => [...prevQuestions, newQuestion]);
     setEditingQuestionIndex(newQuestionIndex);
-  }, [questions.length, resetVideoPreviewState]);
+  }, [questions.length, resetVideoPreviewState, showAlert]);
 
   const removeQuestion = useCallback(
     (index: number, event: React.MouseEvent) => {

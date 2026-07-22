@@ -12,6 +12,18 @@ export const QUIZ_TAG_LIST = [
 
 export type QuizTag = (typeof QUIZ_TAG_LIST)[number];
 
+export const QUIZ_INPUT_LIMITS = {
+  title: 100,
+  description: 1_000,
+  questions: 100,
+  textPrompt: 1_000,
+  url: 2_048,
+  answer: 200,
+  altAnswers: 1_000,
+  hint: 300,
+  videoTimeSeconds: 86_400,
+} as const;
+
 // 생성 화면에서 선택 가능한 퀴즈 타입.
 // UI 표시와 payload type 값을 같은 기준으로 유지하기 위해 상수화한다.
 export const QUIZ_TYPE_OPTIONS = [

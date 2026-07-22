@@ -6,6 +6,7 @@ import { createQuiz, updateQuiz } from "@/lib/api/quizzes";
 import type { CleanupFile, QuizMutationPayload, QuizType } from "@/types/api";
 import type { CreateQuestion, ShowAlert } from "../types";
 import { toSecondsNumber } from "../utils";
+import { QUIZ_INPUT_LIMITS } from "../constants";
 
 type UseQuizSubmitParams = {
   editId: string | null;
@@ -40,11 +41,60 @@ const hasInvalidQuestion = ({
   questions: CreateQuestion[];
   quizType: QuizType;
 }) => {
+  if (questions.length === 0) return true;
+
   return questions.some((question) => {
-    if (!question.answer) return true;
+    if (!question.answer.trim()) return true;
 
     // 動画 타입은 youtube_url이 필수, 나머지는 image_text가 필수다.
-    return quizType === "動画" ? !question.youtube_url : !question.image_text;
+    return quizType === "動画"
+      ? !question.youtube_url.trim()
+      : !question.image_text.trim();
+  });
+};
+
+const hasExceededInputLimit = ({
+  title,
+  description,
+  selectedTags,
+  questions,
+  quizType,
+}: {
+  title: string;
+  description: string;
+  selectedTags: string[];
+  questions: CreateQuestion[];
+  quizType: QuizType;
+}) => {
+  if (
+    title.trim().length > QUIZ_INPUT_LIMITS.title ||
+    description.length > QUIZ_INPUT_LIMITS.description ||
+    selectedTags.length > 2 ||
+    questions.length > QUIZ_INPUT_LIMITS.questions
+  ) {
+    return true;
+  }
+
+  return questions.some((question) => {
+    const promptLimit =
+      quizType === "文字だけ"
+        ? QUIZ_INPUT_LIMITS.textPrompt
+        : QUIZ_INPUT_LIMITS.url;
+    const startTime = toSecondsNumber(question.start_time);
+    const endTime = toSecondsNumber(question.end_time);
+
+    return (
+      question.image_text.length > promptLimit ||
+      question.answer.trim().length > QUIZ_INPUT_LIMITS.answer ||
+      question.alt_answers.length > QUIZ_INPUT_LIMITS.altAnswers ||
+      question.hint.length > QUIZ_INPUT_LIMITS.hint ||
+      question.answer_image.length > QUIZ_INPUT_LIMITS.url ||
+      question.youtube_url.length > QUIZ_INPUT_LIMITS.url ||
+      startTime < 0 ||
+      startTime > QUIZ_INPUT_LIMITS.videoTimeSeconds ||
+      endTime < 0 ||
+      endTime > QUIZ_INPUT_LIMITS.videoTimeSeconds
+    );
   });
 };
 
@@ -112,10 +162,27 @@ export const useQuizSubmit = ({
     async (event: React.FormEvent) => {
       event.preventDefault();
 
-      if (!title || hasInvalidQuestion({ questions, quizType })) {
+      if (!title.trim() || hasInvalidQuestion({ questions, quizType })) {
         showAlert(
           "入力確認",
           "問題の内容(画像/URL)と答えをすべて入力してください。",
+          "error",
+        );
+        return;
+      }
+
+      if (
+        hasExceededInputLimit({
+          title,
+          description,
+          selectedTags,
+          questions,
+          quizType,
+        })
+      ) {
+        showAlert(
+          "入力制限",
+          "文字数または問題数の上限を超えている項目があります。入力内容を確認してください。",
           "error",
         );
         return;

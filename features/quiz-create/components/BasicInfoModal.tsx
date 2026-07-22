@@ -4,6 +4,7 @@ import { CreatePreviewImage } from "./CreatePreviewImage";
 import { BasicInfoModalSkeleton } from "./BasicInfoModalSkeleton";
 import type { QuizType } from "@/types/api";
 import type { LucideIcon } from "lucide-react";
+import { QUIZ_INPUT_LIMITS } from "../constants";
 import {
   ArrowRight,
   Eye,
@@ -149,6 +150,7 @@ export const BasicInfoModal = ({
                         <input
                           type="text"
                           value={title}
+                          maxLength={QUIZ_INPUT_LIMITS.title}
                           onChange={(e) => onTitleChange(e.target.value)}
                           placeholder="タイトルを入力"
                           className="w-full bg-slate-50 border border-slate-200 focus:border-blue-400 rounded-md px-5 py-4 outline-none transition-all font-medium text-sm sm:text-lg dark:bg-zinc-900 dark:border-zinc-900 dark:placeholder-zinc-400 dark:text-zinc-200 shadow-sm dark:focus:border-b-zinc-400 ease-in-out duration-500"
@@ -161,6 +163,7 @@ export const BasicInfoModal = ({
                         </label>
                         <textarea
                           value={description}
+                          maxLength={QUIZ_INPUT_LIMITS.description}
                           onChange={(e) => onDescriptionChange(e.target.value)}
                           placeholder="クイズの説明を入力"
                           rows={3}

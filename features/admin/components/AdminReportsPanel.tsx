@@ -303,6 +303,7 @@ export const AdminReportsPanel = ({ accessToken }: AdminReportsPanelProps) => {
 
                   <textarea
                     value={adminNotes[report.id] ?? report.admin_note ?? ""}
+                    maxLength={1000}
                     onChange={(event) =>
                       setAdminNotes((prev) => ({
                         ...prev,

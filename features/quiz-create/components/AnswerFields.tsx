@@ -1,5 +1,6 @@
 import { Lightbulb } from "lucide-react";
 import type { CreateQuestion, UpdateQuestion } from "../types";
+import { QUIZ_INPUT_LIMITS } from "../constants";
 
 type AnswerFieldsProps = {
   question: CreateQuestion;
@@ -22,6 +23,7 @@ export const AnswerFields = ({
         <input
           type="text"
           value={question.answer}
+          maxLength={QUIZ_INPUT_LIMITS.answer}
           onChange={(e) =>
             onUpdateQuestion(questionIndex, "answer", e.target.value)
           }
@@ -38,6 +40,7 @@ export const AnswerFields = ({
         <input
           type="text"
           value={question.alt_answers}
+          maxLength={QUIZ_INPUT_LIMITS.altAnswers}
           onChange={(e) =>
             onUpdateQuestion(questionIndex, "alt_answers", e.target.value)
           }
@@ -55,6 +58,7 @@ export const AnswerFields = ({
         <input
           type="text"
           value={question.hint}
+          maxLength={QUIZ_INPUT_LIMITS.hint}
           onChange={(e) =>
             onUpdateQuestion(questionIndex, "hint", e.target.value)
           }

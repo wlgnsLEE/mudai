@@ -1,5 +1,6 @@
 import { PencilLine } from "lucide-react";
 import type { CreateQuestion, UpdateQuestion } from "../types";
+import { QUIZ_INPUT_LIMITS } from "../constants";
 
 type TextQuestionFieldsProps = {
   question: CreateQuestion;
@@ -21,6 +22,7 @@ export const TextQuestionFields = ({
 
       <textarea
         value={question.image_text}
+        maxLength={QUIZ_INPUT_LIMITS.textPrompt}
         onChange={(e) =>
           // 文字だけ 타입은 image_text 필드를 문제 문장 저장 용도로 사용한다.
           onUpdateQuestion(questionIndex, "image_text", e.target.value)

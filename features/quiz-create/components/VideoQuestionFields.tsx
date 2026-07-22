@@ -6,6 +6,7 @@ import type {
   UpdateQuestion,
   YoutubePreviewPlayer,
 } from "../types";
+import { QUIZ_INPUT_LIMITS } from "../constants";
 
 type VideoQuestionFieldsProps = {
   question: CreateQuestion;
@@ -45,12 +46,12 @@ export const VideoQuestionFields = ({
   };
 
   const clampToVideoDuration = (seconds: number) => {
-    // 영상 길이를 알고 있을 때는 종료 시간이 영상 길이를 넘지 않도록 제한한다.
-    if (videoDuration > 0 && seconds > videoDuration) {
-      return videoDuration;
-    }
+    const maximum =
+      videoDuration > 0
+        ? Math.min(videoDuration, QUIZ_INPUT_LIMITS.videoTimeSeconds)
+        : QUIZ_INPUT_LIMITS.videoTimeSeconds;
 
-    return seconds;
+    return Math.min(seconds, maximum);
   };
 
   const syncStartTimeFromPlayer = () => {
@@ -97,6 +98,7 @@ export const VideoQuestionFields = ({
       <input
         type="text"
         value={question.youtube_url}
+        maxLength={QUIZ_INPUT_LIMITS.url}
         onChange={(e) =>
           onUpdateQuestion(questionIndex, "youtube_url", e.target.value)
         }
@@ -153,7 +155,11 @@ export const VideoQuestionFields = ({
 
           <TimeDurationInput
             value={question.start_time ?? ""}
-            maxSeconds={videoDuration > 0 ? videoDuration : undefined}
+            maxSeconds={
+              videoDuration > 0
+                ? Math.min(videoDuration, QUIZ_INPUT_LIMITS.videoTimeSeconds)
+                : QUIZ_INPUT_LIMITS.videoTimeSeconds
+            }
             onChange={(newStartTime) => {
               onUpdateQuestion(questionIndex, "start_time", newStartTime);
 
@@ -189,7 +195,11 @@ export const VideoQuestionFields = ({
 
           <TimeDurationInput
             value={question.end_time ?? ""}
-            maxSeconds={videoDuration > 0 ? videoDuration : undefined}
+            maxSeconds={
+              videoDuration > 0
+                ? Math.min(videoDuration, QUIZ_INPUT_LIMITS.videoTimeSeconds)
+                : QUIZ_INPUT_LIMITS.videoTimeSeconds
+            }
             onChange={(newEndTime) => {
               const currentStartTime = getNumberValue(question.start_time);
 
