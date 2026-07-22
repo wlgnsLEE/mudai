@@ -1,3 +1,5 @@
+import type { QuizTag } from "@/types/api";
+
 // 퀴즈 생성/목록 필터에서 공통으로 쓰는 태그 후보.
 // 나중에 서버에서 태그를 내려주게 되면 이 파일만 교체하면 된다.
 export const QUIZ_TAG_LIST = [
@@ -8,9 +10,7 @@ export const QUIZ_TAG_LIST = [
   "人物",
   "スポーツ",
   "ネタ",
-] as const;
-
-export type QuizTag = (typeof QUIZ_TAG_LIST)[number];
+] as const satisfies readonly QuizTag[];
 
 export const QUIZ_INPUT_LIMITS = {
   title: 100,

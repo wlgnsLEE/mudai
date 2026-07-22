@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import type { QuizTag } from "@/types/api";
 import { QUIZ_TAG_LIST } from "../constants";
 import { ShowAlert } from "../types";
 
@@ -8,11 +9,11 @@ type UseQuizTagsParams = {
 };
 
 export const useQuizTags = ({ showAlert, maxTags = 2 }: UseQuizTagsParams) => {
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedTags, setSelectedTags] = useState<QuizTag[]>([]);
   const [isTagListOpen, setIsTagListOpen] = useState(false);
 
   const toggleTag = useCallback(
-    (tag: string) => {
+    (tag: QuizTag) => {
       if (selectedTags.includes(tag)) {
         // 이미 선택된 태그는 다시 누르면 제거한다.
         setSelectedTags(

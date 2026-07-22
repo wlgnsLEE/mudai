@@ -3,7 +3,12 @@ import type { RefObject } from "react";
 import { supabase } from "@/lib/supabase";
 import { ApiError } from "@/lib/api/client";
 import { createQuiz, updateQuiz } from "@/lib/api/quizzes";
-import type { CleanupFile, QuizMutationPayload, QuizType } from "@/types/api";
+import type {
+  CleanupFile,
+  QuizMutationPayload,
+  QuizTag,
+  QuizType,
+} from "@/types/api";
 import type { CreateQuestion, ShowAlert } from "../types";
 import { toSecondsNumber } from "../utils";
 import { QUIZ_INPUT_LIMITS } from "../constants";
@@ -14,7 +19,7 @@ type UseQuizSubmitParams = {
   title: string;
   userId: string | null;
   quizType: QuizType;
-  selectedTags: string[];
+  selectedTags: QuizTag[];
   description: string;
   isPublic: boolean;
   questions: CreateQuestion[];
@@ -62,7 +67,7 @@ const hasExceededInputLimit = ({
 }: {
   title: string;
   description: string;
-  selectedTags: string[];
+  selectedTags: QuizTag[];
   questions: CreateQuestion[];
   quizType: QuizType;
 }) => {
@@ -111,7 +116,7 @@ const buildQuizPayload = ({
   title: string;
   userId: string | null;
   quizType: QuizType;
-  selectedTags: string[];
+  selectedTags: QuizTag[];
   description: string;
   finalThumbnailUrl: string;
   isPublic: boolean;

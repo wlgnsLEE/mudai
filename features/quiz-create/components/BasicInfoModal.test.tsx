@@ -14,7 +14,7 @@ const baseProps = {
   isPublic: true,
   isPolicyAccepted: false,
   selectedTags: [],
-  tagList: ["J-POP", "K-POP"],
+  tagList: ["ゲーム", "漫画"] as const,
   isTagListOpen: false,
   onPolicyAcceptedChange: vi.fn(),
   onTitleChange: vi.fn(),

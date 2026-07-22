@@ -5,7 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { ApiError } from "@/lib/api/client";
 import { getQuizForEdit } from "@/lib/api/quizzes";
 import type { CreateQuestion, ShowAlert } from "../types";
-import type { QuizType } from "@/types/api";
+import type { QuizTag, QuizType } from "@/types/api";
+import { QUIZ_TAG_LIST } from "../constants";
 
 type UseCreateQuizBootstrapParams = {
   editId: string | null;
@@ -21,7 +22,7 @@ type UseCreateQuizBootstrapParams = {
   setTitle: (value: string) => void;
   setType: (value: QuizType) => void;
   setDescription: (value: string) => void;
-  setSelectedTags: (value: string[]) => void;
+  setSelectedTags: (value: QuizTag[]) => void;
   setThumbnailPreview: (value: string) => void;
   setIsPublic: (value: boolean) => void;
   setQuestions: (value: CreateQuestion[]) => void;
@@ -158,7 +159,10 @@ export const useCreateQuizBootstrap = ({
         setTitle(quiz.title);
         setType(quiz.type);
         setDescription(quiz.description || "");
-        setSelectedTags(quiz.tags || []);
+        const knownTags = quiz.tags.filter((tag): tag is QuizTag =>
+          QUIZ_TAG_LIST.includes(tag as QuizTag),
+        );
+        setSelectedTags(knownTags);
         setThumbnailPreview(quiz.thumbnail_url || "");
         setIsPublic(quiz.is_public ?? true);
 

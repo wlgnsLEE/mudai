@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { CreatePreviewImage } from "./CreatePreviewImage";
 import { BasicInfoModalSkeleton } from "./BasicInfoModalSkeleton";
-import type { QuizType } from "@/types/api";
+import type { QuizTag, QuizType } from "@/types/api";
 import type { LucideIcon } from "lucide-react";
 import { QUIZ_INPUT_LIMITS } from "../constants";
 import {
@@ -31,8 +31,8 @@ type BasicInfoModalProps = {
   isPublic: boolean;
   isPolicyAccepted: boolean;
 
-  selectedTags: string[];
-  tagList: readonly string[];
+  selectedTags: QuizTag[];
+  tagList: readonly QuizTag[];
   isTagListOpen: boolean;
 
   onPolicyAcceptedChange: (value: boolean) => void;
@@ -43,7 +43,7 @@ type BasicInfoModalProps = {
   onQuizTypeChange: (value: QuizType) => void;
   onPublicChange: (value: boolean) => void;
   onTagListOpenChange: (value: boolean) => void;
-  onToggleTag: (tag: string) => void;
+  onToggleTag: (tag: QuizTag) => void;
   onComplete: () => void;
 };
 
