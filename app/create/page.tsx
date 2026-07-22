@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, Suspense, useRef, useCallback } from "react";
+import React, {
+  useState,
+  Suspense,
+  useRef,
+  useCallback,
+  useEffect,
+} from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CustomAlert } from "@/components/custom_alert";
@@ -64,6 +70,12 @@ function CreateQuizContent() {
     type: "info" as AlertType,
     onConfirm: () => {},
   });
+
+  useEffect(() => {
+    if (!thumbnailPreview.startsWith("blob:")) return;
+
+    return () => URL.revokeObjectURL(thumbnailPreview);
+  }, [thumbnailPreview]);
 
   const closeAlert = useCallback(() => {
     setAlertConfig((prev) => ({ ...prev, isOpen: false }));
