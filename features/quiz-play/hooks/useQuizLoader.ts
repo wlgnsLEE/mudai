@@ -5,11 +5,7 @@ import { ApiError } from "@/lib/api/client";
 import { getQuizDetail } from "@/lib/api/quizzes";
 import type { Question, Quiz } from "@/types/api";
 import type { ShowQuizAlert } from "../types";
-
-type QuickStartStoredQuiz = Quiz & {
-  questionCount: number;
-  timeLimit: number;
-};
+import { parseQuickStartSession } from "../utils/quickStartStorage";
 
 type UseQuizLoaderParams = {
   quizId: string | null;
@@ -51,13 +47,33 @@ export const useQuizLoader = ({
 }: UseQuizLoaderParams) => {
   useEffect(() => {
     const loadQuickStartQuiz = () => {
-      const storedQuiz = sessionStorage.getItem("quickStartQuiz");
-      const storedQuestions = sessionStorage.getItem("quickStartQuestions");
+      let storedQuiz: string | null = null;
+      let storedQuestions: string | null = null;
 
-      if (!storedQuiz || !storedQuestions) {
+      try {
+        storedQuiz = sessionStorage.getItem("quickStartQuiz");
+        storedQuestions = sessionStorage.getItem("quickStartQuestions");
+      } catch (error) {
+        console.error("Quick Start 저장 데이터 접근 실패:", error);
+      }
+
+      const sessionData =
+        storedQuiz && storedQuestions
+          ? parseQuickStartSession(storedQuiz, storedQuestions)
+          : null;
+
+      if (!sessionData) {
+        try {
+          sessionStorage.removeItem("quickStartQuiz");
+          sessionStorage.removeItem("quickStartQuestions");
+        } catch (error) {
+          console.error("Quick Start 저장 데이터 정리 실패:", error);
+        }
+
         showAlert({
           title: "エラー",
-          message: "クイックスタートのデータが見つかりません。",
+          message:
+            "クイックスタートのデータを読み込めませんでした。もう一度お試しください。",
           type: "error",
           showCancel: false,
           onConfirm: onNavigateToList,
@@ -65,8 +81,7 @@ export const useQuizLoader = ({
         return;
       }
 
-      const parsedQuiz = JSON.parse(storedQuiz) as QuickStartStoredQuiz;
-      const parsedQuestions = JSON.parse(storedQuestions) as Question[];
+      const { quiz: parsedQuiz, questions: parsedQuestions } = sessionData;
 
       setQuiz(parsedQuiz);
       setQuestions(parsedQuestions);
