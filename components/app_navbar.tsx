@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
@@ -126,9 +127,11 @@ export function AppNavbar() {
             href="/list?resetFilters=1"
             className="flex items-center gap-3 transition-transform duration-300 ease-in-out hover:scale-110"
           >
-            <img
+            <Image
               src="/logos/quiz-home_icon.png"
               alt="クイズホーム"
+              width={64}
+              height={64}
               className="w-12 h-12 sm:w-16 sm:h-16"
               onError={(e) => {
                 e.currentTarget.style.display = "none";

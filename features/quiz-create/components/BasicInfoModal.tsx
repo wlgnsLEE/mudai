@@ -2,17 +2,15 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { CreatePreviewImage } from "./CreatePreviewImage";
 import { BasicInfoModalSkeleton } from "./BasicInfoModalSkeleton";
-import type { QuizTag, QuizType } from "@/types/api";
+import type { QuizType } from "@/types/api";
 import type { LucideIcon } from "lucide-react";
 import { QUIZ_INPUT_LIMITS } from "../constants";
 import {
   ArrowRight,
   Eye,
   EyeOff,
-  FileText,
   Image as ImageIcon,
   PencilLine,
-  Plus,
   Ungroup,
   Upload,
   Video,
@@ -31,10 +29,6 @@ type BasicInfoModalProps = {
   isPublic: boolean;
   isPolicyAccepted: boolean;
 
-  selectedTags: QuizTag[];
-  tagList: readonly QuizTag[];
-  isTagListOpen: boolean;
-
   onPolicyAcceptedChange: (value: boolean) => void;
   onTitleChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
@@ -42,8 +36,6 @@ type BasicInfoModalProps = {
   onThumbnailClear: () => void;
   onQuizTypeChange: (value: QuizType) => void;
   onPublicChange: (value: boolean) => void;
-  onTagListOpenChange: (value: boolean) => void;
-  onToggleTag: (tag: QuizTag) => void;
   onComplete: () => void;
 };
 
@@ -83,9 +75,6 @@ export const BasicInfoModal = ({
   thumbnailPreview,
   quizType,
   isPublic,
-  selectedTags,
-  tagList,
-  isTagListOpen,
   isPolicyAccepted,
   onPolicyAcceptedChange,
   onTitleChange,
@@ -94,8 +83,6 @@ export const BasicInfoModal = ({
   onThumbnailClear,
   onQuizTypeChange,
   onPublicChange,
-  onTagListOpenChange,
-  onToggleTag,
   onComplete,
 }: BasicInfoModalProps) => {
   return (
@@ -297,77 +284,6 @@ export const BasicInfoModal = ({
                         </div>
                       </div>
 
-                      {/* 태그 기능 -> 일단 폐기 하고 추후에 넣을지 결정 */}
-                      <div className="pt-2">
-                        <div className="flex gap-2">
-                          {/* <button
-                          type="button"
-                          onClick={() => onTagListOpenChange(!isTagListOpen)}
-                          className={`flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer ${
-                            selectedTags.length > 0
-                              ? "bg-gradient-to-br from-sky-400 to-blue-500 text-white dark:from-zinc-200 dark:to-zinc-400 dark:text-zinc-700 dark:hover:bg-zinc-200"
-                              : "bg-gray-200 text-gray-600 hover:bg-gray-100 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                          }`}
-                        >
-                          <Plus
-                            className={`w-4 h-4 transition-transform duration-300 ${
-                              isTagListOpen ? "rotate-45" : ""
-                            }`}
-                          />
-                          <span>
-                            タグを追加{" "}
-                            {selectedTags.length > 0 &&
-                              `(${selectedTags.length}/2)`}
-                          </span>
-                        </button> */}
-
-                          {/* 태그 리스트가 닫혀 있어도 선택된 태그는 요약 배지로 보여준다. */}
-                          {/* {!isTagListOpen && selectedTags.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 mt-2 mb-2">
-                            {selectedTags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="bg-sky-50 dark:bg-zinc-900 text-sky-600 dark:text-zinc-400 text-xs font-bold px-2.5 py-1 rounded-lg"
-                              >
-                                #{tag}
-                              </span>
-                            ))}
-                          </div>
-                        )} */}
-                        </div>
-
-                        {/* <AnimatePresence>
-                        {isTagListOpen && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="overflow-hidden mt-1"
-                          >
-                            <div className="flex flex-wrap gap-2 p-3 bg-gray-50 dark:bg-zinc-900 rounded-2xl border-2 border-dashed border-gray-200 dark:border-zinc-700">
-                              {tagList.map((tag) => {
-                                const isSelected = selectedTags.includes(tag);
-
-                                return (
-                                  <button
-                                    key={tag}
-                                    type="button"
-                                    onClick={() => onToggleTag(tag)}
-                                    className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                                      isSelected
-                                        ? "bg-gradient-to-br from-sky-400 to-blue-500 text-white shadow-sm dark:from-zinc-400 dark:to-zinc-700"
-                                        : "bg-white border text-gray-500 hover:bg-gray-100 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-700"
-                                    }`}
-                                  >
-                                    #{tag}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence> */}
-                      </div>
                     </div>
                   </div>
                 </div>

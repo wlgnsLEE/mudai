@@ -1,6 +1,5 @@
 import { motion } from "motion/react";
 import {
-  CheckCircle,
   Image as ImageIcon,
   LayoutList,
   PencilLine,

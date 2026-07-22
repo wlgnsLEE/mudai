@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Home, LogIn } from "lucide-react";
+import { Home } from "lucide-react";
 import { CustomAlert } from "@/components/custom_alert";
 
 export default function LoginPage() {
@@ -136,8 +137,11 @@ export default function LoginPage() {
                 onClick={() => handleOAuthLogin("google")}
                 className="flex items-center justify-center gap-3 w-full bg-white border border-slate-200 text-gray-700 font-medium py-2.5 rounded-md shadow-sm hover:bg-gray-50 transition-all cursor-pointer"
               >
-                <img
+                <Image
                   src="https://www.svgrepo.com/show/475656/google-color.svg"
+                  width={28}
+                  height={28}
+                  unoptimized
                   className="w-7 h-7"
                   alt="Google"
                 />
@@ -151,9 +155,11 @@ export default function LoginPage() {
                   onClick={() => handleOAuthLogin("x")}
                   className="flex items-center justify-center gap-3 w-full bg-[#000000] text-white font-medium py-3.5 rounded-md shadow-sm hover:bg-gray-800 transition-all cursor-pointer"
                 >
-                  <img
+                  <Image
                     src="/logos/x_base.png"
                     alt="X Logo"
+                    width={26}
+                    height={26}
                     className="w-6.5 h-6.5 object-cover block"
                   />
                   Xで続ける
@@ -173,14 +179,18 @@ export default function LoginPage() {
                 className="group flex items-center justify-center gap-3 w-full bg-[#06C755] text-white font-medium py-1.5 rounded-md shadow-sm hover:bg-[#05b34d] transition-all duration-0 cursor-pointer"
               >
                 {/* 라인 로고 (SVG) */}
-                <img
+                <Image
                   src="/logos/line_base.png"
                   alt="LINE Logo"
+                  width={40}
+                  height={40}
                   className="w-10 h-10 object-cover block group-hover:hidden"
                 />
-                <img
+                <Image
                   src="/logos/line_hover.png"
                   alt="LINE Logo"
+                  width={40}
+                  height={40}
                   className="w-10 h-10 object-contain hidden group-hover:block"
                 />
                 LINEで続ける

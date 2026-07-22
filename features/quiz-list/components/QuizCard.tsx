@@ -44,7 +44,7 @@ export const QuizCard = ({ quiz, isMobile }: QuizCardProps) => {
       whileHover={isMobile ? {} : { y: -8, scale: 1.04 }}
     >
       <Link
-        href={`/quiz?id=${quiz.id}`}
+        href={`/quiz/${quiz.public_id}`}
         className="group block bg-white dark:bg-zinc-800 duration-300 overflow-hidden h-full rounded-sm border border-slate-200"
       >
         <div className="relative h-44 overflow-hidden">

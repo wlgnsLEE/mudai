@@ -10,7 +10,6 @@ import {
   ImageIcon,
   PencilLine,
   Search,
-  Tag,
   Video,
   Zap,
 } from "lucide-react";
@@ -20,19 +19,12 @@ type QuizListFiltersProps = {
 
   searchQuery: string;
   selectedCategory: QuizListCategory;
-  selectedFilterTags: string[];
-
   isCategoryMenuOpen: boolean;
-  isTagMenuOpen: boolean;
-
-  tagList: readonly string[];
 
   onSearchQueryChange: (value: string) => void;
   onSelectedCategoryChange: (value: QuizListCategory) => void;
-  onSelectedFilterTagsChange: (tags: string[]) => void;
 
   onCategoryMenuOpenChange: (value: boolean) => void;
-  onTagMenuOpenChange: (value: boolean) => void;
 
   onQuickStartClick: () => void;
 };
@@ -73,28 +65,12 @@ export const QuizListFilters = ({
   filterMenuRef,
   searchQuery,
   selectedCategory,
-  selectedFilterTags,
   isCategoryMenuOpen,
-  isTagMenuOpen,
-  tagList,
   onSearchQueryChange,
   onSelectedCategoryChange,
-  onSelectedFilterTagsChange,
   onCategoryMenuOpenChange,
-  onTagMenuOpenChange,
   onQuickStartClick,
 }: QuizListFiltersProps) => {
-  const toggleTag = (tag: string) => {
-    if (selectedFilterTags.includes(tag)) {
-      onSelectedFilterTagsChange(
-        selectedFilterTags.filter((selectedTag) => selectedTag !== tag),
-      );
-      return;
-    }
-
-    onSelectedFilterTagsChange([...selectedFilterTags, tag]);
-  };
-
   return (
     <motion.div
       className="sticky top-[46px] sm:top-[66px] z-40 mb-8"
@@ -125,7 +101,6 @@ export const QuizListFilters = ({
                 type="button"
                 onClick={() => {
                   onCategoryMenuOpenChange(!isCategoryMenuOpen);
-                  onTagMenuOpenChange(false);
                 }}
                 className={`flex h-full items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-8 py-4 cursor-pointer font-medium transition-all backdrop-blur-xl whitespace-nowrap ${
                   selectedCategory !== "すべて"
@@ -186,87 +161,6 @@ export const QuizListFilters = ({
                 )}
               </AnimatePresence>
             </div>
-
-            {/* 태그 필터 */}
-            {/* 일단은 비활성화 -> 추후에 고민 후 복구시키던지 함 */}
-            {/* <div className="relative flex-1 md:flex-none">
-              <motion.button
-                type="button"
-                onClick={() => {
-                  onTagMenuOpenChange(!isTagMenuOpen);
-                  onCategoryMenuOpenChange(false);
-                }}
-                className={`flex items-center justify-between h-full w-full md:w-auto gap-2 px-4 sm:px-6 py-4 cursor-pointer font-bold border transition-all whitespace-nowrap ${
-                  selectedFilterTags.length > 0
-                    ? "bg-sky-50 border-sky-300 text-sky-700 dark:text-zinc-700 dark:border-zinc-200 dark:bg-zinc-200"
-                    : "border-slate-200 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:border-zinc-900 dark:bg-zinc-900 dark:hover:bg-zinc-950"
-                }`}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <div className="flex items-center gap-2">
-                  <Tag className="w-3 h-3 sm:w-4 sm:h-4" />
-                  <span className="text-xs sm:text-sm">タグ</span>
-
-                  {selectedFilterTags.length > 0 && (
-                    <span className="bg-sky-500 text-white text-xs px-2 py-0.5 rounded-lg font-bold dark:bg-zinc-800">
-                      {selectedFilterTags.length}
-                    </span>
-                  )}
-                </div>
-
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${
-                    isTagMenuOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </motion.button>
-
-              <AnimatePresence>
-                {isTagMenuOpen && (
-                  <motion.div
-                    className="absolute top-full mt-2 right-0 z-20 bg-white dark:bg-zinc-700 p-2 w-72 border border-slate-200 dark:border-zinc-600"
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="flex flex-wrap gap-2">
-                      <motion.button
-                        type="button"
-                        onClick={() => onSelectedFilterTagsChange([])}
-                        className={`px-4 py-2 text-sm border cursor-pointer ${
-                          selectedFilterTags.length === 0
-                            ? "bg-slate-800 border-slate-800 text-white dark:bg-zinc-500 dark:border-zinc-500 dark:text-zinc-100 "
-                            : "bg-white border-slate-200 text-gray-700 hover:bg-slate-100 dark:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-200 dark:hover:text-zinc-700 dark:hover:border-zinc-200"
-                        }`}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        すべて
-                      </motion.button>
-
-                      {tagList.map((tag) => (
-                        <motion.button
-                          key={tag}
-                          type="button"
-                          onClick={() => toggleTag(tag)}
-                          className={`px-4 py-2 text-sm border cursor-pointer ${
-                            selectedFilterTags.includes(tag)
-                              ? "bg-sky-500 border-sky-500 text-white dark:bg-zinc-300 dark:border-zinc-300 dark:text-zinc-700"
-                              : "bg-white border-slate-200 text-gray-700 hover:bg-gray-100 dark:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-200 dark:hover:text-zinc-700 dark:hover:border-zinc-200"
-                          }`}
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                        >
-                          #{tag}
-                        </motion.button>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div> */}
 
             {/* 퀵스타트 버튼 */}
             <motion.button

@@ -13,6 +13,18 @@ const nextConfig: NextConfig = {
         destination: "/list",
         permanent: false,
       },
+      {
+        source: "/quiz",
+        has: [
+          {
+            type: "query",
+            key: "id",
+            value: "(?<id>[1-9]\\d*)",
+          },
+        ],
+        destination: "/quiz/:id",
+        permanent: true,
+      },
     ];
   },
 
@@ -41,6 +53,25 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "placehold.jp",
         pathname: "/**",
+      },
+
+      // Quick Start의 YTMusic 아티스트 이미지
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "yt3.ggpht.com",
+        pathname: "/**",
+      },
+
+      // Google 로그인 버튼의 외부 SVG 로고
+      {
+        protocol: "https",
+        hostname: "www.svgrepo.com",
+        pathname: "/show/**",
       },
     ],
   },

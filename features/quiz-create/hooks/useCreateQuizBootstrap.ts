@@ -16,7 +16,6 @@ type UseCreateQuizBootstrapParams = {
 
   accessTokenRef: RefObject<string | null>;
 
-  setIsCheckingAuth: (value: boolean) => void;
   setUserId: (value: string | null) => void;
 
   setTitle: (value: string) => void;
@@ -34,7 +33,6 @@ export const useCreateQuizBootstrap = ({
   closeAlert,
   showAlert,
   accessTokenRef,
-  setIsCheckingAuth,
   setUserId,
   setTitle,
   setType,
@@ -87,7 +85,6 @@ export const useCreateQuizBootstrap = ({
       // 이후 저장/cleanup 요청에서 재사용할 수 있도록 최신 access token을 보관한다.
       accessTokenRef.current = session.access_token;
       setUserId(session.user.id);
-      setIsCheckingAuth(false);
     };
 
     checkAccess();
@@ -96,7 +93,6 @@ export const useCreateQuizBootstrap = ({
     closeAlert,
     showAlert,
     accessTokenRef,
-    setIsCheckingAuth,
     setUserId,
   ]);
 

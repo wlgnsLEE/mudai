@@ -445,7 +445,7 @@ export const AdminReportsPanel = ({ accessToken }: AdminReportsPanelProps) => {
 
                   {quiz && (
                     <a
-                      href={`/quiz?id=${report.quiz_id}`}
+                      href={`/quiz/${quiz.public_id}`}
                       target="_blank"
                       rel="noreferrer"
                       className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/10"

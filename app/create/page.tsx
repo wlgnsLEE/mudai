@@ -43,7 +43,6 @@ const ImagePieceEditorModal = dynamic(
 function CreateQuizContent() {
   const router = useRouter();
 
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [title, setTitle] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
   const [type, setType] = useState<QuizType>("画像");
@@ -94,12 +93,8 @@ function CreateQuizContent() {
   );
 
   const {
-    tagList,
     selectedTags,
     setSelectedTags,
-    isTagListOpen,
-    setIsTagListOpen,
-    toggleTag,
   } = useQuizTags({
     showAlert,
   });
@@ -128,7 +123,6 @@ function CreateQuizContent() {
     closeAlert,
     showAlert,
     accessTokenRef,
-    setIsCheckingAuth,
     setUserId,
     setTitle,
     setType,
@@ -354,9 +348,6 @@ function CreateQuizContent() {
         thumbnailPreview={thumbnailPreview}
         quizType={type}
         isPublic={isPublic}
-        selectedTags={selectedTags}
-        tagList={tagList}
-        isTagListOpen={isTagListOpen}
         onTitleChange={setTitle}
         onDescriptionChange={setDescription}
         isPolicyAccepted={isPolicyAccepted}
@@ -372,8 +363,6 @@ function CreateQuizContent() {
         }}
         onQuizTypeChange={setType}
         onPublicChange={setIsPublic}
-        onTagListOpenChange={setIsTagListOpen}
-        onToggleTag={toggleTag}
         onComplete={() => {
           setIsSettingsComplete(true);
           setIsSettingsOpen(false);

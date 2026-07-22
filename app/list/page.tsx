@@ -44,16 +44,13 @@ function QuizListContent() {
   );
 
   const {
-    tagList,
     filterMenuRef,
     selectedCategory,
     searchQuery,
-    isTagMenuOpen,
     isCategoryMenuOpen,
     selectedFilterTags,
     setSelectedCategory,
     setSearchQuery,
-    setIsTagMenuOpen,
     setIsCategoryMenuOpen,
     setSelectedFilterTags,
   } = useQuizListFilters();
@@ -95,7 +92,6 @@ function QuizListContent() {
     setSelectedCategory("すべて");
     setSelectedFilterTags([]);
     setIsCategoryMenuOpen(false);
-    setIsTagMenuOpen(false);
 
     router.replace("/list", { scroll: false });
   }, [
@@ -105,7 +101,6 @@ function QuizListContent() {
     setSelectedCategory,
     setSelectedFilterTags,
     setIsCategoryMenuOpen,
-    setIsTagMenuOpen,
   ]);
 
   const { quizzes, isLoading, hasMore, isLoadingMore, loadMore } = useQuizList({
@@ -128,15 +123,10 @@ function QuizListContent() {
         filterMenuRef={filterMenuRef}
         searchQuery={searchQuery}
         selectedCategory={selectedCategory}
-        selectedFilterTags={selectedFilterTags}
         isCategoryMenuOpen={isCategoryMenuOpen}
-        isTagMenuOpen={isTagMenuOpen}
-        tagList={tagList}
         onSearchQueryChange={setSearchQuery}
         onSelectedCategoryChange={setSelectedCategory}
-        onSelectedFilterTagsChange={setSelectedFilterTags}
         onCategoryMenuOpenChange={setIsCategoryMenuOpen}
-        onTagMenuOpenChange={setIsTagMenuOpen}
         onQuickStartClick={openQuickStart}
       />
 

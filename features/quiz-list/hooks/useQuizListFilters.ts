@@ -1,23 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { QuizListCategory } from "@/types/api";
 
-const TAG_LIST = [
-  "ゲーム",
-  "放送",
-  "漫画",
-  "常識",
-  "人物",
-  "スポーツ",
-  "ネタ",
-] as const;
-
 export const useQuizListFilters = () => {
   const filterMenuRef = useRef<HTMLDivElement | null>(null);
 
   const [selectedCategory, setSelectedCategory] =
     useState<QuizListCategory>("すべて");
   const [searchQuery, setSearchQuery] = useState("");
-  const [isTagMenuOpen, setIsTagMenuOpen] = useState(false);
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
 
@@ -29,7 +18,6 @@ export const useQuizListFilters = () => {
         !filterMenuRef.current.contains(event.target as Node)
       ) {
         setIsCategoryMenuOpen(false);
-        setIsTagMenuOpen(false);
       }
     };
 
@@ -41,18 +29,15 @@ export const useQuizListFilters = () => {
   }, []);
 
   return {
-    tagList: TAG_LIST,
     filterMenuRef,
 
     selectedCategory,
     searchQuery,
-    isTagMenuOpen,
     isCategoryMenuOpen,
     selectedFilterTags,
 
     setSelectedCategory,
     setSearchQuery,
-    setIsTagMenuOpen,
     setIsCategoryMenuOpen,
     setSelectedFilterTags,
   };

@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
 import { RefreshCw } from "lucide-react";
-import Loader from "@/components/dots_loader";
 import ListLoader from "@/components/list_loader";
 import type { Quiz } from "@/types/api";
 import { QuizCard } from "./QuizCard";
@@ -28,11 +27,6 @@ export const QuizGrid = ({
 
   if (quizzes.length === 0) {
     return (
-      // <Loader
-      //   type="error"
-      //   message_main="データが見つかりませんでした"
-      //   message_sub="検索条件を変更してみてください"
-      // />
       <motion.div
         className="mx-[40px] sm:mx-[120px] mt-[80px] sm:mt-[85px] flex h-[159px] sm:h-[199px] items-center justify-center bg-slate-100 dark:bg-zinc-950/95 text-center"
         initial={{ opacity: 0, y: 40 }}

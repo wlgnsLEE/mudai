@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
 import type { YoutubeTrack } from "@/types/api";
 import type {
   QuickStartDuration,
@@ -223,9 +224,13 @@ export const QuickStartModal = ({
             ) : (
               <div className="space-y-2 text-center pt-6">
                 {artistThumbnailUrl && (
-                  <img
+                  <Image
                     src={artistThumbnailUrl}
                     alt={artistOfficialName || artist}
+                    width={450}
+                    height={450}
+                    quality={95}
+                    sizes="(max-width: 448px) 100vw, 448px"
                     className="mx-auto h-65 w-full rounded-sm object-cover mb-6"
                   />
                 )}

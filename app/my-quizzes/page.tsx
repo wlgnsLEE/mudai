@@ -14,7 +14,6 @@ import { useMyQuizzes } from "@/features/my-quizzes/hooks/useMyQuizzes";
 import { useDeleteMyQuiz } from "@/features/my-quizzes/hooks/useDeleteMyQuiz";
 
 // 페이지 컴포넌트들
-import { MyQuizzesHeader } from "@/features/my-quizzes/components/MyQuizzesHeader";
 import { EmptyMyQuizzesScreen } from "@/features/my-quizzes/components/EmptyMyQuizzesScreen";
 import { MyQuizzesStats } from "@/features/my-quizzes/components/MyQuizzesStats";
 import { MyQuizzesList } from "@/features/my-quizzes/components/MyQuizzesList";
@@ -73,9 +72,6 @@ export default function MyQuizzesPage() {
       <GridHoles />
 
       <AppNavbar />
-
-      {/* Header */}
-      {/* <MyQuizzesHeader /> */}
 
       {/* Main Content */}
       <main className="relative z-10 mt-3 px-3 sm:px-6 pb-20">

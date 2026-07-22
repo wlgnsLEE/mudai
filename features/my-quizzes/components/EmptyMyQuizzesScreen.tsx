@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { motion } from "motion/react";
-import { BookOpen, Plus, Sparkles } from "lucide-react";
+import { BookOpen, Plus } from "lucide-react";
 
 export const EmptyMyQuizzesScreen = () => {
   return (

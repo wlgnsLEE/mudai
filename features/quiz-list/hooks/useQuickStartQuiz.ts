@@ -179,6 +179,7 @@ export const useQuickStartQuiz = ({ showAlert }: UseQuickStartQuizParams) => {
         timeLimit: number;
       } = {
         id: 0,
+        public_id: "0000000000000000",
         title: `⚡ クイック: ${qsArtist}`,
         type: "動画",
         user_id: null,

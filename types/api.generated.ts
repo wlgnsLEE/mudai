@@ -511,6 +511,11 @@ export interface components {
             /** Limit */
             limit: number;
         };
+        /** NotificationQuizResponse */
+        NotificationQuizResponse: {
+            /** Public Id */
+            public_id: string;
+        };
         /** QuestionResponse */
         QuestionResponse: {
             /** Id */
@@ -622,6 +627,8 @@ export interface components {
         QuizReportQuizResponse: {
             /** Id */
             id: number;
+            /** Public Id */
+            public_id: string;
             /** Title */
             title: string;
             /** User Id */
@@ -672,6 +679,8 @@ export interface components {
         QuizResponse: {
             /** Id */
             id: number;
+            /** Public Id */
+            public_id: string;
             /** Title */
             title: string;
             /**
@@ -846,6 +855,7 @@ export interface components {
             read_at: string | null;
             /** Created At */
             created_at: string;
+            quizzes?: components["schemas"]["NotificationQuizResponse"] | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -974,7 +984,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                quiz_id: number;
+                quiz_id: string;
             };
             cookie?: never;
         };

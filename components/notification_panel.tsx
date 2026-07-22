@@ -114,7 +114,7 @@ export const NotificationPanel = ({
                     {notification.quiz_id && (
                       <div className="px-4 pb-3 pl-11">
                         <Link
-                          href={`/quiz?id=${notification.quiz_id}`}
+                          href={`/quiz/${notification.quizzes?.public_id ?? notification.quiz_id}`}
                           onClick={onClose}
                           className="text-xs font-bold text-sky-700 hover:text-sky-500"
                         >
