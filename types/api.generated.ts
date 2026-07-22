@@ -1254,7 +1254,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NormalizeSuccessResponse"] | components["schemas"]["NormalizeErrorResponse"];
+                    "application/json": components["schemas"]["NormalizeSuccessResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1264,6 +1264,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Text normalization failed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NormalizeErrorResponse"];
                 };
             };
         };
