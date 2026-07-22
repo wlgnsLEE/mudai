@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme_provider";
 import { SentryUserContext } from "@/components/sentry_user_context";
 import { SiteFooter } from "@/components/site_footer";
+import { PrivacyAnalytics } from "@/components/privacy_analytics";
 
 const DEFAULT_SITE_URL = "https://mudai-three.vercel.app";
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(
@@ -108,6 +109,7 @@ export default function RootLayout({
             <div className="flex-1">{children}</div>
             <SiteFooter />
           </div>
+          <PrivacyAnalytics />
         </ThemeProvider>
       </body>
     </html>

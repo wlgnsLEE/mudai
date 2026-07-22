@@ -10,7 +10,7 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-bold text-white">1. 取得する情報</h2>
         <p className="mt-3">
           Mudaiでは、ログイン、クイズ作成、通報、サービス改善のために、
-          ユーザーID、メールアドレス、プロフィール情報、投稿したクイズ情報、通報内容、
+          ユーザーID、メールアドレス、投稿したクイズ情報、通報内容、
           アクセスログ、エラー情報などを取得する場合があります。
         </p>
       </section>
@@ -30,13 +30,23 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-bold text-white">3. 外部サービス</h2>
         <p className="mt-3">
           Mudaiでは、認証、データ保存、エラー監視、外部コンテンツ表示などのために、
-          Supabase、Sentry、YouTube関連サービスなどを利用する場合があります。
+          Supabase、Sentry、Vercel、YouTube関連サービスなどを利用する場合があります。
           これらのサービスでは、それぞれのプライバシーポリシーが適用されます。
         </p>
       </section>
 
       <section>
-        <h2 className="text-xl font-bold text-white">4. エラー情報</h2>
+        <h2 className="text-xl font-bold text-white">4. アクセス解析</h2>
+        <p className="mt-3">
+          サービス改善のため、Vercel Web Analyticsを利用して、ページの閲覧数、
+          参照元、国や地域、ブラウザ、端末種別などの匿名化された集計情報を取得します。
+          ユーザーID、メールアドレス、クイズの識別子、検索内容、回答内容、点数は
+          アクセス解析へ送信しません。
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold text-white">5. エラー情報</h2>
         <p className="mt-3">
           サービスの安定性向上のため、エラー発生時にリクエストID、エラー内容、
           発生箇所などを記録する場合があります。
@@ -45,7 +55,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="text-xl font-bold text-white">5. 情報の管理</h2>
+        <h2 className="text-xl font-bold text-white">6. 情報の管理</h2>
         <p className="mt-3">
           Mudaiは、取得した情報を適切に管理し、不正アクセス、漏えい、改ざん、滅失を防ぐため、
           必要な範囲で安全管理措置を講じます。
@@ -53,7 +63,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="text-xl font-bold text-white">6. お問い合わせ</h2>
+        <h2 className="text-xl font-bold text-white">7. お問い合わせ</h2>
         <p className="mt-3">
           個人情報の取り扱いに関するお問い合わせは、Mudaiの運営者までご連絡ください。
         </p>
