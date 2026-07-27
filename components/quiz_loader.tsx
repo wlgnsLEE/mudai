@@ -6,13 +6,9 @@ import { AppNavbar } from "./app_navbar";
 const QuizLoader = () => {
   return (
     <div className="min-h-screen w-full bg-back relative overflow-hidden">
-      <div className="bg-grid-fade" />
-
-      <GridHoles />
-
       <AppNavbar />
 
-      <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
+      <div className="min-h-screen flex items-center justify-center p-4 py-8 relative z-10">
         <motion.div
           className="bg-white/95 dark:bg-zinc-700 max-w-lg w-full p-6 pt-4 sm:pt-6  rounded-lg shadow-lg border border-white/50 dark:border-zinc-600"
           initial={{ y: 30, opacity: 0 }}

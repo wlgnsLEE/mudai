@@ -1,10 +1,9 @@
 import { motion } from "motion/react";
 import Image from "next/image";
-import { Clock, ListMusic, Play, Target } from "lucide-react";
+import { Clock, ListMusic, MessageSquare, Play, Target } from "lucide-react";
 import type { Question, Quiz } from "@/types/api";
 import type { ShowQuizAlert } from "@/features/quiz-play/types";
 import { QuizReportButton } from "./QuizReportButton";
-import { GridHoles } from "@/components/grid_cell_render";
 import { AppNavbar } from "@/components/app_navbar";
 import { QuizComments } from "@/features/quiz-comments/components/QuizComments";
 
@@ -19,6 +18,13 @@ type QuizStartScreenProps = {
   onTimeLimitChange: (seconds: number) => void;
   onStartQuiz: () => void;
 };
+
+const TIME_LIMIT_OPTIONS = [
+  { value: 0, label: "制限なし" },
+  { value: 5, label: "5秒" },
+  { value: 10, label: "10秒" },
+  { value: 30, label: "30秒" },
+] as const;
 
 export const QuizStartScreen = ({
   quiz,
@@ -35,19 +41,38 @@ export const QuizStartScreen = ({
 
   return (
     <div className="min-h-screen w-full bg-back relative overflow-x-hidden">
-      <div className="bg-grid-fade" />
-
-      <GridHoles />
-
       <AppNavbar />
 
-      <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-20 relative z-10">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-8 relative z-100">
         <motion.div
-          className="bg-white/95 dark:bg-zinc-700 max-w-lg w-full p-6 pt-4 sm:pt-6 rounded-lg shadow-lg border border-slate-100 dark:border-zinc-600"
+          className="relative bg-white/95 dark:bg-zinc-700 max-w-lg w-full px-6 py-4 rounded-md shadow-lg border border-slate-100 dark:border-zinc-600"
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
-          <div className="text-center mb-6 sm:mb-8">
+          {quiz.id > 0 && (
+            <div className="absolute right-3 top-0 z-20 flex items-start gap-1">
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById(`quiz-comments-${quiz.id}`)
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                className="group inline-flex h-10 w-9 cursor-pointer items-center justify-center rounded-b-md border-x border-b border-slate-200 bg-slate-50 text-slate-500 shadow-sm transition-colors hover:bg-slate-200 hover:text-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-600 dark:hover:text-sky-400"
+                aria-label="コメントを見る"
+                aria-controls={`quiz-comments-${quiz.id}`}
+                title="コメントを見る"
+              >
+                <MessageSquare className="h-4 w-4 group-hover:fill-current" />
+              </button>
+
+              {canReport && (
+                <QuizReportButton quizId={quiz.id} showAlert={showAlert} />
+              )}
+            </div>
+          )}
+
+          <div className="mb-6 sm:mb-8">
             {quiz.thumbnail_url ? (
               <div className="relative mx-auto w-full max-w-120 h-60 mb-2 overflow-hidden rounded-md bg-white dark:bg-zinc-900 shadow-lg">
                 <Image
@@ -61,7 +86,7 @@ export const QuizStartScreen = ({
               </div>
             ) : (
               <motion.div
-                className="inline-block bg-gradient-to-br from-sky-500 to-blue-500 dark:from-zinc-100 dark:to-zinc-400 p-4 rounded-3xl mb-2 flex items-center justify-center text-center relative"
+                className="relative mx-auto mb-2 flex w-fit items-center justify-center rounded-3xl bg-gradient-to-br from-sky-500 to-blue-500 p-4 text-center dark:from-zinc-100 dark:to-zinc-400"
                 whileHover={{ scale: 1.1, rotate: 5 }}
               >
                 {/* 썸네일이 없을 때의 기본 아이콘 */}
@@ -69,37 +94,47 @@ export const QuizStartScreen = ({
               </motion.div>
             )}
 
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-zinc-100 mt-4 mb-2 tracking-tight">
-              {quiz.title}
-            </h1>
+            <div className="mt-5 text-left">
+              <span className="inline-flex rounded-sm bg-sky-100 px-2 py-1 text-xs font-bold text-sky-700 dark:bg-zinc-800 dark:text-zinc-200">
+                {quiz.type}
+              </span>
 
-            {quiz.description && (
-              <p className="text-slate-600 bg-slate-100 border border-slate-200 p-4 rounded-md shadow-md dark:text-zinc-200 dark:bg-zinc-800 font-medium">
-                {quiz.description}
-              </p>
-            )}
+              <h1 className="mt-3 break-words text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl dark:text-zinc-100">
+                {quiz.title}
+              </h1>
+
+              {quiz.description && (
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm font-medium leading-6 text-slate-500 dark:text-zinc-300">
+                  {quiz.description}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-zinc-200 mb-2 flex items-center gap-2">
-                <ListMusic className="w-4 h-4" />
-                出題数
-              </label>
+            <div className="-mx-6 space-y-5 border-y border-slate-200 bg-slate-50/80 px-6 py-5 dark:border-zinc-600 dark:bg-zinc-800/60">
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-4">
+                  <label
+                    htmlFor="quiz-question-count"
+                    className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-zinc-200"
+                  >
+                    <ListMusic className="h-4 w-4" />
+                    出題数
+                  </label>
 
-              <div className="bg-slate-100 border border-slate-200 p-4 rounded-md shadow-md dark:from-zinc-800 dark:to-zinc-800">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-2xl font-extrabold text-slate-700 dark:text-zinc-200">
-                    {selectedCount}
-                  </span>
-                  <span className="text-sm text-slate-500 dark:text-zinc-400 font-medium">
-                    / {questions.length} 問
+                  <span className="whitespace-nowrap text-sm font-medium text-slate-400 dark:text-zinc-400">
+                    <strong className="text-xl font-extrabold text-slate-800 dark:text-zinc-100">
+                      {selectedCount}
+                    </strong>{" "}
+                    / {questions.length}問
                   </span>
                 </div>
 
                 <input
+                  id="quiz-question-count"
                   type="range"
-                  min="0"
+                  min="1"
                   max={questions.length}
                   value={selectedCount}
                   onChange={(event) => {
@@ -107,32 +142,44 @@ export const QuizStartScreen = ({
                     const newValue = Math.max(1, Number(event.target.value));
                     onSelectedCountChange(newValue);
                   }}
-                  className="w-full accent-slate-500 dark:accent-zinc-300 cursor-pointer"
+                  className="w-full cursor-pointer accent-sky-600 dark:accent-zinc-300"
                 />
               </div>
+
+              {canShowTimeLimit && (
+                <div className="border-t border-slate-200 pt-5 dark:border-zinc-600">
+                  <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-zinc-200">
+                    <Clock className="h-4 w-4" />
+                    制限時間
+                    <span className="text-xs font-medium text-slate-400 dark:text-zinc-400">
+                      （1問あたり）
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2">
+                    {TIME_LIMIT_OPTIONS.map((option) => {
+                      const isSelected = timeLimit === option.value;
+
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          onClick={() => onTimeLimitChange(option.value)}
+                          aria-pressed={isSelected}
+                          className={`h-10 cursor-pointer rounded-md border px-1 text-xs font-bold transition-colors sm:text-sm ${
+                            isSelected
+                              ? "border-slate-800 bg-slate-800 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-800"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-sky-300 hover:bg-sky-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-400 dark:hover:bg-zinc-600"
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-
-            {canShowTimeLimit && (
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-zinc-200 mb-2 flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  制限時間（1問あたり）
-                </label>
-
-                <select
-                  value={timeLimit}
-                  onChange={(event) =>
-                    onTimeLimitChange(Number(event.target.value))
-                  }
-                  className="w-full bg-slate-100 shadow-md border border-slate-200 focus:border-sky-500 rounded-md px-5 py-4 outline-none font-medium text-slate-700 dark:bg-zinc-800 dark:border-transparent dark:focus:border-zinc-300 dark:text-zinc-200 cursor-pointer"
-                >
-                  <option value={0}>制限なし</option>
-                  <option value={5}>5秒</option>
-                  <option value={10}>10秒</option>
-                  <option value={30}>30秒</option>
-                </select>
-              </div>
-            )}
 
             <motion.button
               type="button"
@@ -147,16 +194,17 @@ export const QuizStartScreen = ({
                 クイズスタート！
               </span>
             </motion.button>
-
-            {canReport && quiz.id > 0 && (
-              <div className="text-center">
-                <QuizReportButton quizId={quiz.id} showAlert={showAlert} />
-              </div>
-            )}
           </div>
         </motion.div>
 
-        {quiz.id > 0 && <QuizComments quizId={quiz.id} />}
+        {quiz.id > 0 && (
+          <div
+            id={`quiz-comments-${quiz.id}`}
+            className="w-full max-w-lg scroll-mt-20"
+          >
+            <QuizComments quizId={quiz.id} />
+          </div>
+        )}
       </div>
     </div>
   );

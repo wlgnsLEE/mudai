@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  type FormEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
   Flag,
   LoaderCircle,
@@ -16,10 +11,7 @@ import {
 } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
-import type {
-  CommentReportReason,
-  QuizComment,
-} from "@/types/api";
+import type { CommentReportReason, QuizComment } from "@/types/api";
 import { useQuizComments } from "../hooks/useQuizComments";
 
 const REPORT_REASONS: Array<{
@@ -43,10 +35,7 @@ type CommentActionModalProps = {
   errorMessage: string;
   onClose: () => void;
   onDelete: (password: string) => Promise<void>;
-  onReport: (
-    reason: CommentReportReason,
-    message: string,
-  ) => Promise<void>;
+  onReport: (reason: CommentReportReason, message: string) => Promise<void>;
 };
 
 const CommentActionModal = ({
@@ -59,8 +48,7 @@ const CommentActionModal = ({
   onReport,
 }: CommentActionModalProps) => {
   const [password, setPassword] = useState("");
-  const [reason, setReason] =
-    useState<CommentReportReason>("inappropriate");
+  const [reason, setReason] = useState<CommentReportReason>("inappropriate");
   const [message, setMessage] = useState("");
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -253,9 +241,7 @@ export const QuizComments = ({ quizId }: QuizCommentsProps) => {
     return "処理に失敗しました。もう一度お試しください。";
   };
 
-  const handleCreateComment = async (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const handleCreateComment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError("");
     setIsCreating(true);
@@ -287,10 +273,7 @@ export const QuizComments = ({ quizId }: QuizCommentsProps) => {
     }
   };
 
-  const handleReport = async (
-    reason: CommentReportReason,
-    message: string,
-  ) => {
+  const handleReport = async (reason: CommentReportReason, message: string) => {
     if (!activeAction) return;
 
     setActionError("");
@@ -306,74 +289,30 @@ export const QuizComments = ({ quizId }: QuizCommentsProps) => {
     }
   };
 
-  const openAction = (
-    comment: QuizComment,
-    mode: "delete" | "report",
-  ) => {
+  const openAction = (comment: QuizComment, mode: "delete" | "report") => {
     setActionError("");
     setActiveAction({ comment, mode });
   };
 
   return (
     <>
-      <section className="w-full max-w-lg rounded-lg border border-slate-200 bg-white/95 p-5 shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-sky-600 dark:text-zinc-200" />
-          <h2 className="text-lg font-extrabold text-slate-800 dark:text-zinc-100">
-            コメント
-          </h2>
-        </div>
-
+      <section className="w-full max-w-lg rounded-md border border-slate-200 bg-white/95 p-5 shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
         <form
           onSubmit={handleCreateComment}
-          className="mt-5 border-b border-slate-200 pb-5 dark:border-zinc-600"
+          className="border-b border-slate-200 pb-5 dark:border-zinc-600"
         >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
+          <div className="mb-1.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="h-5 w-5 text-sky-600 dark:text-zinc-200" />
               <label
-                htmlFor={`comment-nickname-${quizId}`}
-                className="mb-1.5 block text-sm font-bold text-slate-700 dark:text-zinc-200"
+                htmlFor={`comment-body-${quizId}`}
+                className="text-base font-extrabold text-slate-800 dark:text-zinc-200"
               >
-                ニックネーム
+                コメント
               </label>
-              <input
-                id={`comment-nickname-${quizId}`}
-                value={nickname}
-                onChange={(event) => setNickname(event.target.value)}
-                minLength={1}
-                maxLength={30}
-                required
-                className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-sky-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
-              />
             </div>
-
-            <div>
-              <label
-                htmlFor={`comment-password-${quizId}`}
-                className="mb-1.5 block text-sm font-bold text-slate-700 dark:text-zinc-200"
-              >
-                削除用パスワード
-              </label>
-              <input
-                id={`comment-password-${quizId}`}
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                minLength={4}
-                maxLength={100}
-                required
-                autoComplete="new-password"
-                className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-sky-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
-              />
-            </div>
+            <p className="text-xs text-slate-400">{body.length}/1000</p>
           </div>
-
-          <label
-            htmlFor={`comment-body-${quizId}`}
-            className="mb-1.5 mt-3 block text-sm font-bold text-slate-700 dark:text-zinc-200"
-          >
-            コメント
-          </label>
           <textarea
             id={`comment-body-${quizId}`}
             value={body}
@@ -385,20 +324,46 @@ export const QuizComments = ({ quizId }: QuizCommentsProps) => {
             className="w-full resize-none rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-sky-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
           />
 
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <p className="text-xs text-slate-400">{body.length}/1000</p>
-            <button
-              type="submit"
-              disabled={isCreating}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md bg-sky-600 px-4 text-sm font-bold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isCreating ? (
-                <LoaderCircle className="h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="h-4 w-4" />
-              )}
-              投稿する
-            </button>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-row gap-1">
+              <input
+                id={`comment-nickname-${quizId}`}
+                value={nickname}
+                onChange={(event) => setNickname(event.target.value)}
+                minLength={1}
+                maxLength={30}
+                required
+                placeholder="ニックネーム"
+                className="h-10 w-24 rounded-md border border-slate-300 bg-white px-3 text-xs outline-none placeholder:text-slate-400 focus:border-sky-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 tracking-tighter"
+              />
+
+              <input
+                id={`comment-password-${quizId}`}
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={4}
+                maxLength={100}
+                required
+                autoComplete="new-password"
+                placeholder="削除用パスワード"
+                className="h-10 w-30 rounded-md border border-slate-300 bg-white px-3 text-xs outline-none placeholder:text-slate-400 focus:border-sky-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 tracking-tighter"
+              />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={isCreating}
+                className="inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md bg-sky-600 px-3 sm:px-4 text-xs font-bold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isCreating ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                <span className="hidden sm:inline">投稿する</span>
+              </button>
+            </div>
           </div>
 
           {formError && (
@@ -434,7 +399,7 @@ export const QuizComments = ({ quizId }: QuizCommentsProps) => {
               {comments.map((comment) => (
                 <article key={comment.id} className="py-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
+                    <div className="flex flex-row gap-2 min-w-0 items-center">
                       <p className="break-words text-sm font-bold text-slate-800 dark:text-zinc-100">
                         {comment.nickname}
                       </p>
@@ -468,7 +433,7 @@ export const QuizComments = ({ quizId }: QuizCommentsProps) => {
                     </div>
                   </div>
 
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600 dark:text-zinc-200">
+                  <p className="whitespace-pre-wrap break-words text-sm leading-4 text-slate-600 dark:text-zinc-200">
                     {comment.body}
                   </p>
                 </article>

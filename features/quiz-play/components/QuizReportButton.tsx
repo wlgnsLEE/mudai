@@ -116,10 +116,11 @@ export const QuizReportButton = ({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white/70 px-4 py-2 text-xs font-bold text-slate-500 shadow-sm transition hover:bg-slate-100 dark:border-zinc-600 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
+        className="group inline-flex h-10 w-9 cursor-pointer items-center justify-center rounded-b-md border-x border-b border-slate-200 bg-slate-50 text-slate-500 shadow-sm transition-colors hover:bg-slate-200 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-600 dark:hover:text-rose-400"
+        aria-label="このクイズを報告"
+        title="このクイズを報告"
       >
-        <Flag className="h-4 w-4" />
-        このクイズを報告
+        <Flag className="h-4 w-4 group-hover:fill-current" />
       </button>
 
       {isOpen && (
