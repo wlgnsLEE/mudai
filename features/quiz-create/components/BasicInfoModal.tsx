@@ -227,7 +227,7 @@ export const BasicInfoModal = ({
                               type="button"
                               onClick={() => onQuizTypeChange(option.value)}
                               className={`flex relative overflow-hidden items-center justify-center gap-2 p-3 rounded-md transition-all font-medium text-sm cursor-pointer ${
-                                quizType === option.value
+                                isSelected
                                   ? "bg-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700"
                                   : "bg-slate-200/80 dark:bg-zinc-700 text-slate-500 dark:text-zinc-400"
                               }`}
@@ -283,7 +283,6 @@ export const BasicInfoModal = ({
                           </button>
                         </div>
                       </div>
-
                     </div>
                   </div>
                 </div>

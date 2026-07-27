@@ -73,12 +73,12 @@ export const QuizListFilters = ({
 }: QuizListFiltersProps) => {
   return (
     <motion.div
-      className="sticky top-[50px] sm:top-[70px] mx-2 sm:mx-5 xl:mx-8 z-40 mb-8"
+      className="relative top-[10px] sm:top-[15px] xl:top-0 mx-2 sm:mx-5 xl:mx-0 z-40 mb-8"
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.1 }}
     >
-      <div className="h-[35px] sm:h-[50px] bg-white/95 dark:bg-zinc-700 backdrop-blur-xl border-b border-slate-200 dark:border-zinc-800/80">
+      <div className="h-[35px] sm:h-[50px] bg-white/95 dark:bg-zinc-700 backdrop-blur-xl border-b dark:border-zinc-800/80">
         <div className="flex h-full" ref={filterMenuRef}>
           {/* 검색 입력*/}
           <div className="flex flex-1 gap-3">
@@ -89,7 +89,7 @@ export const QuizListFilters = ({
                 value={searchQuery}
                 onChange={(event) => onSearchQueryChange(event.target.value)}
                 placeholder="タイトルで検索..."
-                className="w-full h-full border border-[#D7DFE9] bg-[#D7DFE9] py-4 pl-14 pr-5 text-sm sm:text-base text-slate-800 outline-none transition-all duration-500 ease-in-out focus:border-b-blue-400 focus:pl-14 dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
+                className="w-full h-full border bg-slate-200 py-4 pl-14 pr-5 text-sm sm:text-base text-slate-800 outline-none transition-all duration-500 ease-in-out focus:border-b-blue-400 focus:pl-14 dark:border-1 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:focus:border-b-zinc-400"
               />
             </div>
           </div>
@@ -102,7 +102,7 @@ export const QuizListFilters = ({
                 onClick={() => {
                   onCategoryMenuOpenChange(!isCategoryMenuOpen);
                 }}
-                className={`flex h-full items-center justify-between w-full md:w-auto gap-2 px-4 sm:px-8 py-4 cursor-pointer font-medium transition-all backdrop-blur-xl whitespace-nowrap ${
+                className={`flex h-full items-center justify-between w-full md:w-auto gap-2 px-4 md:px-8 py-4 cursor-pointer border-t font-medium transition-all backdrop-blur-xl whitespace-nowrap ${
                   selectedCategory !== "すべて"
                     ? "bg-sky-50 border border-sky-300 text-sky-700 dark:text-zinc-700 dark:border-zinc-200 dark:bg-zinc-200"
                     : "text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:bg-zinc-900 dark:hover:bg-zinc-950"
@@ -166,7 +166,7 @@ export const QuizListFilters = ({
             <motion.button
               type="button"
               onClick={onQuickStartClick}
-              className="flex shrink-0 items-center justify-center gap-2  px-13 sm:px-8 py-4 text-xs sm:text-sm font-medium text-white transition-all duration-200 bg-gradient-to-br from-sky-400 to-blue-700 sm:from-slate-900 sm:to-slate-900 hover:bg-gradient-to-br hover:from-sky-400 hover:to-blue-700 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 cursor-pointer"
+              className="flex shrink-0 items-center justify-center gap-2 px-13 sm:px-4 md:px-8 py-4 text-xs sm:text-sm font-medium text-white transition-all duration-200 bg-gradient-to-br from-sky-400 to-blue-700 sm:from-slate-900 sm:to-slate-900 hover:bg-gradient-to-br hover:from-sky-400 hover:to-blue-700 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 cursor-pointer"
               whileHover={{ scale: 1.0 }}
               whileTap={{ scale: 0.98 }}
             >

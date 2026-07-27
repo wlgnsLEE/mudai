@@ -118,7 +118,7 @@ export function AppNavbar() {
   return (
     <>
       <motion.header
-        className="sticky mx-2 sm:mx-5 xl:mx-8 top-[10px] sm:top-[15px] z-50 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/75 dark:shadow-black/20"
+        className="relative mx-2 sm:mx-5 xl:mx-0 top-[10px] sm:top-[15px] xl:top-0 z-50 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/75 dark:shadow-black/20"
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
@@ -156,14 +156,14 @@ export function AppNavbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`group flex items-center overflow-hidden sm:gap-2 px-4 sm:px-6 lg:px-2 py-4 h-full font-medium transition-all border-l ${
+                    className={`group flex items-center overflow-hidden sm:gap-2 px-4 sm:px-6 xl:px-2 py-4 h-full font-medium transition-all border-l ${
                       isActive
                         ? "text-xs sm:text-sm text-slate-700 dark:text-zinc-900 dark:shadow-none"
                         : "text-xs sm:text-sm text-slate-600 hover:bg-slate-100 dark:text-zinc-300"
                     }`}
                   >
-                    <Icon className="w-4 h-4 ease-in-out transition-transform duration-500  lg:group-hover:translate-x-[3.0em] lg:group-hover:scale-140" />
-                    <span className="hidden lg:inline lg:ml-[0.3em] transition-all duration-300 ease-in-out sm:group-hover:translate-y-[5em]">
+                    <Icon className="w-4 h-4 ease-in-out transition-transform duration-500  xl:group-hover:translate-x-[3.0em] xl:group-hover:scale-140" />
+                    <span className="hidden xl:inline xl:ml-[0.3em] transition-all duration-300 ease-in-out sm:group-hover:translate-y-[5em]">
                       {item.label}
                     </span>
                   </Link>
@@ -181,15 +181,15 @@ export function AppNavbar() {
                       aria-expanded={isNotificationOpen}
                       aria-controls="notification-panel"
                       onClick={() => setIsNotificationOpen((prev) => !prev)}
-                      className="group relative overflow-hidden flex h-full w-full sm:gap-2 px-4 sm:px-6 lg:px-2 py-4 font-medium text-xs sm:text-sm items-center justify-center border-l text-slate-600 transition hover:bg-slate-100 cursor-pointer"
+                      className="group relative overflow-hidden flex h-full w-full sm:gap-2 px-4 sm:px-6 xl:px-2 py-4 font-medium text-xs sm:text-sm items-center justify-center border-l text-slate-600 transition hover:bg-slate-100 cursor-pointer"
                     >
-                      <Bell className="w-4 h-4 ease-in-out transition-transform duration-500  lg:group-hover:translate-x-[2.5em] lg:group-hover:scale-140" />
+                      <Bell className="w-4 h-4 ease-in-out transition-transform duration-500  xl:group-hover:translate-x-[2.5em] xl:group-hover:scale-140" />
                       {unreadCount > 0 && (
                         <span className="absolute right-1 top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white">
                           {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                       )}
-                      <span className="hidden lg:inline lg:ml-[0.3em] transition-all duration-300 ease-in-out lg:group-hover:translate-y-[5em]">
+                      <span className="hidden xl:inline xl:ml-[0.3em] transition-all duration-300 ease-in-out xl:group-hover:translate-y-[5em]">
                         お知らせ
                       </span>
                     </button>
@@ -213,11 +213,11 @@ export function AppNavbar() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="group flex relative items-center overflow-hidden sm:gap-1 px-4 sm:px-6 lg:px-2 py-4 text-xs sm:text-sm font-medium text-white lg:text-red-500 bg-red-500 lg:bg-white border-l h-full transition cursor-pointer"
+                    className="group flex relative items-center overflow-hidden sm:gap-1 px-4 sm:px-6 xl:px-2 py-4 text-xs sm:text-sm font-medium text-white xl:text-red-500 bg-red-500 xl:bg-white border-l h-full transition cursor-pointer"
                   >
-                    <span className="hidden lg:inline absolute inset-x-0 top-0 h-0 bg-red-500 transition-all duration-300 ease-in-out group-hover:h-full" />
-                    <LogOut className="h-4 w-4 ease-in-out transition-transform duration-500 lg:group-hover:translate-x-[3.0em] lg:group-hover:text-white lg:group-hover:scale-140 lg:group-hover:stroke-2" />
-                    <span className="hidden lg:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
+                    <span className="hidden xl:inline absolute inset-x-0 top-0 h-0 bg-red-500 transition-all duration-300 ease-in-out group-hover:h-full" />
+                    <LogOut className="h-4 w-4 ease-in-out transition-transform duration-500 xl:group-hover:translate-x-[3.0em] xl:group-hover:text-white xl:group-hover:scale-140 xl:group-hover:stroke-2" />
+                    <span className="hidden xl:inline ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-y-[5em]">
                       ログアウト
                     </span>
                   </button>
@@ -225,11 +225,11 @@ export function AppNavbar() {
               ) : (
                 <Link
                   href="/login"
-                  className="group flex relative items-center overflow-hidden items-center bg-slate-900 px-4 sm:px-6 lg:px-4 py-2.5 sm:gap-1 text-xs sm:text-sm font-medium text-white border-l h-full transition dark:text-zinc-200 dark:ring-zinc-700"
+                  className="group flex relative items-center overflow-hidden items-center bg-slate-900 px-4 sm:px-6 xl:px-4 py-2.5 sm:gap-1 text-xs sm:text-sm font-medium text-white border-l h-full transition dark:text-zinc-200 dark:ring-zinc-700"
                 >
-                  <span className="hidden lg:inline absolute inset-x-0 top-0 h-0 bg-white transition-all duration-300 ease-in-out group-hover:h-full" />
-                  <LogIn className="h-4 w-4 ease-in-out transition-transform duration-500 lg:group-hover:translate-x-[2.5em] lg:group-hover:text-slate-700 lg:group-hover:scale-140 lg:group-hover:stroke-2" />
-                  <span className="hidden lg:inline lg:ml-[0.3em] transition-all duration-300 ease-in-out lg:group-hover:translate-y-[5em]">
+                  <span className="hidden xl:inline absolute inset-x-0 top-0 h-0 bg-white transition-all duration-300 ease-in-out group-hover:h-full" />
+                  <LogIn className="h-4 w-4 ease-in-out transition-transform duration-500 xl:group-hover:translate-x-[2.5em] xl:group-hover:text-slate-700 xl:group-hover:scale-140 xl:group-hover:stroke-2" />
+                  <span className="hidden xl:inline xl:ml-[0.3em] transition-all duration-300 ease-in-out xl:group-hover:translate-y-[5em]">
                     ログイン
                   </span>
                 </Link>

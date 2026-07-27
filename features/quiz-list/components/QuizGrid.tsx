@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { RefreshCw } from "lucide-react";
 import ListLoader from "@/components/list_loader";
@@ -21,6 +22,29 @@ export const QuizGrid = ({
   isLoadingMore,
   onLoadMore,
 }: QuizGridProps) => {
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const target = loadMoreRef.current;
+
+    if (!target || !hasMore || isLoadingMore) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          onLoadMore();
+        }
+      },
+      {
+        rootMargin: "300px 0px",
+      },
+    );
+
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [hasMore, isLoadingMore, onLoadMore]);
+
   if (isLoading) {
     return <ListLoader />;
   }
@@ -28,7 +52,7 @@ export const QuizGrid = ({
   if (quizzes.length === 0) {
     return (
       <motion.div
-        className="mx-[40px] sm:mx-[120px] mt-[80px] sm:mt-[85px] flex h-[159px] sm:h-[199px] items-center justify-center bg-slate-100 dark:bg-zinc-950/95 text-center"
+        className="mx-[40px] sm:mx-[120px] mt-[80px] sm:mt-[85px] flex h-[159px] sm:h-[199px] items-center justify-center bg-back dark:bg-zinc-950/95 text-center"
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -47,7 +71,7 @@ export const QuizGrid = ({
   return (
     <>
       <motion.div
-        className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-6"
+        className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5"
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3 }}
@@ -61,23 +85,18 @@ export const QuizGrid = ({
 
       {hasMore && (
         <motion.div
-          className="mt-10 flex justify-center"
+          ref={loadMoreRef}
+          className="mt-6 flex h-20 items-center justify-center"
+          aria-live="polite"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <motion.button
-            type="button"
-            onClick={onLoadMore}
-            disabled={isLoadingMore || !hasMore}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-sm bg-slate-200 dark:bg-zinc-700 text-sm sm:text-base text-slate-700 dark:text-zinc-200 font-extrabold border border-slate-300 dark:border-zinc-600 hover:bg-sky-100 hover:border-sky-200 dark:hover:bg-zinc-600 disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
-            whileHover={isLoadingMore ? {} : { scale: 1.04 }}
-            whileTap={isLoadingMore ? {} : { scale: 0.96 }}
-          >
-            <RefreshCw
-              className={`w-5 h-5 ${isLoadingMore ? "animate-spin" : ""}`}
-            />
-            <span>{isLoadingMore ? "読み込み中..." : "もっと見る"}</span>
-          </motion.button>
+          {isLoadingMore && (
+            <div className="inline-flex items-center gap-2 text-sm font-bold text-slate-300">
+              <RefreshCw className="size-5 animate-spin" aria-hidden />
+              <span>読み込み中...</span>
+            </div>
+          )}
         </motion.div>
       )}
     </>

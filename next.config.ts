@@ -63,6 +63,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "yt3.googleusercontent.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "yt3.ggpht.com",
         pathname: "/**",
       },

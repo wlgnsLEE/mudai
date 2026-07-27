@@ -17,7 +17,7 @@ import { useQuizListFilters } from "@/features/quiz-list/hooks/useQuizListFilter
 import { QuizListFilters } from "@/features/quiz-list/components/QuizListFilters";
 import { QuickStartModal } from "@/features/quiz-list/components/QuickStartModal";
 import { QuizGrid } from "@/features/quiz-list/components/QuizGrid";
-import { GridHoles } from "@/components/grid_cell_render";
+import { ScrollToTopButton } from "@/features/quiz-list/components/ScrollToTopButton";
 
 function QuizListContent() {
   const router = useRouter();
@@ -127,8 +127,8 @@ function QuizListContent() {
       />
 
       {/* Main Content */}
-      <main className="relative z-10 pb-20 px-2 sm:px-6">
-        <div className="max-w-7xl mx-auto">
+      <main className="relative z-10 pb-20 px-2 sm:px-6 xl:px-12">
+        <div className="max-w-8xl mx-auto">
           {/* Quiz Grid */}
           <QuizGrid
             quizzes={quizzes}
@@ -169,6 +169,8 @@ function QuizListContent() {
         message={alertConfig.message}
         type={alertConfig.type}
       />
+
+      <ScrollToTopButton />
     </div>
   );
 }

@@ -76,9 +76,11 @@ export const useQuizList = ({
   const isLoadingMore = isValidating && Boolean(quizPages);
 
   const loadMore = useCallback(() => {
+    if (!hasMore || isLoadingMore) return;
+
     // 현재 페이지 수 기준으로 다음 페이지를 요청한다.
     setSize((currentSize) => currentSize + 1);
-  }, [setSize]);
+  }, [hasMore, isLoadingMore, setSize]);
 
   useEffect(() => {
     if (!quizListError) return;
