@@ -7,9 +7,11 @@ import {
   getNormalDistributionUserBarIndex,
   NORMAL_DISTRIBUTION_BARS,
 } from "@/features/quiz-play/utils/normalDistribution";
+import { QuizComments } from "@/features/quiz-comments/components/QuizComments";
 import type { QuizResultRanking } from "@/types/api";
 
 type QuizResultScreenProps = {
+  quizId: number | null;
   score: number;
   totalQuestions: number;
   showRanking: boolean;
@@ -99,6 +101,7 @@ const RankingPendingPanel = () => (
 );
 
 export const QuizResultScreen = ({
+  quizId,
   score,
   totalQuestions,
   showRanking,
@@ -127,12 +130,12 @@ export const QuizResultScreen = ({
         : "もう一度チャレンジ！";
 
   return (
-    <div className="min-h-screen w-full bg-back relative overflow-hidden">
+    <div className="min-h-screen w-full bg-back relative overflow-x-hidden">
       <div className="bg-grid-fade" />
 
       <GridHoles />
 
-      <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-10 relative z-10">
         <motion.div
           className="max-w-lg w-full bg-white rounded-lg shadow-lg px-6 py-10 text-center border border-slate-100 dark:bg-zinc-700 dark:border-zinc-600"
           initial={{ scale: 0.8, opacity: 0, y: 50 }}
@@ -261,6 +264,8 @@ export const QuizResultScreen = ({
             </Link>
           </div>
         </motion.div>
+
+        {quizId && quizId > 0 ? <QuizComments quizId={quizId} /> : null}
       </div>
     </div>
   );

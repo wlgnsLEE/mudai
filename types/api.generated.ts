@@ -156,6 +156,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quizzes/{quiz_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Quiz Comments */
+        get: operations["get_quiz_comments_api_quizzes__quiz_id__comments_get"];
+        put?: never;
+        /** Create Quiz Comment */
+        post: operations["create_quiz_comment_api_quizzes__quiz_id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Quiz Comment */
+        delete: operations["delete_quiz_comment_api_comments__comment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/comments/{comment_id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Comment Report */
+        post: operations["create_comment_report_api_comments__comment_id__reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/normalize": {
         parameters: {
             query?: never;
@@ -258,6 +310,57 @@ export interface paths {
         patch: operations["update_admin_report_status_api_admin_reports__report_id__patch"];
         trace?: never;
     };
+    "/api/admin/comment-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Admin Comment Reports */
+        get: operations["get_admin_comment_reports_api_admin_comment_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/comment-reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Admin Comment Report Status */
+        patch: operations["update_admin_comment_report_status_api_admin_comment_reports__report_id__patch"];
+        trace?: never;
+    };
+    "/api/admin/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Admin Comment */
+        delete: operations["delete_admin_comment_api_admin_comments__comment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports/{report_id}/notifications": {
         parameters: {
             query?: never;
@@ -313,6 +416,49 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminCommentReportListResponse */
+        AdminCommentReportListResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            /** Data */
+            data: components["schemas"]["AdminCommentReportResponse"][];
+            /** Next Cursor */
+            next_cursor: number | null;
+            /** Has More */
+            has_more: boolean;
+            /** Limit */
+            limit: number;
+        };
+        /** AdminCommentReportResponse */
+        AdminCommentReportResponse: {
+            /** Id */
+            id: number;
+            /** Comment Id */
+            comment_id: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "inappropriate" | "spam" | "harassment" | "other";
+            /** Message */
+            message: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "reviewing" | "resolved" | "dismissed";
+            /** Created At */
+            created_at: string;
+            quiz_comments?: components["schemas"]["CommentReportCommentResponse"] | null;
+        };
+        /** AdminCommentReportStatusUpdateSchema */
+        AdminCommentReportStatusUpdateSchema: {
+            /** Status */
+            status: string;
+        };
         /** AdminNotificationCreateSchema */
         AdminNotificationCreateSchema: {
             /**
@@ -394,6 +540,101 @@ export interface components {
             /** Deleted */
             deleted: number;
         };
+        /** CommentListResponse */
+        CommentListResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            /** Data */
+            data: components["schemas"]["QuizCommentResponse"][];
+            /** Next Cursor */
+            next_cursor: number | null;
+            /** Has More */
+            has_more: boolean;
+            /** Limit */
+            limit: number;
+        };
+        /** CommentReportCommentResponse */
+        CommentReportCommentResponse: {
+            /** Id */
+            id: number;
+            /** Quiz Id */
+            quiz_id: number;
+            /** Nickname */
+            nickname: string;
+            /** Body */
+            body: string;
+            /** Created At */
+            created_at: string;
+            quizzes?: components["schemas"]["CommentReportQuizResponse"] | null;
+        };
+        /** CommentReportCreateSchema */
+        CommentReportCreateSchema: {
+            /** Reason */
+            reason: string;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+        };
+        /** CommentReportQuizResponse */
+        CommentReportQuizResponse: {
+            /** Id */
+            id: number;
+            /** Public Id */
+            public_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "画像" | "一部表示" | "文字だけ" | "動画";
+            /** Is Public */
+            is_public: boolean;
+        };
+        /** CommentReportResponse */
+        CommentReportResponse: {
+            /** Id */
+            id: number;
+            /** Comment Id */
+            comment_id: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "inappropriate" | "spam" | "harassment" | "other";
+            /** Message */
+            message: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "reviewing" | "resolved" | "dismissed";
+            /** Created At */
+            created_at: string;
+        };
+        /** CreateCommentReportResponse */
+        CreateCommentReportResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            report: components["schemas"]["CommentReportResponse"];
+        };
+        /** CreateQuizCommentResponse */
+        CreateQuizCommentResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            comment: components["schemas"]["QuizCommentResponse"];
+        };
         /** CreateQuizReportResponse */
         CreateQuizReportResponse: {
             /**
@@ -412,6 +653,16 @@ export interface components {
             status: "success";
             /** Id */
             id: number;
+        };
+        /** DeleteQuizCommentResponse */
+        DeleteQuizCommentResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            /** Deleted Id */
+            deleted_id: number;
         };
         /** DeleteQuizResponse */
         DeleteQuizResponse: {
@@ -560,6 +811,33 @@ export interface components {
             start_time: number;
             /** End Time */
             end_time: number;
+        };
+        /** QuizCommentCreateSchema */
+        QuizCommentCreateSchema: {
+            /** Nickname */
+            nickname: string;
+            /** Password */
+            password: string;
+            /** Body */
+            body: string;
+        };
+        /** QuizCommentDeleteSchema */
+        QuizCommentDeleteSchema: {
+            /** Password */
+            password: string;
+        };
+        /** QuizCommentResponse */
+        QuizCommentResponse: {
+            /** Id */
+            id: number;
+            /** Quiz Id */
+            quiz_id: number;
+            /** Nickname */
+            nickname: string;
+            /** Body */
+            body: string;
+            /** Created At */
+            created_at: string;
         };
         /** QuizCreateSchema */
         QuizCreateSchema: {
@@ -796,6 +1074,15 @@ export interface components {
              */
             status: "success";
             notification: components["schemas"]["UserNotificationResponse"];
+        };
+        /** UpdateAdminCommentReportStatusResponse */
+        UpdateAdminCommentReportStatusResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            report: components["schemas"]["AdminCommentReportResponse"];
         };
         /** UpdateAdminQuizVisibilityResponse */
         UpdateAdminQuizVisibilityResponse: {
@@ -1245,6 +1532,145 @@ export interface operations {
             };
         };
     };
+    get_quiz_comments_api_quizzes__quiz_id__comments_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: number | null;
+            };
+            header?: never;
+            path: {
+                quiz_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_quiz_comment_api_quizzes__quiz_id__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizCommentCreateSchema"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateQuizCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_quiz_comment_api_comments__comment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizCommentDeleteSchema"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteQuizCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_comment_report_api_comments__comment_id__reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentReportCreateSchema"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateCommentReportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     normalize_text_api_normalize_post: {
         parameters: {
             query?: never;
@@ -1446,6 +1872,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UpdateAdminReportStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_comment_reports_api_admin_comment_reports_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: number | null;
+                report_status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCommentReportListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_admin_comment_report_status_api_admin_comment_reports__report_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCommentReportStatusUpdateSchema"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateAdminCommentReportStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_admin_comment_api_admin_comments__comment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteQuizCommentResponse"];
                 };
             };
             /** @description Validation Error */

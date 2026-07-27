@@ -6,6 +6,7 @@ import type { ShowQuizAlert } from "@/features/quiz-play/types";
 import { QuizReportButton } from "./QuizReportButton";
 import { GridHoles } from "@/components/grid_cell_render";
 import { AppNavbar } from "@/components/app_navbar";
+import { QuizComments } from "@/features/quiz-comments/components/QuizComments";
 
 type QuizStartScreenProps = {
   quiz: Quiz;
@@ -33,14 +34,14 @@ export const QuizStartScreen = ({
   const canShowTimeLimit = quiz.type !== "動画" && quiz.type !== "文字だけ";
 
   return (
-    <div className="min-h-screen w-full bg-back relative overflow-hidden">
+    <div className="min-h-screen w-full bg-back relative overflow-x-hidden">
       <div className="bg-grid-fade" />
 
       <GridHoles />
 
       <AppNavbar />
 
-      <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-20 relative z-10">
         <motion.div
           className="bg-white/95 dark:bg-zinc-700 max-w-lg w-full p-6 pt-4 sm:pt-6 rounded-lg shadow-lg border border-slate-100 dark:border-zinc-600"
           initial={{ y: 30, opacity: 0 }}
@@ -141,8 +142,8 @@ export const QuizStartScreen = ({
               whileTap={{ scale: 0.98 }}
             >
               <div className="absolute inset-0 bg-cyan-200/60 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
-              <Play className="w-7 h-7 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[4.5em] group-hover:rotate-120 group-hover:scale-140 group-hover:fill-current" />
-              <span className="block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-x-[15em]">
+              <Play className="z-10 w-7 h-7 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[4.5em] group-hover:rotate-120 group-hover:scale-140 group-hover:fill-current" />
+              <span className="z-10 block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-x-[15em]">
                 クイズスタート！
               </span>
             </motion.button>
@@ -154,6 +155,8 @@ export const QuizStartScreen = ({
             )}
           </div>
         </motion.div>
+
+        {quiz.id > 0 && <QuizComments quizId={quiz.id} />}
       </div>
     </div>
   );

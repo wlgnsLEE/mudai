@@ -73,7 +73,7 @@ export const QuizListFilters = ({
 }: QuizListFiltersProps) => {
   return (
     <motion.div
-      className="sticky top-[46px] sm:top-[66px] z-40 mb-8"
+      className="sticky top-[50px] sm:top-[70px] mx-2 sm:mx-5 xl:mx-8 z-40 mb-8"
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.1 }}

@@ -46,6 +46,23 @@ export type AdminReportListResponse = ApiSchemas["AdminReportListResponse"];
 export type UpdateAdminReportStatusResponse =
   ApiSchemas["UpdateAdminReportStatusResponse"];
 
+export type QuizComment = ApiSchemas["QuizCommentResponse"];
+export type CommentListResponse = ApiSchemas["CommentListResponse"];
+export type CreateQuizCommentResponse =
+  ApiSchemas["CreateQuizCommentResponse"];
+export type DeleteQuizCommentResponse =
+  ApiSchemas["DeleteQuizCommentResponse"];
+export type CommentReportReason =
+  ApiSchemas["CommentReportResponse"]["reason"];
+export type CreateCommentReportResponse =
+  ApiSchemas["CreateCommentReportResponse"];
+export type AdminCommentReport =
+  ApiSchemas["AdminCommentReportResponse"];
+export type AdminCommentReportListResponse =
+  ApiSchemas["AdminCommentReportListResponse"];
+export type UpdateAdminCommentReportStatusResponse =
+  ApiSchemas["UpdateAdminCommentReportStatusResponse"];
+
 export type UserNotification = ApiSchemas["UserNotificationResponse"];
 export type NotificationKind = UserNotification["kind"];
 export type NotificationListResponse = ApiSchemas["NotificationListResponse"];

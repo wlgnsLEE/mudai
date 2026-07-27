@@ -112,10 +112,6 @@ function QuizListContent() {
 
   return (
     <div className="min-h-screen bg-back relative">
-      <div className="bg-grid-fade" />
-
-      <GridHoles />
-
       <AppNavbar />
 
       {/* Search & Filters */}

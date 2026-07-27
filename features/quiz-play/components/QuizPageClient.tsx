@@ -286,6 +286,7 @@ function QuizContent({ quizId: routeQuizId = null }: QuizPageClientProps) {
   if (isFinished) {
     return (
       <QuizResultScreen
+        quizId={mode !== "quickstart" ? (quiz?.id ?? null) : null}
         score={score}
         totalQuestions={activeQuestions.length}
         showRanking={mode !== "quickstart"}

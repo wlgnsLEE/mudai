@@ -7,8 +7,11 @@ vi.mock("./client", () => ({
 }));
 
 import {
+  buildAdminCommentReportListPath,
   buildAdminReportListPath,
   createQuizReport,
+  deleteAdminComment,
+  updateAdminCommentReportStatus,
   updateAdminReportStatus,
 } from "./reports";
 
@@ -70,6 +73,47 @@ describe("report api helpers", () => {
         status: "dismissed",
         admin_note: "checked",
       }),
+    });
+  });
+
+  it("builds the comment report list path separately", () => {
+    expect(
+      buildAdminCommentReportListPath({
+        limit: 25,
+        cursor: 88,
+        status: "reviewing",
+      }),
+    ).toBe(
+      "/api/admin/comment-reports?limit=25&report_status=reviewing&cursor=88",
+    );
+  });
+
+  it("updates a comment report status", async () => {
+    apiFetchMock.mockResolvedValueOnce({ status: "success" });
+
+    await updateAdminCommentReportStatus(9, "resolved", "admin-token");
+
+    expect(apiFetchMock).toHaveBeenCalledWith(
+      "/api/admin/comment-reports/9",
+      {
+        method: "PATCH",
+        token: "admin-token",
+        body: JSON.stringify({ status: "resolved" }),
+      },
+    );
+  });
+
+  it("deletes a reported comment as an admin", async () => {
+    apiFetchMock.mockResolvedValueOnce({
+      status: "success",
+      deleted_id: 15,
+    });
+
+    await deleteAdminComment(15, "admin-token");
+
+    expect(apiFetchMock).toHaveBeenCalledWith("/api/admin/comments/15", {
+      method: "DELETE",
+      token: "admin-token",
     });
   });
 });
