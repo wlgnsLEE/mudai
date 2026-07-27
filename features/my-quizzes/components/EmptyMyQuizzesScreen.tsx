@@ -31,11 +31,13 @@ export const EmptyMyQuizzesScreen = () => {
       <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
         <Link
           href="/create"
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold px-8 py-4 rounded-xl transition-all shadow-lg dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700"
+          className="relative overflow-hidden inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-4 rounded-lg transition-all shadow-lg dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700"
         >
-          <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+          <div className="absolute inset-0 bg-cyan-200/60 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
 
-          <span className="text-sm sm:text-base">最初のクイズを作る</span>
+          <Plus className="z-10 w-4 h-4 sm:w-5 sm:h-5" />
+
+          <span className="z-10 text-sm sm:text-base">最初のクイズを作る</span>
         </Link>
       </motion.div>
     </motion.div>

@@ -6,31 +6,29 @@ import { AppNavbar } from "./app_navbar";
 const MyListLoader = () => {
   return (
     <div className="min-h-screen relative overflow-hidden bg-back">
-      <div className="bg-grid-fade" />
-      <GridHoles />
       <AppNavbar />
 
       {/* Main Content */}
-      <main className="relative z-10 mt-3 px-3 sm:px-6 pb-20">
+      <main className="relative z-10 mt-5 px-3 sm:px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           {/* 내 퀴즈 통계 대시보드 */}
           <motion.div
-            className="grid grid-cols-3 md:grid-cols-3 gap-2 sm:gap-3 mb-8"
+            className="grid grid-cols-3 md:grid-cols-3 gap-2 sm:gap-3 mb-6"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.2 }}
           >
-            <div className="bg-white text-slate-700 rounded-md p-3 sm:p-5 border border-white/30 shadow-md dark:bg-zinc-800 dark:border-zinc-800">
-              <div className="flex flex-col w-3/5 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-md animate-pulse" />
-              <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-md animate-pulse" />
+            <div className="bg-white text-slate-700 rounded-sm p-3 sm:p-5 border border-white/30 shadow-md dark:bg-zinc-800 dark:border-zinc-800">
+              <div className="flex flex-col w-3/5 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-sm animate-pulse" />
+              <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-sm animate-pulse" />
             </div>
-            <div className="bg-white text-slate-700 rounded-md p-3 sm:p-5 border border-white/30 shadow-md dark:bg-zinc-800 dark:border-zinc-800">
-              <div className="flex flex-col w-2/3 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-md animate-pulse" />
-              <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-md animate-pulse" />
+            <div className="bg-white text-slate-700 rounded-sm p-3 sm:p-5 border border-white/30 shadow-md dark:bg-zinc-800 dark:border-zinc-800">
+              <div className="flex flex-col w-2/3 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-sm animate-pulse" />
+              <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-sm animate-pulse" />
             </div>
-            <div className="bg-white text-slate-700 rounded-md p-3 sm:p-5 border border-white/30 shadow-md dark:bg-zinc-800 dark:border-zinc-800">
-              <div className="flex flex-col w-5/6 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-md animate-pulse" />
-              <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-md animate-pulse" />
+            <div className="bg-white text-slate-700 rounded-sm p-3 sm:p-5 border border-white/30 shadow-md dark:bg-zinc-800 dark:border-zinc-800">
+              <div className="flex flex-col w-5/6 h-4 sm:h-6 bg-slate-300/80 dark:bg-zinc-600/80 mb-2 rounded-sm animate-pulse" />
+              <p className="flex flex-col w-1/2 h-9 sm:h-9 bg-slate-300/80 dark:bg-zinc-600/80 rounded-sm animate-pulse" />
             </div>
           </motion.div>
           {/* 퀴즈 리스트 */}

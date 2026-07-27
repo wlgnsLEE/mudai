@@ -67,14 +67,10 @@ export default function MyQuizzesPage() {
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-back">
-      <div className="bg-grid-fade" />
-
-      <GridHoles />
-
       <AppNavbar />
 
       {/* Main Content */}
-      <main className="relative z-10 mt-3 px-3 sm:px-6 pb-20">
+      <main className="relative z-10 mt-5 px-3 sm:px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           {quizzes.length === 0 ? (
             //  만든 퀴즈가 없을 때 화면

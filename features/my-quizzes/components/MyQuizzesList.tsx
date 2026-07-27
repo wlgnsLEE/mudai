@@ -40,7 +40,7 @@ export const MyQuizzesList = ({ quizzes, onDelete }: MyQuizzesListProps) => {
         >
           <Link
             href="/create"
-            className="inline-flex items-center gap-2 bg-slate-50 border border-slate-100 text-slate-700 font-bold px-8 py-4 rounded-lg hover:bg-white shadow-md transition-all dark:bg-zinc-950 dark:border-zinc-700 dark:text-zinc-300"
+            className="inline-flex items-center gap-2 bg-slate-50 border border-slate-100 text-sm md:text-base text-slate-700 font-bold px-8 py-4 rounded-lg hover:bg-white shadow-md transition-all dark:bg-zinc-950 dark:border-zinc-700 dark:text-zinc-300"
           >
             <Plus className="w-5 h-5" />
             <span>新しいクイズを作成</span>

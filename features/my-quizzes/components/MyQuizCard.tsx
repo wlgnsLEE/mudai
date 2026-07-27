@@ -33,12 +33,12 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
       whileHover={{ y: -6 }}
       layout
     >
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between p-3 pr-6 gap-4">
+      <div className="flex items-center md:justify-between p-3 pr-6 gap-4">
         {/* 퀴즈 정보 */}
         <div className="flex-1">
           <div className="flex items-start gap-4">
             {/* 썸네일 */}
-            <div className="relative w-48 h-28 overflow-hidden rounded-md bg-zinc-200 dark:bg-zinc-900">
+            <div className="relative sm:w-48 sm:h-28 overflow-hidden rounded-md bg-zinc-200 dark:bg-zinc-900">
               {quiz.thumbnail_url ? (
                 <Image
                   src={quiz.thumbnail_url}
@@ -67,7 +67,7 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
             </div>
 
             <div className="flex-1 min-w-0">
-              <h2 className="text-xl font-bold text-slate-800 mb-2 line-clamp-1 dark:text-zinc-200">
+              <h2 className="text-base sm:text-lg font-bold text-slate-800 mb-2 line-clamp-1 dark:text-zinc-200">
                 {quiz.title}
               </h2>
 
@@ -109,7 +109,7 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
             >
               <div className="absolute inset-0 bg-cyan-200/60 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
               <Play className="w-4 h-4 fill-current z-100" />
-              <span className="z-100">プレイ</span>
+              <span className="z-100 hidden lg:inline">プレイ</span>
             </Link>
           </motion.div>
 
@@ -124,7 +124,7 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
             >
               <div className="absolute inset-0 bg-white/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
               <Edit2 className="w-4 h-4" />
-              <span className="inline">編集</span>
+              <span className="z-100 hidden lg:inline">編集</span>
             </Link>
           </motion.div>
 
@@ -137,7 +137,7 @@ export const MyQuizCard = ({ quiz, onDelete }: MyQuizCardProps) => {
           >
             <div className="absolute inset-0 bg-amber-400/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
             <Trash2 className="w-4 h-4 z-100" />
-            <span className="hidden sm:inline z-100">削除</span>
+            <span className="hidden lg:inline z-100">削除</span>
           </motion.button>
         </div>
       </div>

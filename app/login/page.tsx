@@ -109,10 +109,10 @@ export default function LoginPage() {
           transition={{ delay: 0.3, duration: 0.6 }}
         >
           {/* Header */}
-          <div className="relative bg-sky-500 dark:from-zinc-100 dark:via-zinc-300 dark:to-zinc-500 px-6 pt-12 pb-6 text-center">
-            <div className="absolute inset-0 bg-white/30 blur-lg rounded-full scale-150 transform -translate-y-1/2" />
+          <div className="relative bg-blue-500 dark:from-zinc-100 dark:via-zinc-300 dark:to-zinc-500 px-6 pt-12 pb-6 text-center">
+            <div className="absolute inset-0 bg-cyan-200/60 blur-xl rounded-full scale-130 transform -translate-y-1/2" />
 
-            <h1 className="text-4xl font-semibold text-white dark:text-zinc-600 mb-4 tracking-tighter">
+            <h1 className="relative z-10 text-4xl font-extrabold text-white dark:text-zinc-600 mb-4 tracking-tighter">
               ログイン
             </h1>
             <p className="text-sm text-white/90 dark:text-zinc-600/90 font-medium">

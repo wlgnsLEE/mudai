@@ -149,7 +149,7 @@ export const QuizListFilters = ({
                           className={`w-full flex items-center gap-3 px-4 py-3 text-xs sm:text-sm font-base transition-all cursor-pointer ${
                             selectedCategory === category.value
                               ? "bg-sky-500 text-white dark:bg-zinc-400"
-                              : "text-slate-700 hover:bg-gray-200 dark:text-zinc-400 dark:hover:bg-zinc-900"
+                              : "text-slate-700 hover:bg-slate-200 dark:text-zinc-400 dark:hover:bg-zinc-900"
                           }`}
                         >
                           <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-1" />
