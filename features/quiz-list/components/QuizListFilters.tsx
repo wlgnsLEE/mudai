@@ -73,7 +73,7 @@ export const QuizListFilters = ({
 }: QuizListFiltersProps) => {
   return (
     <motion.div
-      className="relative top-[10px] sm:top-[15px] xl:top-0 mx-2 sm:mx-5 xl:mx-0 z-40 mb-8"
+      className="relative z-40 mb-8"
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.1 }}
@@ -171,7 +171,9 @@ export const QuizListFilters = ({
               whileTap={{ scale: 0.98 }}
             >
               <Zap className="h-4 w-4 sm:h-5 sm:w-5 fill-current stroke-1" />
-              <span className="hidden sm:inline">クイックスタート</span>
+              <span className="relative hidden items-center sm:inline-flex">
+                クイックスタート
+              </span>
             </motion.button>
           </div>
         </div>

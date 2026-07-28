@@ -118,7 +118,7 @@ export function AppNavbar() {
   return (
     <>
       <motion.header
-        className="relative mx-2 sm:mx-5 xl:mx-0 top-[10px] sm:top-[15px] xl:top-0 z-50 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/75 dark:shadow-black/20"
+        className="relative top-0 z-50 bg-white dark:border-zinc-800/80 dark:bg-zinc-950/75 dark:shadow-black/20"
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >

@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ChartNoAxesColumnIncreasing, Home, RotateCw } from "lucide-react";
-import { GridHoles } from "@/components/grid_cell_render";
+import {
+  ChartNoAxesColumnIncreasing,
+  Home,
+  MessageSquare,
+  RotateCw,
+} from "lucide-react";
 import {
   getNormalDistributionMarkerPosition,
   getNormalDistributionUserBarIndex,
   NORMAL_DISTRIBUTION_BARS,
 } from "@/features/quiz-play/utils/normalDistribution";
 import { QuizComments } from "@/features/quiz-comments/components/QuizComments";
+import { QuizReportButton } from "@/features/quiz-play/components/QuizReportButton";
+import type { ShowQuizAlert } from "@/features/quiz-play/types";
 import type { QuizResultRanking } from "@/types/api";
 
 type QuizResultScreenProps = {
@@ -18,6 +24,7 @@ type QuizResultScreenProps = {
   ranking: QuizResultRanking | null;
   isRankingLoading: boolean;
   rankingError: unknown;
+  showAlert: ShowQuizAlert;
   onRestart: () => void;
 };
 
@@ -108,6 +115,7 @@ export const QuizResultScreen = ({
   ranking,
   isRankingLoading,
   rankingError,
+  showAlert,
   onRestart,
 }: QuizResultScreenProps) => {
   // totalQuestions가 0일 가능성까지 방어해서 NaN 표시를 막는다.
@@ -131,17 +139,34 @@ export const QuizResultScreen = ({
 
   return (
     <div className="min-h-screen w-full bg-back relative overflow-x-hidden">
-      <div className="bg-grid-fade" />
-
-      <GridHoles />
-
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-10 relative z-10">
         <motion.div
-          className="max-w-lg w-full bg-white rounded-lg shadow-lg px-6 py-10 text-center border border-slate-100 dark:bg-zinc-700 dark:border-zinc-600"
+          className="relative max-w-lg w-full bg-white rounded-lg shadow-lg px-6 py-10 text-center border border-slate-100 dark:bg-zinc-700 dark:border-zinc-600"
           initial={{ scale: 0.8, opacity: 0, y: 50 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ type: "spring", duration: 0.6 }}
         >
+          {quizId && quizId > 0 && (
+            <div className="absolute right-3 top-0 z-20 flex items-start gap-1">
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById(`quiz-result-comments-${quizId}`)
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                className="group inline-flex h-10 w-9 cursor-pointer items-center justify-center rounded-b-md border-x border-b border-slate-200 bg-slate-50 text-slate-500 shadow-sm transition-colors hover:bg-slate-200 hover:text-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-600 dark:hover:text-sky-400"
+                aria-label="コメントを見る"
+                aria-controls={`quiz-result-comments-${quizId}`}
+                title="コメントを見る"
+              >
+                <MessageSquare className="h-4 w-4 group-hover:fill-current" />
+              </button>
+
+              <QuizReportButton quizId={quizId} showAlert={showAlert} />
+            </div>
+          )}
+
           <h2 className="text-4xl font-black text-slate-800 dark:text-zinc-200 mb-2">
             {title}
           </h2>
@@ -265,7 +290,14 @@ export const QuizResultScreen = ({
           </div>
         </motion.div>
 
-        {quizId && quizId > 0 ? <QuizComments quizId={quizId} /> : null}
+        {quizId && quizId > 0 ? (
+          <div
+            id={`quiz-result-comments-${quizId}`}
+            className="w-full max-w-lg scroll-mt-20"
+          >
+            <QuizComments quizId={quizId} />
+          </div>
+        ) : null}
       </div>
     </div>
   );

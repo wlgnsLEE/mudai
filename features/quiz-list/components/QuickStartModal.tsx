@@ -6,7 +6,7 @@ import type {
   QuickStartQuestionCount,
   QuickStartQuizType,
 } from "@/features/quiz-list/types";
-import { Dices, Play, RefreshCw, Search, X } from "lucide-react";
+import { Dices, Info, Play, RefreshCw, Search, X } from "lucide-react";
 
 const QUESTION_COUNT_OPTIONS = [10, 20, 30] as const;
 const DURATION_OPTIONS = [1, 3, 5, 10] as const;
@@ -69,15 +69,54 @@ export const QuickStartModal = ({
             exit={{ scale: 0.9, y: 20 }}
             onClick={(event) => event.stopPropagation()}
           >
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute top-3 right-3 text-gray-400 dark:text-zinc-300 hover:text-gray-600 dark:hover:text-zinc-100 hover:bg-gray-100 dark:hover:bg-zinc-900 p-2 rounded-lg transition-all cursor-pointer"
-            >
-              <X className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
+            <div className="absolute right-3 top-3 z-20 flex items-start gap-1">
+              <div className="group relative">
+                <button
+                  type="button"
+                  aria-label="正解について"
+                  aria-describedby="quick-start-answer-info"
+                  className="flex h-11 w-11 cursor-help items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-sky-50 hover:text-sky-600 focus-visible:bg-sky-50 focus-visible:text-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-sky-300 dark:focus-visible:bg-zinc-900 dark:focus-visible:text-sky-300"
+                >
+                  <Info className="h-5 w-5 sm:h-6 sm:w-6" />
+                </button>
 
-            <div className="flex items-center gap-3 mb-6">
+                <div
+                  id="quick-start-answer-info"
+                  role="tooltip"
+                  className="pointer-events-none absolute invisible opacity-0 right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-3rem)] origin-top-right translate-y-1 rounded-md border border-slate-600 bg-slate-800 px-4 py-3 text-left shadow-xl transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                >
+                  <div className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-slate-600 bg-slate-800" />
+
+                  <p className="relative text-sm font-bold text-white">
+                    正解について
+                  </p>
+                  <ul className="relative mt-2 list-disc space-y-1.5 pl-4 text-xs font-medium leading-5 text-slate-200 marker:text-blue-400">
+                    <li>
+                      正解判定は、YouTube
+                      Musicに表示される曲名を基準にしています。
+                    </li>
+                    <li>
+                      「!」「?」など、記号の有無や表記にもご注意ください。
+                    </li>
+                    <li>
+                      日本国外のアーティストの場合、原題ではなく、YouTube
+                      Musicに登録されている英語タイトルが正解として扱われることがあります。
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="クイックスタート設定を閉じる"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+              >
+                <X className="h-5 w-5 sm:h-6 sm:w-6 stroke-3" />
+              </button>
+            </div>
+
+            <div className="mb-6 flex items-center gap-3 pr-24">
               <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-200 tracking-tighter">
                 クイックスタート設定
               </h2>

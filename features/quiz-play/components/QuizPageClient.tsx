@@ -293,6 +293,7 @@ function QuizContent({ quizId: routeQuizId = null }: QuizPageClientProps) {
         ranking={ranking}
         isRankingLoading={isRankingLoading}
         rankingError={rankingError}
+        showAlert={showAlert}
         onRestart={restartQuiz}
       />
     );

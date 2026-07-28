@@ -21,7 +21,7 @@ export const QuizProgressHeader = ({
   return (
     <>
       {/* 카드 최상단 진행률 바는 기존 위치를 유지한다. */}
-      <div className="bg-gradient-to-r from-blue-500 to-sky-400 dark:from-zinc-800 dark:to-zinc-950 h-2">
+      <div className="bg-gradient-to-r from-blue-400/90 to-blue-600/80 dark:from-zinc-800 dark:to-zinc-950 h-2">
         <motion.div
           className="bg-white dark:bg-zinc-400 h-full shadow-sm"
           initial={{ width: 0 }}
@@ -43,7 +43,6 @@ export const QuizProgressHeader = ({
           </div>
 
           <div className="text-slate-600 dark:text-zinc-200 font-medium text-sm flex items-center gap-2 bg-slate-100 dark:bg-zinc-900 px-3 py-1.5 rounded-md">
-            <Award className="w-4 h-4" />
             {score} 正解
           </div>
         </div>

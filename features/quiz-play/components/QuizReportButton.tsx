@@ -92,9 +92,14 @@ export const QuizReportButton = ({
       if (error instanceof ApiError && error.status === 400) {
         closeModal();
 
+        const message =
+          error.message === "You cannot report your own quiz"
+            ? "自分のクイズは報告できません。"
+            : error.message;
+
         showAlert({
           title: "報告できません",
-          message: error.message,
+          message,
           type: "error",
         });
 

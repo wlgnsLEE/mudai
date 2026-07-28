@@ -134,7 +134,7 @@ export const QuizStartScreen = ({
                 <input
                   id="quiz-question-count"
                   type="range"
-                  min="1"
+                  min="0"
                   max={questions.length}
                   value={selectedCount}
                   onChange={(event) => {

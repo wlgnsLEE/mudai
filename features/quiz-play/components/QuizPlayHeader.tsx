@@ -9,7 +9,7 @@ type QuizPlayHeaderProps = {
 export const QuizPlayHeader = ({ combo, onBackClick }: QuizPlayHeaderProps) => {
   return (
     <motion.div
-      className="w-full max-w-2xl flex justify-between items-center mb-6"
+      className="w-full max-w-2xl flex justify-between items-center mb-4"
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
     >
@@ -29,7 +29,7 @@ export const QuizPlayHeader = ({ combo, onBackClick }: QuizPlayHeaderProps) => {
 
       {combo > 1 && (
         <motion.div
-          className="flex items-center gap-2 bg-gradient-to-r from-blue-400 to-cyan-500 dark:from-zinc-300 dark:to-zinc-400 text-white dark:text-zinc-800 px-5 py-2 rounded-lg shadow-md"
+          className="flex items-center gap-2 bg-gradient-to-r from-blue-400/90 to-blue-700/90 dark:from-zinc-300 dark:to-zinc-400 text-white dark:text-zinc-800 px-4 py-2 rounded-lg shadow-md"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           key={combo}
