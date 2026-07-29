@@ -12,48 +12,36 @@ const baseProps = {
   thumbnailPreview: "",
   quizType: "画像" as const,
   isPublic: true,
-  isPolicyAccepted: false,
-  selectedTags: [],
-  tagList: ["ゲーム", "漫画"] as const,
-  isTagListOpen: false,
-  onPolicyAcceptedChange: vi.fn(),
   onTitleChange: vi.fn(),
   onDescriptionChange: vi.fn(),
   onThumbnailSelect: vi.fn(),
   onThumbnailClear: vi.fn(),
   onQuizTypeChange: vi.fn(),
   onPublicChange: vi.fn(),
-  onTagListOpenChange: vi.fn(),
-  onToggleTag: vi.fn(),
   onComplete: vi.fn(),
 };
 
-describe("BasicInfoModal policy confirmation", () => {
-  it("renders policy links and disabled submit message before policy acceptance", () => {
+describe("BasicInfoModal", () => {
+  it("renders the create button without policy confirmation", () => {
     const html = renderToStaticMarkup(<BasicInfoModal {...baseProps} />);
 
-    expect(html).toContain("/terms");
-    expect(html).toContain("/copyright");
-    expect(html).toContain("確認事項に同意してください");
-    expect(html).toContain("disabled");
+    expect(html).toContain("問題を作成する");
+    expect(html).not.toContain("/terms");
+    expect(html).not.toContain("/copyright");
+    expect(html).not.toContain('type="checkbox"');
   });
 
-  it("renders create button text after policy acceptance", () => {
+  it("disables the create button when the title is empty", () => {
     const html = renderToStaticMarkup(
-      <BasicInfoModal {...baseProps} isPolicyAccepted />,
+      <BasicInfoModal {...baseProps} title="" />,
     );
 
-    expect(html).toContain("問題を作成する");
-    expect(html).not.toContain("確認事項に同意してください");
+    expect(html).toContain("disabled");
   });
 
   it("renders edit copy after edit data has loaded", () => {
     const html = renderToStaticMarkup(
-      <BasicInfoModal
-        {...baseProps}
-        isEditMode
-        isPolicyAccepted
-      />,
+      <BasicInfoModal {...baseProps} isEditMode />,
     );
 
     expect(html).toContain("基本情報を編集");

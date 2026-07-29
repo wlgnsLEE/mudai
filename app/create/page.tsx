@@ -49,9 +49,6 @@ function CreateQuizContent() {
   const [isPublic, setIsPublic] = useState(true);
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
-  const [isPolicyAccepted, setIsPolicyAccepted] = useState(() =>
-    Boolean(editId),
-  );
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(true); // 기본정보 모달 오픈 여부
   const [isSettingsComplete, setIsSettingsComplete] = useState(false); // 기본정보 설정 완료 여부
@@ -92,10 +89,7 @@ function CreateQuizContent() {
     [closeAlert],
   );
 
-  const {
-    selectedTags,
-    setSelectedTags,
-  } = useQuizTags({
+  const { selectedTags, setSelectedTags } = useQuizTags({
     showAlert,
   });
 
@@ -168,8 +162,11 @@ function CreateQuizContent() {
     showAlert,
   });
 
-  const { session: imageEditorSession, openEditor, closeEditor } =
-    useImagePieceEditor();
+  const {
+    session: imageEditorSession,
+    openEditor,
+    closeEditor,
+  } = useImagePieceEditor();
 
   const handleQuestionImageSelect = useCallback(
     (index: number, file: File) => {
@@ -276,10 +273,6 @@ function CreateQuizContent() {
 
   return (
     <div className="min-h-screen bg-back relative overflow-hidden">
-      <div className="bg-grid-fade" />
-
-      <GridHoles />
-
       <AppNavbar />
 
       {/* Header (기본 정보 수정 모달이 열리지 않았을 때만 노출) */}
@@ -350,8 +343,6 @@ function CreateQuizContent() {
         isPublic={isPublic}
         onTitleChange={setTitle}
         onDescriptionChange={setDescription}
-        isPolicyAccepted={isPolicyAccepted}
-        onPolicyAcceptedChange={setIsPolicyAccepted}
         onThumbnailSelect={(file) => {
           // 실제 파일은 저장 시 Supabase Storage에 업로드되므로 여기서는 미리보기만 생성한다.
           setThumbnailFile(file);

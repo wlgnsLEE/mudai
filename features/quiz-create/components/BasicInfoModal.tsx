@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { CreatePreviewImage } from "./CreatePreviewImage";
 import { BasicInfoModalSkeleton } from "./BasicInfoModalSkeleton";
@@ -27,9 +26,7 @@ type BasicInfoModalProps = {
   thumbnailPreview: string;
   quizType: QuizType;
   isPublic: boolean;
-  isPolicyAccepted: boolean;
 
-  onPolicyAcceptedChange: (value: boolean) => void;
   onTitleChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
   onThumbnailSelect: (file: File) => void;
@@ -75,8 +72,6 @@ export const BasicInfoModal = ({
   thumbnailPreview,
   quizType,
   isPublic,
-  isPolicyAccepted,
-  onPolicyAcceptedChange,
   onTitleChange,
   onDescriptionChange,
   onThumbnailSelect,
@@ -183,7 +178,7 @@ export const BasicInfoModal = ({
                           </>
                         ) : (
                           <label className="flex-1 text-center cursor-pointer">
-                            <div className="w-full h-48 sm:h-56 lg:h-76 rounded-md px-6 py-4 text-slate-500 hover:bg-blue-100 transition-all flex flex-col justify-center items-center gap-3 dark:text-zinc-400 dark:hover:bg-zinc-950 ease-in-out duration-500">
+                            <div className="w-full h-48 sm:h-56 lg:h-76 rounded-md px-6 py-4 text-slate-500 hover:bg-blue-200 transition-all flex flex-col justify-center items-center gap-3 dark:text-zinc-400 dark:hover:bg-zinc-950 ease-in-out duration-500">
                               <Upload className="w-5 h-5" />
                               <p className="font-bold text-xs sm:text-sm">
                                 サムネイルをアップロード
@@ -287,54 +282,16 @@ export const BasicInfoModal = ({
                   </div>
                 </div>
 
-                <div className="px-4">
-                  <label className="flex cursor-pointer gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
-                    <input
-                      type="checkbox"
-                      checked={isPolicyAccepted}
-                      onChange={(event) =>
-                        onPolicyAcceptedChange(event.target.checked)
-                      }
-                      className="mt-1 h-4 w-4 shrink-0 accent-amber-500"
-                    />
-
-                    <span>
-                      投稿する内容について、必要な権利・許可を確認しました。
-                      また、
-                      <Link
-                        href="/terms"
-                        className="font-bold underline"
-                        target="_blank"
-                      >
-                        利用規約
-                      </Link>
-                      、
-                      <Link
-                        href="/copyright"
-                        className="font-bold underline"
-                        target="_blank"
-                      >
-                        著作権・通報について
-                      </Link>
-                      を確認し、第三者の権利を侵害しない内容を投稿します。
-                    </span>
-                  </label>
-                </div>
-
                 <div className="flex gap-3 px-4 py-3 sm:px-6 sm:py-3 border-t dark:border-zinc-700">
                   <button
                     type="button"
-                    disabled={!title || !isPolicyAccepted}
+                    disabled={!title}
                     onClick={onComplete}
                     className="relative overflow-hidden w-full bg-blue-500 dark:from-zinc-100 dark:to-zinc-400 text-white dark:text-zinc-700 font-extrabold py-4 rounded-lg shadow-md flex items-center justify-center gap-2 disabled:opacity-30 cursor-pointer"
                   >
                     <div className="pointer-events-none absolute inset-0 z-0 -translate-y-1/2 scale-100 rounded-full bg-cyan-200/60 blur-lg" />
                     <span className="z-10">
-                      {!isPolicyAccepted
-                        ? "確認事項に同意してください"
-                        : isEditMode
-                          ? "変更を適用する"
-                          : "問題を作成する"}
+                      {isEditMode ? "変更を適用する" : "問題を作成する"}
                     </span>
                     <ArrowRight className="w-5 h-5 z-10 stroke-3" />
                   </button>

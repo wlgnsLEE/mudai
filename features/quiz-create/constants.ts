@@ -15,6 +15,7 @@ export const QUIZ_TAG_LIST = [
 export const QUIZ_INPUT_LIMITS = {
   title: 100,
   description: 1_000,
+  minQuestions: 10,
   questions: 100,
   textPrompt: 1_000,
   url: 2_048,

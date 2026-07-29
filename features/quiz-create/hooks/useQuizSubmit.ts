@@ -167,6 +167,15 @@ export const useQuizSubmit = ({
     async (event: React.FormEvent) => {
       event.preventDefault();
 
+      if (questions.length < QUIZ_INPUT_LIMITS.minQuestions) {
+        showAlert(
+          "問題数を確認してください",
+          `クイズを保存するには、問題を${QUIZ_INPUT_LIMITS.minQuestions}問以上作成してください。`,
+          "error",
+        );
+        return;
+      }
+
       if (!title.trim() || hasInvalidQuestion({ questions, quizType })) {
         showAlert(
           "入力確認",

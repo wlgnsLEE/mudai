@@ -124,7 +124,7 @@ export const useQuizLoader = ({
 
         setQuiz(quizData);
         setQuestions(questionsData);
-        setSelectedCount(questionsData.length);
+        setSelectedCount(Math.min(10, questionsData.length));
 
         // 動画 / 文字だけ 타입은 별도 시간 제한을 사용하지 않는다.
         if (quizData.type === "動画" || quizData.type === "文字だけ") {
