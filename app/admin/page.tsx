@@ -7,6 +7,8 @@ import {
   EyeOff,
   Flag,
   LoaderCircle,
+  Megaphone,
+  MessageSquareText,
   MessageSquareWarning,
   Search,
   ShieldCheck,
@@ -15,6 +17,8 @@ import useSWRInfinite from "swr/infinite";
 
 import { AppNavbar } from "@/components/app_navbar";
 import { AdminCommentReportsPanel } from "@/features/admin/components/AdminCommentReportsPanel";
+import { AdminAnnouncementsPanel } from "@/features/admin/components/AdminAnnouncementsPanel";
+import { AdminFeedbackPanel } from "@/features/admin/components/AdminFeedbackPanel";
 import { AdminReportsPanel } from "@/features/admin/components/AdminReportsPanel";
 import {
   buildAdminQuizListPath,
@@ -25,10 +29,17 @@ import { ApiError } from "@/lib/api/client";
 import { supabase } from "@/lib/supabase";
 import type { AdminQuizVisibility, Quiz } from "@/types/api";
 
-type AdminTab = "quizzes" | "quiz-reports" | "comment-reports";
+type AdminTab =
+  | "quizzes"
+  | "announcements"
+  | "feedback"
+  | "quiz-reports"
+  | "comment-reports";
 
 const TABS = [
   { value: "quizzes", label: "クイズ管理", icon: ShieldCheck },
+  { value: "announcements", label: "全体のお知らせ", icon: Megaphone },
+  { value: "feedback", label: "お問い合わせ", icon: MessageSquareText },
   { value: "quiz-reports", label: "クイズへの報告", icon: Flag },
   {
     value: "comment-reports",
@@ -188,7 +199,7 @@ export default function AdminPage() {
                 Admin Dashboard
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                クイズの公開状態と、ユーザーから届いた報告を管理します。
+                クイズ、お知らせ、お問い合わせ、ユーザーから届いた報告を管理します。
               </p>
             </div>
           </div>
@@ -246,6 +257,12 @@ export default function AdminPage() {
           )}
           {activeTab === "quiz-reports" && (
             <AdminReportsPanel accessToken={accessToken} />
+          )}
+          {activeTab === "announcements" && (
+            <AdminAnnouncementsPanel accessToken={accessToken} />
+          )}
+          {activeTab === "feedback" && (
+            <AdminFeedbackPanel accessToken={accessToken} />
           )}
           {activeTab === "comment-reports" && (
             <AdminCommentReportsPanel accessToken={accessToken} />

@@ -7,9 +7,14 @@ vi.mock("./client", () => ({
 }));
 
 import {
+  buildAnnouncementListPath,
   buildNotificationListPath,
+  createSiteAnnouncement,
+  deleteSiteAnnouncement,
+  markAllSiteAnnouncementsRead,
   markAllNotificationsRead,
   markNotificationRead,
+  markSiteAnnouncementRead,
   sendAdminNotification,
 } from "./notifications";
 
@@ -22,6 +27,43 @@ describe("notification api helpers", () => {
     expect(buildNotificationListPath()).toBe("/api/notifications?limit=20");
     expect(buildNotificationListPath({ limit: 10, cursor: 42 })).toBe(
       "/api/notifications?limit=10&cursor=42",
+    );
+  });
+
+  it("builds announcement list paths", () => {
+    expect(buildAnnouncementListPath()).toBe(
+      "/api/announcements?limit=20&offset=0",
+    );
+    expect(buildAnnouncementListPath({ limit: 10, offset: 20 })).toBe(
+      "/api/announcements?limit=10&offset=20",
+    );
+  });
+
+  it("marks one site announcement as read", async () => {
+    apiFetchMock.mockResolvedValue({});
+
+    await markSiteAnnouncementRead(4, "token-1");
+
+    expect(apiFetchMock).toHaveBeenCalledWith(
+      "/api/announcements/4/read",
+      {
+        method: "PATCH",
+        token: "token-1",
+      },
+    );
+  });
+
+  it("marks every site announcement as read", async () => {
+    apiFetchMock.mockResolvedValue({});
+
+    await markAllSiteAnnouncementsRead("token-2");
+
+    expect(apiFetchMock).toHaveBeenCalledWith(
+      "/api/announcements/read-all",
+      {
+        method: "PATCH",
+        token: "token-2",
+      },
     );
   });
 
@@ -66,6 +108,46 @@ describe("notification api helpers", () => {
           title: "Warning",
           body: "Review the quiz",
         }),
+      },
+    );
+  });
+
+  it("creates a site announcement as an admin", async () => {
+    apiFetchMock.mockResolvedValue({});
+
+    await createSiteAnnouncement(
+      {
+        title: "Maintenance",
+        body: "Scheduled maintenance",
+        is_pinned: true,
+      },
+      "admin-token",
+    );
+
+    expect(apiFetchMock).toHaveBeenCalledWith(
+      "/api/admin/announcements",
+      {
+        method: "POST",
+        token: "admin-token",
+        body: JSON.stringify({
+          title: "Maintenance",
+          body: "Scheduled maintenance",
+          is_pinned: true,
+        }),
+      },
+    );
+  });
+
+  it("deletes a site announcement as an admin", async () => {
+    apiFetchMock.mockResolvedValue({});
+
+    await deleteSiteAnnouncement(9, "admin-token");
+
+    expect(apiFetchMock).toHaveBeenCalledWith(
+      "/api/admin/announcements/9",
+      {
+        method: "DELETE",
+        token: "admin-token",
       },
     );
   });

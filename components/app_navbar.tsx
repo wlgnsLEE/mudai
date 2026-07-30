@@ -41,15 +41,25 @@ export function AppNavbar() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const {
+    announcements,
+    announcementUnreadCount,
+    announcementHasMore,
+    isAnnouncementLoading,
+    isAnnouncementValidating,
+    announcementError,
     notifications,
+    notificationUnreadCount,
+    notificationHasMore,
+    isNotificationLoading,
+    isNotificationValidating,
+    notificationError,
     unreadCount,
-    hasMore,
-    isLoading: isNotificationLoading,
-    isValidating: isNotificationValidating,
-    error: notificationError,
-    markRead,
-    markAllRead,
-    loadMore,
+    markAnnouncementRead,
+    markAllAnnouncementsRead,
+    loadMoreAnnouncements,
+    markNotificationRead,
+    markAllNotificationsRead,
+    loadMoreNotifications,
   } = useNotifications({
     userId: user?.id ?? null,
     accessToken,
@@ -196,15 +206,25 @@ export function AppNavbar() {
 
                     {isNotificationOpen && (
                       <NotificationPanel
+                        accessToken={accessToken}
+                        announcements={announcements}
+                        announcementUnreadCount={announcementUnreadCount}
+                        announcementHasMore={announcementHasMore}
+                        isAnnouncementLoading={isAnnouncementLoading}
+                        isAnnouncementValidating={isAnnouncementValidating}
+                        announcementError={announcementError}
                         notifications={notifications}
-                        unreadCount={unreadCount}
-                        hasMore={hasMore}
-                        isLoading={isNotificationLoading}
-                        isValidating={isNotificationValidating}
-                        error={notificationError}
-                        onMarkRead={markRead}
-                        onMarkAllRead={markAllRead}
-                        onLoadMore={loadMore}
+                        notificationUnreadCount={notificationUnreadCount}
+                        notificationHasMore={notificationHasMore}
+                        isNotificationLoading={isNotificationLoading}
+                        isNotificationValidating={isNotificationValidating}
+                        notificationError={notificationError}
+                        onMarkAnnouncementRead={markAnnouncementRead}
+                        onMarkAllAnnouncementsRead={markAllAnnouncementsRead}
+                        onLoadMoreAnnouncements={loadMoreAnnouncements}
+                        onMarkNotificationRead={markNotificationRead}
+                        onMarkAllNotificationsRead={markAllNotificationsRead}
+                        onLoadMoreNotifications={loadMoreNotifications}
                         onClose={() => setIsNotificationOpen(false)}
                       />
                     )}

@@ -145,7 +145,10 @@ export default function LoginPage() {
                   className="w-7 h-7"
                   alt="Google"
                 />
-                Googleで続ける
+                <div>
+                  <span className="font-sans">Google</span>
+                  <span>で続ける</span>
+                </div>
               </button>
 
               {/* ✖️ X (Twitter) 로그인 */}
@@ -162,7 +165,10 @@ export default function LoginPage() {
                     height={26}
                     className="w-6.5 h-6.5 object-cover block"
                   />
-                  Xで続ける
+                  <div>
+                    <span className="font-sans">X</span>
+                    <span>で続ける</span>
+                  </div>
                 </button>
 
                 <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-max px-3 py-2 bg-gray-700 text-white text-[11px] font-medium rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 pointer-events-none shadow-xl">
@@ -193,7 +199,10 @@ export default function LoginPage() {
                   height={40}
                   className="w-10 h-10 object-contain hidden group-hover:block"
                 />
-                LINEで続ける
+                <div>
+                  <span className="font-sans">LINE</span>
+                  <span>で続ける</span>
+                </div>
               </button>
             </div>
           </div>

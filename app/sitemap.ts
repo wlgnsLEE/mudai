@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const DEFAULT_SITE_URL = "https://mudai-three.vercel.app";
+const DEFAULT_SITE_URL = "https://quiz-home.com";
 
 const getSiteUrl = () => {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL;

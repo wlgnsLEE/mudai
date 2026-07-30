@@ -72,3 +72,20 @@ export type MarkAllNotificationsReadResponse =
   ApiSchemas["MarkAllNotificationsReadResponse"];
 export type SendAdminNotificationResponse =
   ApiSchemas["SendAdminNotificationResponse"];
+export type SiteAnnouncement = ApiSchemas["SiteAnnouncementResponse"];
+export type SiteAnnouncementListResponse =
+  ApiSchemas["SiteAnnouncementListResponse"];
+export type MarkSiteAnnouncementReadResponse =
+  ApiSchemas["MarkSiteAnnouncementReadResponse"];
+export type MarkAllSiteAnnouncementsReadResponse =
+  ApiSchemas["MarkAllSiteAnnouncementsReadResponse"];
+export type CreateSiteAnnouncementResponse =
+  ApiSchemas["CreateSiteAnnouncementResponse"];
+export type DeleteSiteAnnouncementResponse =
+  ApiSchemas["DeleteSiteAnnouncementResponse"];
+export type UserFeedback = ApiSchemas["UserFeedbackResponse"];
+export type UserFeedbackKind = UserFeedback["kind"];
+export type CreateUserFeedbackResponse =
+  ApiSchemas["CreateUserFeedbackResponse"];
+export type AdminUserFeedbackListResponse =
+  ApiSchemas["AdminUserFeedbackListResponse"];

@@ -26,8 +26,8 @@ export const CreateHeader = ({
               Quiz Builder
             </p> */}
 
-            <h1 className="text-2xl sm:text-4xl font-black">
-              {isSettingsComplete && title ? `「${title}」` : "クイズを作る"}
+            <h1 className="ml-3 sm:ml-4 text-2xl sm:text-4xl font-extrabold">
+              {isSettingsComplete && title ? `${title}` : "クイズを作る"}
             </h1>
 
             <p className="mt-2 ml-3 sm:ml-4 text-xs sm:text-sm font-medium text-slate-500 dark:text-zinc-400">
@@ -39,7 +39,7 @@ export const CreateHeader = ({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="flex w-fit items-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-xs sm:text-sm font-medium text-sky-600 shadow-md border border-slate-200 transition hover:bg-sky-100 dark:bg-zinc-700 dark:text-zinc-200 dark:border-zinc-600 dark:hover:bg-zinc-600 cursor-pointer"
+              className="flex w-fit items-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-xs sm:text-sm font-medium text-blue-500 shadow-md border border-slate-200 transition hover:bg-sky-100 dark:bg-zinc-700 dark:text-zinc-200 dark:border-zinc-600 dark:hover:bg-zinc-600 cursor-pointer"
             >
               <Settings2 className="w-4 h-4" />
               基本情報の編集

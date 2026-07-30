@@ -24,7 +24,7 @@ Production 환경변수와 secret 점검 문서입니다. 실제 secret 값은 �
 권장 Site URL 예시:
 
 ```bash
-NEXT_PUBLIC_SITE_URL="https://mudai-three.vercel.app"
+NEXT_PUBLIC_SITE_URL="https://quiz-home.com"
 ```
 
 custom domain을 연결했다면 custom domain을 사용합니다.
@@ -68,7 +68,7 @@ curl -I "$NEXT_PUBLIC_SITE_URL/opengraph-image"
 
 ```bash
 fly secrets set \
-  ALLOWED_ORIGINS="https://mudai-three.vercel.app,https://your-custom-domain.example" \
+  ALLOWED_ORIGINS="https://quiz-home.com,https://mudai-three.vercel.app" \
   -a mudai-backend
 ```
 

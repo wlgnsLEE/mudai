@@ -4,13 +4,15 @@ export default function TermsPage() {
   return (
     <PolicyPageLayout
       title="利用規約"
-      description="Mudaiを利用する際の基本的なルールをまとめています。"
+      description="クイズホームを利用する際の基本的なルールをまとめています。"
     >
       <section>
-        <h2 className="text-xl font-bold text-white">1. Mudaiについて</h2>
+        <h2 className="text-xl font-bold text-white">
+          1. クイズホームについて
+        </h2>
         <p className="mt-3">
-          Mudaiは、ユーザーがクイズを作成・公開・プレイできるクイズプラットフォームです。
-          ユーザーは、本規約に同意したうえでMudaiを利用するものとします。
+          クイズホームは、ユーザーがクイズを作成・公開・プレイできるクイズプラットフォームです。
+          ユーザーは、本規約に同意したうえでクイズホームを利用するものとします。
         </p>
       </section>
 
@@ -44,7 +46,7 @@ export default function TermsPage() {
       <section>
         <h2 className="text-xl font-bold text-white">5. 公開停止・削除</h2>
         <p className="mt-3">
-          Mudaiは、規約違反、権利侵害の可能性、通報、その他運営上必要と判断した場合、
+          クイズホームは、規約違反、権利侵害の可能性、通報、その他運営上必要と判断した場合、
           事前の通知なくクイズを非公開化または削除することがあります。
         </p>
       </section>
@@ -52,7 +54,7 @@ export default function TermsPage() {
       <section>
         <h2 className="text-xl font-bold text-white">6. 外部サービス</h2>
         <p className="mt-3">
-          Mudaiでは、YouTubeなどの外部サービスのコンテンツや埋め込み機能を利用する場合があります。
+          クイズホームでは、YouTubeなどの外部サービスのコンテンツや埋め込み機能を利用する場合があります。
           外部サービスの利用には、それぞれのサービスの利用規約やポリシーが適用されます。
         </p>
       </section>
@@ -60,7 +62,7 @@ export default function TermsPage() {
       <section>
         <h2 className="text-xl font-bold text-white">7. 免責</h2>
         <p className="mt-3">
-          Mudaiは、ユーザーが投稿したコンテンツの正確性、適法性、権利関係について保証しません。
+          クイズホームは、ユーザーが投稿したコンテンツの正確性、適法性、権利関係について保証しません。
           ユーザー間または第三者との間で発生した問題については、当事者間で解決するものとします。
         </p>
       </section>
@@ -68,7 +70,7 @@ export default function TermsPage() {
       <section>
         <h2 className="text-xl font-bold text-white">8. 規約の変更</h2>
         <p className="mt-3">
-          Mudaiは、必要に応じて本規約を変更することがあります。
+          クイズホームは、必要に応じて本規約を変更することがあります。
           重要な変更がある場合は、サービス上で通知します。
         </p>
       </section>

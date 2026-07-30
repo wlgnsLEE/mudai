@@ -18,7 +18,7 @@ export const PolicyPageLayout = ({
           href="/list"
           className="text-sm font-bold text-sky-300 hover:text-sky-200"
         >
-          ← Mudaiに戻る
+          ← クイズホームに戻る
         </Link>
 
         <header className="mt-8 border-b border-white/10 pb-6">

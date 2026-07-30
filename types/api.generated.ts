@@ -88,6 +88,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Site Announcements */
+        get: operations["get_site_announcements_api_announcements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/announcements/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark All Site Announcements Read */
+        patch: operations["mark_all_site_announcements_read_api_announcements_read_all_patch"];
+        trace?: never;
+    };
+    "/api/announcements/{announcement_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark Site Announcement Read */
+        patch: operations["mark_site_announcement_read_api_announcements__announcement_id__read_patch"];
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -137,6 +188,23 @@ export interface paths {
         head?: never;
         /** Mark Notification Read */
         patch: operations["mark_notification_read_api_notifications__notification_id__read_patch"];
+        trace?: never;
+    };
+    "/api/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create User Feedback */
+        post: operations["create_user_feedback_api_feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/quizzes/{quiz_id}/reports": {
@@ -361,6 +429,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Site Announcement */
+        post: operations["create_site_announcement_api_admin_announcements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/announcements/{announcement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Site Announcement */
+        delete: operations["delete_site_announcement_api_admin_announcements__announcement_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Admin User Feedback */
+        get: operations["get_admin_user_feedback_api_admin_feedback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports/{report_id}/notifications": {
         parameters: {
             query?: never;
@@ -416,6 +535,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminAnnouncementCreateSchema */
+        AdminAnnouncementCreateSchema: {
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /**
+             * Is Pinned
+             * @default false
+             */
+            is_pinned: boolean;
+        };
         /** AdminCommentReportListResponse */
         AdminCommentReportListResponse: {
             /**
@@ -517,6 +648,22 @@ export interface components {
              * @default
              */
             admin_note: string;
+        };
+        /** AdminUserFeedbackListResponse */
+        AdminUserFeedbackListResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            /** Data */
+            data: components["schemas"]["UserFeedbackResponse"][];
+            /** Next Cursor */
+            next_cursor: number | null;
+            /** Has More */
+            has_more: boolean;
+            /** Limit */
+            limit: number;
         };
         /** CleanupFileSchema */
         CleanupFileSchema: {
@@ -654,6 +801,24 @@ export interface components {
             /** Id */
             id: number;
         };
+        /** CreateSiteAnnouncementResponse */
+        CreateSiteAnnouncementResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            announcement: components["schemas"]["SiteAnnouncementResponse"];
+        };
+        /** CreateUserFeedbackResponse */
+        CreateUserFeedbackResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            feedback: components["schemas"]["UserFeedbackResponse"];
+        };
         /** DeleteQuizCommentResponse */
         DeleteQuizCommentResponse: {
             /**
@@ -681,6 +846,16 @@ export interface components {
             /** Deleted Images */
             deleted_images?: number | null;
         };
+        /** DeleteSiteAnnouncementResponse */
+        DeleteSiteAnnouncementResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            /** Deleted Id */
+            deleted_id: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -688,6 +863,18 @@ export interface components {
         };
         /** MarkAllNotificationsReadResponse */
         MarkAllNotificationsReadResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            /** Updated */
+            updated: number;
+            /** Read At */
+            read_at: string;
+        };
+        /** MarkAllSiteAnnouncementsReadResponse */
+        MarkAllSiteAnnouncementsReadResponse: {
             /**
              * Status
              * @constant
@@ -706,6 +893,18 @@ export interface components {
              */
             status: "success";
             notification: components["schemas"]["UserNotificationResponse"];
+        };
+        /** MarkSiteAnnouncementReadResponse */
+        MarkSiteAnnouncementReadResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            /** Announcement Id */
+            announcement_id: number;
+            /** Read At */
+            read_at: string;
         };
         /** MyQuizzesResponse */
         MyQuizzesResponse: {
@@ -1075,6 +1274,39 @@ export interface components {
             status: "success";
             notification: components["schemas"]["UserNotificationResponse"];
         };
+        /** SiteAnnouncementListResponse */
+        SiteAnnouncementListResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "success";
+            /** Data */
+            data: components["schemas"]["SiteAnnouncementResponse"][];
+            /** Unread Count */
+            unread_count: number;
+            /** Next Offset */
+            next_offset: number | null;
+            /** Has More */
+            has_more: boolean;
+            /** Limit */
+            limit: number;
+        };
+        /** SiteAnnouncementResponse */
+        SiteAnnouncementResponse: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Is Pinned */
+            is_pinned: boolean;
+            /** Created At */
+            created_at: string;
+            /** Read At */
+            read_at?: string | null;
+        };
         /** UpdateAdminCommentReportStatusResponse */
         UpdateAdminCommentReportStatusResponse: {
             /**
@@ -1120,6 +1352,32 @@ export interface components {
             deleted_thumbnails?: number | null;
             /** Deleted Images */
             deleted_images?: number | null;
+        };
+        /** UserFeedbackCreateSchema */
+        UserFeedbackCreateSchema: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "inquiry" | "request";
+            /** Body */
+            body: string;
+        };
+        /** UserFeedbackResponse */
+        UserFeedbackResponse: {
+            /** Id */
+            id: number;
+            /** User Id */
+            user_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "inquiry" | "request";
+            /** Body */
+            body: string;
+            /** Created At */
+            created_at: string;
         };
         /** UserNotificationResponse */
         UserNotificationResponse: {
@@ -1414,6 +1672,89 @@ export interface operations {
             };
         };
     };
+    get_site_announcements_api_announcements_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteAnnouncementListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_all_site_announcements_read_api_announcements_read_all_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkAllSiteAnnouncementsReadResponse"];
+                };
+            };
+        };
+    };
+    mark_site_announcement_read_api_announcements__announcement_id__read_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkSiteAnnouncementReadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_notifications_api_notifications_get: {
         parameters: {
             query?: {
@@ -1484,6 +1825,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarkNotificationReadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_user_feedback_api_feedback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserFeedbackCreateSchema"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateUserFeedbackResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1971,6 +2345,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeleteQuizCommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_site_announcement_api_admin_announcements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminAnnouncementCreateSchema"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateSiteAnnouncementResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_site_announcement_api_admin_announcements__announcement_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteSiteAnnouncementResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_user_feedback_api_admin_feedback_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserFeedbackListResponse"];
                 };
             };
             /** @description Validation Error */

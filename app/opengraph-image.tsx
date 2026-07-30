@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Mudai - クイズプラットフォーム";
+export const alt = "クイズホーム - クイズプラットフォーム";
 export const size = {
   width: 1200,
   height: 630,
@@ -46,9 +46,9 @@ export default function OpenGraphImage() {
               border: "1px solid rgba(255, 255, 255, 0.24)",
             }}
           >
-            M
+            Q
           </div>
-          Mudai
+          クイズホーム
         </div>
 
         <div

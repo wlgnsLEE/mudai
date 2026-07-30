@@ -18,7 +18,7 @@ export default function CopyrightPage() {
       <section>
         <h2 className="text-xl font-bold text-white">2. YouTube動画について</h2>
         <p className="mt-3">
-          MudaiでYouTube動画を利用する場合、動画そのものをMudaiにアップロードするのではなく、
+          クイズホームでYouTube動画を利用する場合、動画そのものをクイズホームにアップロードするのではなく、
           YouTube上で公開されている動画を参照・埋め込み表示します。
           ただし、動画の利用可否や権利関係はYouTubeおよび権利者のポリシーに従います。
         </p>
@@ -53,7 +53,7 @@ export default function CopyrightPage() {
       <section>
         <h2 className="text-xl font-bold text-white">5. 対応方針</h2>
         <p className="mt-3">
-          Mudaiは、権利侵害や不適切な内容が疑われるクイズについて、
+          クイズホームは、権利侵害や不適切な内容が疑われるクイズについて、
           確認のうえ、非公開化、削除、その他必要な対応を行う場合があります。
           緊急性が高い場合や明らかな違反がある場合は、事前通知なく対応することがあります。
         </p>
