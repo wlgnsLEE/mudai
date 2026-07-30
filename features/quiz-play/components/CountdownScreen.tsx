@@ -6,7 +6,7 @@ type CountdownScreenProps = {
 
 export const CountdownScreen = ({ countdown }: CountdownScreenProps) => {
   return (
-    <div className="min-h-screen w-full bg-gradient-back flex items-center justify-center relative overflow-hidden">
+    <div className="hide-site-footer min-h-screen w-full bg-gradient-back flex items-center justify-center relative overflow-hidden">
       <motion.div
         className="text-white relative z-10"
         initial={{ scale: 0.1, opacity: 0 }}

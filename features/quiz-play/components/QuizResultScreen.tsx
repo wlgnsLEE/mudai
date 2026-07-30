@@ -143,7 +143,7 @@ export const QuizResultScreen = ({
         : "もう一度チャレンジ！";
 
   return (
-    <div className="min-h-screen w-full bg-back relative overflow-x-hidden">
+    <div className="hide-site-footer min-h-screen w-full bg-back relative overflow-x-hidden">
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-10 relative z-10">
         <motion.div
           className="relative max-w-lg w-full bg-white rounded-lg shadow-lg px-6 py-10 text-center border border-slate-100 dark:bg-zinc-700 dark:border-zinc-600"

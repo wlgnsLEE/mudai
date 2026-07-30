@@ -322,7 +322,7 @@ function QuizContent({ quizId: routeQuizId = null }: QuizPageClientProps) {
 
   return (
     <div
-      className={`min-h-screen w-full relative overflow-hidden ${
+      className={`hide-site-footer min-h-screen w-full relative overflow-hidden ${
         !feedback ? "bg-back" : isCorrect ? "bg-green-100" : "bg-red-100"
       }`}
     >

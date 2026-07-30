@@ -47,7 +47,7 @@ export const QuizStartScreen = ({
   const canShowTimeLimit = quiz.type !== "動画" && quiz.type !== "文字だけ";
 
   return (
-    <div className="min-h-screen w-full bg-back relative overflow-x-hidden">
+    <div className="hide-site-footer min-h-screen w-full bg-back relative overflow-x-hidden">
       <AppNavbar />
 
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-8 relative z-100">

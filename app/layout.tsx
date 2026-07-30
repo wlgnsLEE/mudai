@@ -104,7 +104,7 @@ export default function RootLayout({
         >
           <SpeedInsights />
           <SentryUserContext />
-          <div className="flex min-h-screen flex-col">
+          <div className="flex min-h-screen flex-col has-[.hide-site-footer]:[&>footer]:hidden">
             <div className="flex-1">{children}</div>
             <SiteFooter />
           </div>
