@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme_provider";
 import { SentryUserContext } from "@/components/sentry_user_context";
 import { SiteFooter } from "@/components/site_footer";
 import { PrivacyAnalytics } from "@/components/privacy_analytics";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const DEFAULT_SITE_URL = "https://quiz-home.com";
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(
@@ -104,6 +105,7 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <SpeedInsights />
           <SentryUserContext />
           <div className="flex min-h-screen flex-col">
             <div className="flex-1">{children}</div>
