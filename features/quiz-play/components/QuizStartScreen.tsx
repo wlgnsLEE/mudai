@@ -1,9 +1,6 @@
 import { motion } from "motion/react";
 import Image from "next/image";
 import {
-  Clock,
-  ListChecks,
-  ListMusic,
   MessageSquare,
   Minus,
   Play,
@@ -13,6 +10,7 @@ import {
 import type { Question, Quiz } from "@/types/api";
 import type { ShowQuizAlert } from "@/features/quiz-play/types";
 import { QuizReportButton } from "./QuizReportButton";
+import { QuizShareButton } from "./QuizShareButton";
 import { AppNavbar } from "@/components/app_navbar";
 import { QuizComments } from "@/features/quiz-comments/components/QuizComments";
 
@@ -60,6 +58,12 @@ export const QuizStartScreen = ({
         >
           {quiz.id > 0 && (
             <div className="absolute right-3 top-0 z-20 flex items-start gap-1">
+              <QuizShareButton
+                publicId={quiz.public_id}
+                quizTitle={quiz.title}
+                showAlert={showAlert}
+              />
+
               <button
                 type="button"
                 onClick={() =>

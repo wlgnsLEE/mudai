@@ -13,11 +13,14 @@ import {
 } from "@/features/quiz-play/utils/normalDistribution";
 import { QuizComments } from "@/features/quiz-comments/components/QuizComments";
 import { QuizReportButton } from "@/features/quiz-play/components/QuizReportButton";
+import { QuizShareButton } from "@/features/quiz-play/components/QuizShareButton";
 import type { ShowQuizAlert } from "@/features/quiz-play/types";
 import type { QuizResultRanking } from "@/types/api";
 
 type QuizResultScreenProps = {
   quizId: number | null;
+  quizPublicId: string | null;
+  quizTitle: string | null;
   score: number;
   totalQuestions: number;
   showRanking: boolean;
@@ -109,6 +112,8 @@ const RankingPendingPanel = () => (
 
 export const QuizResultScreen = ({
   quizId,
+  quizPublicId,
+  quizTitle,
   score,
   totalQuestions,
   showRanking,
@@ -148,6 +153,14 @@ export const QuizResultScreen = ({
         >
           {quizId && quizId > 0 && (
             <div className="absolute right-3 top-0 z-20 flex items-start gap-1">
+              {quizPublicId && quizTitle && (
+                <QuizShareButton
+                  publicId={quizPublicId}
+                  quizTitle={quizTitle}
+                  showAlert={showAlert}
+                />
+              )}
+
               <button
                 type="button"
                 onClick={() =>
