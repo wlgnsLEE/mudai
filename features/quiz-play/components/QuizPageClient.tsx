@@ -390,7 +390,6 @@ function QuizContent({ quizId: routeQuizId = null }: QuizPageClientProps) {
               question={currentQuestion}
               userInput={userInput}
               feedback={feedback}
-              isCorrect={isCorrect}
               isCheckingAnswer={isCheckingAnswer}
               isLastQuestion={currentIndex + 1 >= activeQuestions.length}
               onUserInputChange={setUserInput}

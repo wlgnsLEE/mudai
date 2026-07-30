@@ -1,43 +1,69 @@
-import React from "react";
 import { motion } from "motion/react";
 import { AppNavbar } from "./app_navbar";
 
 const QuizLoader = () => {
   return (
-    <div className="min-h-screen w-full bg-back relative overflow-hidden">
+    <div className="hide-site-footer min-h-screen w-full overflow-hidden bg-back">
       <AppNavbar />
 
-      <div className="min-h-screen flex items-center justify-center p-4 py-8 relative z-10">
+      <div className="flex min-h-[calc(100vh-40px)] items-center justify-center px-4 py-8 sm:min-h-[calc(100vh-55px)]">
         <motion.div
-          className="bg-white/95 dark:bg-zinc-700 max-w-lg w-full p-6 pt-4 sm:pt-6  rounded-lg shadow-lg border border-white/50 dark:border-zinc-600"
-          initial={{ y: 30, opacity: 0 }}
+          role="status"
+          aria-live="polite"
+          className="w-full max-w-xl overflow-hidden rounded-md border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.12)] dark:border-zinc-600 dark:bg-zinc-700"
+          initial={{ y: 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
-          <div className="text-center mb-6 sm:mb-8">
-            {/* Thumbnail */}
-            <div className="relative mx-auto w-full max-w-120 h-60 mb-2 overflow-hidden rounded-md bg-slate-300/80 dark:bg-zinc-900 shadow-md animate-pulse" />
+          <span className="sr-only">クイズを読み込んでいます</span>
 
-            <div className="w-70 h-10 mx-auto rounded-md shadow-md bg-slate-300/80 dark:text-zinc-100 mb-2 animate-pulse" />
-
-            <p className="bg-slate-300/80 w-full h-24 rounded-md shadow-md  dark:bg-zinc-800 animate-pulse" />
+          <div className="relative aspect-video w-full animate-pulse bg-slate-200 dark:bg-zinc-800">
+            <div className="absolute right-3 top-0 flex gap-1">
+              <div className="h-10 w-9 rounded-b-md bg-slate-300 dark:bg-zinc-600" />
+              <div className="h-10 w-9 rounded-b-md bg-slate-300 dark:bg-zinc-600" />
+              <div className="h-10 w-9 rounded-b-md bg-slate-300 dark:bg-zinc-600" />
+            </div>
           </div>
 
-          <div className="space-y-6">
-            <div>
-              <div className="block h-6 w-20 bg-slate-300/80 rounded-md shadow-md mb-2 flex animate-pulse" />
-
-              <div className="bg-slate-300/80 w-full h-20 rounded-md shadow-md dark:bg-zinc-800 animate-pulse" />
+          <div className="px-5 pb-6 sm:px-7">
+            <div className="space-y-3 pt-5 sm:pt-6">
+              <div className="h-6 w-16 animate-pulse rounded-sm bg-slate-200 dark:bg-zinc-600" />
+              <div className="h-9 w-4/5 animate-pulse rounded-md bg-slate-200 dark:bg-zinc-600" />
+              <div className="space-y-2 pt-1">
+                <div className="h-4 w-full animate-pulse rounded-sm bg-slate-200 dark:bg-zinc-600" />
+                <div className="h-4 w-2/3 animate-pulse rounded-sm bg-slate-200 dark:bg-zinc-600" />
+              </div>
             </div>
 
-            <div>
-              <div className="block h-6 w-36 mb-2 bg-slate-300/80 rounded-md shadow-md animate-pulse" />
+            <div className="-mx-5 mt-6 space-y-5 border-y border-slate-200 bg-slate-50 px-5 py-5 sm:-mx-7 sm:px-7 dark:border-zinc-600 dark:bg-zinc-800/60">
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <div className="h-5 w-16 animate-pulse rounded-sm bg-slate-200 dark:bg-zinc-600" />
+                  <div className="h-4 w-14 animate-pulse rounded-sm bg-slate-200 dark:bg-zinc-600" />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex gap-2">
+                    <div className="h-10 w-12 animate-pulse rounded-md bg-slate-200 dark:bg-zinc-600" />
+                    <div className="h-10 w-24 animate-pulse rounded-md bg-slate-200 dark:bg-zinc-600" />
+                    <div className="h-10 w-12 animate-pulse rounded-md bg-slate-200 dark:bg-zinc-600" />
+                  </div>
+                  <div className="ml-auto h-10 w-20 animate-pulse rounded-md bg-slate-200 dark:bg-zinc-600" />
+                </div>
+              </div>
 
-              <div className="bg-slate-300/80 w-full h-14 rounded-md shadow-md dark:bg-zinc-800 animate-pulse" />
+              <div className="border-t border-slate-200 pt-5 dark:border-zinc-600">
+                <div className="mb-3 h-5 w-28 animate-pulse rounded-sm bg-slate-200 dark:bg-zinc-600" />
+                <div className="grid grid-cols-4 gap-2">
+                  {Array.from({ length: 4 }, (_, index) => (
+                    <div
+                      key={index}
+                      className="h-10 animate-pulse rounded-md bg-slate-200 dark:bg-zinc-600"
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <div className="bg-slate-300/80 p-4 w-full h-16 rounded-md shadow-md dark:bg-zinc-800 animate-pulse" />
-
-            <div className="mt-4 mx-auto w-40 h-6 rounded-md bg-slate-300/80 shadow-sm dark:bg-zinc-800/70 dark:hover:bg-zinc-700 animate-pulse" />
+            <div className="mt-6 h-16 w-full animate-pulse rounded-md bg-slate-300 dark:bg-zinc-600" />
           </div>
         </motion.div>
       </div>

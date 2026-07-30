@@ -296,7 +296,7 @@ export const QuizComments = ({ quizId }: QuizCommentsProps) => {
 
   return (
     <>
-      <section className="w-full max-w-lg rounded-md border border-slate-200 bg-white/95 p-5 shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
+      <section className="w-full rounded-md border border-slate-200 bg-white/95 p-5 shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
         <form
           onSubmit={handleCreateComment}
           className="border-b border-slate-200 pb-5 dark:border-zinc-600"

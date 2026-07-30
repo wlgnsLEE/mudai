@@ -1,13 +1,11 @@
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import {
   ArrowRight,
-  CheckCircle,
   CornerDownRight,
   Lightbulb,
   RefreshCw,
   Trophy,
   WandSparkles,
-  XCircle,
 } from "lucide-react";
 import type { Question } from "@/types/api";
 
@@ -15,7 +13,6 @@ type AnswerPanelProps = {
   question: Question;
   userInput: string;
   feedback: string;
-  isCorrect: boolean;
   isCheckingAnswer: boolean;
   isLastQuestion: boolean;
 
@@ -29,7 +26,6 @@ export const AnswerPanel = ({
   question,
   userInput,
   feedback,
-  isCorrect,
   isCheckingAnswer,
   isLastQuestion,
   onUserInputChange,
@@ -41,30 +37,6 @@ export const AnswerPanel = ({
 
   return (
     <>
-      {/* 정답/오답 결과 메시지 */}
-      <AnimatePresence mode="wait">
-        {hasFeedback && (
-          <motion.div
-            className={`mb-4 p-4 rounded-md font-bold text-center flex items-center justify-center gap-3 ${
-              isCorrect
-                ? "bg-green-50 text-green-600 border-2 border-green-200"
-                : "bg-red-50 text-red-600 border-2 border-red-200"
-            }`}
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-          >
-            {isCorrect ? (
-              <CheckCircle className="w-6 h-6" />
-            ) : (
-              <XCircle className="w-6 h-6" />
-            )}
-
-            <span className="text-lg">{feedback}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* 답변 입력창, feedback이 나온 뒤에는 수정하지 못하게 disable시킴 */}
       <input
         type="text"

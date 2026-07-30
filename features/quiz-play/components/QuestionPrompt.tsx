@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { Question } from "@/types/api";
 import type { YoutubePlayerEvent } from "@/features/quiz-play/types";
+import { AnswerFeedbackToast } from "./AnswerFeedbackToast";
 
 type QuestionPromptProps = {
   question: Question;
@@ -75,7 +76,7 @@ export const QuestionPrompt = ({
   };
 
   return (
-    <div className="mb-6">
+    <div className="relative mb-12">
       {hasYoutubeQuestion && videoId ? (
         <div className="relative w-full h-72 rounded-md overflow-hidden bg-black">
           {/* 정답 제출 전에는 영상을 가리고, 재생 컨트롤만 보여준다. */}
@@ -251,6 +252,7 @@ export const QuestionPrompt = ({
           </div>
         </motion.div>
       )}
+      <AnswerFeedbackToast feedback={feedback} isCorrect={isCorrect} />
     </div>
   );
 };

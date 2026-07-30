@@ -50,9 +50,9 @@ export const QuizStartScreen = ({
     <div className="hide-site-footer min-h-screen w-full bg-back relative overflow-x-hidden">
       <AppNavbar />
 
-      <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-8 relative z-100">
+      <div className="relative z-10 flex min-h-[calc(100vh-40px)] flex-col items-center justify-center gap-6 px-4 py-8 sm:min-h-[calc(100vh-55px)]">
         <motion.div
-          className="relative bg-white/95 dark:bg-zinc-700 max-w-lg w-full px-6 py-4 rounded-md shadow-lg border border-slate-100 dark:border-zinc-600"
+          className="relative w-full max-w-xl overflow-hidden rounded-md border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.12)] dark:border-zinc-600 dark:bg-zinc-700"
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
@@ -85,34 +85,35 @@ export const QuizStartScreen = ({
             </div>
           )}
 
-          <div className="mb-6 sm:mb-8">
+          <div className="relative aspect-video w-full overflow-hidden bg-slate-200 dark:bg-zinc-900">
             {quiz.thumbnail_url ? (
-              <div className="relative mx-auto w-full max-w-120 h-60 mb-2 overflow-hidden rounded-md bg-white dark:bg-zinc-900 shadow-lg">
-                <Image
-                  src={quiz.thumbnail_url}
-                  alt={quiz.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 384px"
-                  priority
-                  className="object-cover"
-                />
-              </div>
+              <Image
+                src={quiz.thumbnail_url}
+                alt={quiz.title}
+                fill
+                sizes="(max-width: 640px) calc(100vw - 2rem), 576px"
+                priority
+                className="object-cover"
+              />
             ) : (
               <motion.div
-                className="relative mx-auto mb-2 flex w-fit items-center justify-center rounded-3xl bg-gradient-to-br from-sky-500 to-blue-500 p-4 text-center dark:from-zinc-100 dark:to-zinc-400"
+                className="flex h-full w-full items-center justify-center bg-slate-800 text-center dark:bg-zinc-900"
                 whileHover={{ scale: 1.1, rotate: 5 }}
               >
                 {/* 썸네일이 없을 때의 기본 아이콘 */}
-                <Target className="w-12 h-12 text-white dark:text-zinc-700" />
+                <Target className="h-16 w-16 text-sky-300 dark:text-zinc-300" />
               </motion.div>
             )}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-black/10" />
+          </div>
 
-            <div className="mt-5 text-left">
+          <div className="px-5 pb-6 sm:px-7">
+            <div className="pt-5 text-left sm:pt-6">
               <span className="inline-flex rounded-sm bg-sky-100 px-2 py-1 text-xs font-bold text-sky-700 dark:bg-zinc-800 dark:text-zinc-200">
                 {quiz.type}
               </span>
 
-              <h1 className="mt-3 break-words text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl dark:text-zinc-100">
+              <h1 className="mt-3 break-words text-2xl font-extrabold leading-9 text-slate-950 sm:text-3xl dark:text-zinc-100">
                 {quiz.title}
               </h1>
 
@@ -122,10 +123,9 @@ export const QuizStartScreen = ({
                 </p>
               )}
             </div>
-          </div>
 
-          <div className="space-y-6">
-            <div className="-mx-6 space-y-5 border-y border-slate-200 bg-slate-50/80 px-6 py-5 dark:border-zinc-600 dark:bg-zinc-800/60">
+            <div className="mt-6 space-y-6">
+              <div className="-mx-5 space-y-5 border-y border-slate-200 bg-slate-50 px-5 py-5 sm:-mx-7 sm:px-7 dark:border-zinc-600 dark:bg-zinc-800/60">
               <div>
                 <div className="mb-3 flex items-center justify-between gap-4">
                   <label
@@ -256,26 +256,27 @@ export const QuizStartScreen = ({
               )}
             </div>
 
-            <motion.button
-              type="button"
-              onClick={onStartQuiz}
-              className="group relative w-full bg-blue-500 hover:bg-blue-700 text-white dark:from-zinc-100 dark:to-zinc-400 dark:hover:from-zinc-50 dark:hover:to-zinc-300 dark:text-zinc-700 font-extrabold text-xl py-5 rounded-xl shadow-md flex items-center justify-center gap-3 overflow-hidden cursor-pointer"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <div className="absolute inset-0 bg-cyan-200/60 blur-lg rounded-full scale-100 transform -translate-y-1/2" />
-              <Play className="z-10 w-7 h-7 block origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[4.5em] group-hover:rotate-120 group-hover:scale-140 group-hover:fill-current" />
-              <span className="z-10 block ml-[0.3em] transition-all duration-300 ease-in-out group-hover:translate-x-[15em]">
-                クイズスタート！
-              </span>
-            </motion.button>
+              <motion.button
+                type="button"
+                onClick={onStartQuiz}
+                className="group relative flex w-full cursor-pointer items-center justify-center gap-3 overflow-hidden rounded-md bg-blue-500 py-5 text-xl font-extrabold text-white shadow-md hover:bg-blue-700 dark:from-zinc-100 dark:to-zinc-400 dark:text-zinc-700 dark:hover:from-zinc-50 dark:hover:to-zinc-300"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <div className="absolute inset-0 -translate-y-1/2 scale-100 rounded-full bg-cyan-200/60 blur-lg" />
+                <Play className="z-10 block h-7 w-7 origin-center transition-transform duration-500 ease-in-out group-hover:translate-x-[4.5em] group-hover:rotate-120 group-hover:scale-140 group-hover:fill-current" />
+                <span className="z-10 ml-[0.3em] block transition-all duration-300 ease-in-out group-hover:translate-x-[15em]">
+                  クイズスタート！
+                </span>
+              </motion.button>
+            </div>
           </div>
         </motion.div>
 
         {quiz.id > 0 && (
           <div
             id={`quiz-comments-${quiz.id}`}
-            className="w-full max-w-lg scroll-mt-20"
+            className="w-full max-w-xl scroll-mt-20"
           >
             <QuizComments quizId={quiz.id} />
           </div>
