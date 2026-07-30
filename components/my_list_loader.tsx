@@ -1,6 +1,5 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { GridHoles } from "./grid_cell_render";
 import { AppNavbar } from "./app_navbar";
 
 const MyListLoader = () => {

@@ -33,7 +33,6 @@ import { BasicInfoModal } from "@/features/quiz-create/components/BasicInfoModal
 import { QuestionCardGrid } from "@/features/quiz-create/components/QuestionCardGrid";
 import { QuestionEditModal } from "@/features/quiz-create/components/QuestionEditModal";
 import { AppNavbar } from "@/components/app_navbar";
-import { GridHoles } from "@/components/grid_cell_render";
 
 const ImagePieceEditorModal = dynamic(
   () => import("@/features/quiz-create/components/ImagePieceEditorModal"),

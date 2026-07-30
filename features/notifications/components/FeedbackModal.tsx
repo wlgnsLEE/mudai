@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleCheck, MessageSquareText, Send, X } from "lucide-react";
+import { CircleCheck, Send, X } from "lucide-react";
 
 import { createUserFeedback } from "@/lib/api/feedback";
 import type { UserFeedbackKind } from "@/types/api";

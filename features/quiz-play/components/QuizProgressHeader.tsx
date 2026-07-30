@@ -1,5 +1,4 @@
 import { motion } from "motion/react";
-import { Award } from "lucide-react";
 
 type QuizProgressHeaderProps = {
   progress: number;

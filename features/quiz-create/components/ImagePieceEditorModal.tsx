@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Scissors, X } from "lucide-react";
 import ButtonLoader from "@/components/button_loader";
@@ -25,23 +25,22 @@ export default function ImagePieceEditorModal({
   const [isApplying, setIsApplying] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  useEffect(() => {
-    if (!session) {
-      setErrorMessage("");
-      setIsApplying(false);
-    }
-  }, [session]);
+  const handleCancel = useCallback(() => {
+    setErrorMessage("");
+    setIsApplying(false);
+    onCancel();
+  }, [onCancel]);
 
   useEffect(() => {
     if (!session) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isApplying) onCancel();
+      if (event.key === "Escape" && !isApplying) handleCancel();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isApplying, onCancel, session]);
+  }, [handleCancel, isApplying, session]);
 
   const handleApply = async () => {
     if (!canvasRef.current || isApplying) return;
@@ -104,7 +103,7 @@ export default function ImagePieceEditorModal({
 
               <button
                 type="button"
-                onClick={onCancel}
+                onClick={handleCancel}
                 disabled={isApplying}
                 aria-label="画像編集を閉じる"
                 className="flex size-11 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
@@ -134,7 +133,7 @@ export default function ImagePieceEditorModal({
               <div className="flex justify-end gap-3">
                 <button
                   type="button"
-                  onClick={onCancel}
+                  onClick={handleCancel}
                   disabled={isApplying}
                   className="min-h-11 rounded-md border border-slate-300 px-5 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
                 >

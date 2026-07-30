@@ -98,13 +98,9 @@ export const useCreateQuizBootstrap = ({
 
   // editId가 있는 경우 기존 퀴즈 데이터를 불러와 수정 화면 상태에 채운다.
   useEffect(() => {
-    if (!editId) {
-      setIsEditQuizLoading(false);
-      return;
-    }
+    if (!editId) return;
 
     let isCancelled = false;
-    setIsEditQuizLoading(true);
 
     const fetchQuizData = async () => {
       try {

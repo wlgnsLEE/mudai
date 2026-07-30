@@ -24,13 +24,11 @@ export const useSubmitQuizResult = ({
   const [ranking, setRanking] = useState<QuizResultRanking | null>(null);
   const [isRankingLoading, setIsRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState<unknown>(null);
+  const [resultAttemptId, setResultAttemptId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isFinished) {
       submittedAttemptRef.current = null;
-      setRanking(null);
-      setIsRankingLoading(false);
-      setRankingError(null);
       return;
     }
 
@@ -44,10 +42,13 @@ export const useSubmitQuizResult = ({
     }
 
     submittedAttemptRef.current = attemptId;
-    setIsRankingLoading(true);
-    setRankingError(null);
 
     const submitResult = async () => {
+      setResultAttemptId(attemptId);
+      setRanking(null);
+      setIsRankingLoading(true);
+      setRankingError(null);
+
       try {
         const {
           data: { session },
@@ -75,9 +76,11 @@ export const useSubmitQuizResult = ({
     void submitResult();
   }, [attemptId, isFinished, mode, quiz, score, totalQuestions]);
 
+  const isCurrentAttempt = isFinished && resultAttemptId === attemptId;
+
   return {
-    ranking,
-    isRankingLoading,
-    rankingError,
+    ranking: isCurrentAttempt ? ranking : null,
+    isRankingLoading: isCurrentAttempt && isRankingLoading,
+    rankingError: isCurrentAttempt ? rankingError : null,
   };
 };

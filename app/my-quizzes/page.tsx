@@ -18,7 +18,6 @@ import { EmptyMyQuizzesScreen } from "@/features/my-quizzes/components/EmptyMyQu
 import { MyQuizzesStats } from "@/features/my-quizzes/components/MyQuizzesStats";
 import { MyQuizzesList } from "@/features/my-quizzes/components/MyQuizzesList";
 import { AppNavbar } from "@/components/app_navbar";
-import { GridHoles } from "@/components/grid_cell_render";
 
 export default function MyQuizzesPage() {
   const [alertConfig, setAlertConfig] = useState<MyQuizzesAlertConfig>({

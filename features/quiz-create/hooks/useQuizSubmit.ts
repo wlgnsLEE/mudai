@@ -156,7 +156,7 @@ export const useQuizSubmit = ({
   isPublic,
   questions,
   accessTokenRef,
-  pendingUploads,
+  pendingUploads: pendingUploadsRef,
   setIsSubmitting,
   buildThumbnailUrl,
   showAlert,
@@ -239,7 +239,7 @@ export const useQuizSubmit = ({
 
         if (result.status === "success") {
           // 저장이 성공하면 임시 업로드 파일은 더 이상 cleanup 대상이 아니다.
-          pendingUploads.current = [];
+          pendingUploadsRef.current = [];
           onSaveSuccess(Boolean(editId));
         }
       } catch (error) {
@@ -276,7 +276,7 @@ export const useQuizSubmit = ({
       isPublic,
       onLoginRequired,
       onSaveSuccess,
-      pendingUploads,
+      pendingUploadsRef,
       questions,
       quizType,
       selectedTags,

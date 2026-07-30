@@ -4,14 +4,15 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import { motion } from "motion/react";
 
+const subscribeToHydration = () => () => {};
+
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  // 클라이언트 마운트 전에는 렌더링하지 않음 (Hydration 에러 방지)
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = React.useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
 
   if (!mounted) return null;
 
