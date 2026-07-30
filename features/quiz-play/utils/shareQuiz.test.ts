@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { shareQuiz } from "./shareQuiz";
 
 const payload = {
-  title: "クイズタイトル | クイズホーム",
+  title: "クイズタイトル | Quiz Home",
   text: "「クイズタイトル」に挑戦しよう！",
   url: "https://example.com/quiz/8fa324ba5810c4de",
 };

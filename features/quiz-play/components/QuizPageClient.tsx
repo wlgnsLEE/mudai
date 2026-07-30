@@ -112,7 +112,7 @@ function QuizContent({ quizId: routeQuizId = null }: QuizPageClientProps) {
   );
 
   const handleNavigateToList = useCallback(() => {
-    router.push("/list");
+    router.push("/");
   }, [router]);
 
   const { ranking, isRankingLoading, rankingError } = useSubmitQuizResult({
@@ -350,7 +350,7 @@ function QuizContent({ quizId: routeQuizId = null }: QuizPageClientProps) {
               showCancel: true,
               onConfirm: () => {
                 closeAlert();
-                router.push("/list");
+                router.push("/");
               },
             });
           }}

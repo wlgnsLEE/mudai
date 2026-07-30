@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { Quiz } from "@/types/api";
 
 const DEFAULT_BACKEND_URL = "http://localhost:8000";
-const SITE_NAME = "クイズホーム";
+const SITE_NAME = "Quiz Home";
 const DEFAULT_DESCRIPTION =
   "好きなテーマでクイズを作成し、みんなで遊べるクイズプラットフォーム";
 const DEFAULT_IMAGE = "/opengraph-image";

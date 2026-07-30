@@ -293,7 +293,7 @@ export const QuizResultScreen = ({
             </motion.button>
 
             <Link
-              href="/list"
+              href="/"
               className="group relative overflow-hidden block w-full hover:scale-102 bg-slate-500 dark:from-zinc-800 dark:to-zinc-950 hover:bg-slate-700 dark:hover:from-zinc-700 dark:hover:to-zinc-800 text-white dark:text-zinc-300 font-bold py-4 rounded-md shadow-md transition-all flex items-center justify-center gap-2"
             >
               <div className="absolute inset-0 bg-white/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />

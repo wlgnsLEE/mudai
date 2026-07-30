@@ -12,9 +12,9 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(
   /\/$/,
   "",
 );
-const siteName = "クイズホーム";
+const siteName = "Quiz Home";
 const siteDescription =
-  "好きなテーマでクイズを作成し、みんなで遊べるクイズプラットフォーム";
+  "Quiz Homeは、好きなテーマでクイズを作成し、みんなで遊べるクイズプラットフォームです";
 
 // M PLUS Rounded 1c 설정
 const mPlusRounded = M_PLUS_Rounded_1c({
@@ -48,9 +48,6 @@ export const metadata: Metadata = {
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "ja_JP",

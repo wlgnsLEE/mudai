@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "クイズホーム - クイズプラットフォーム";
+export const alt = "Quiz Home - クイズプラットフォーム";
 export const size = {
   width: 1200,
   height: 630,
@@ -48,7 +48,7 @@ export default function OpenGraphImage() {
           >
             Q
           </div>
-          クイズホーム
+          Quiz Home
         </div>
 
         <div

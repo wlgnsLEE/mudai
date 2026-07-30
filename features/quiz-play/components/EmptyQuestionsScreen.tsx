@@ -26,7 +26,7 @@ export const EmptyQuestionsScreen = () => {
           </h2>
 
           <Link
-            href="/list"
+            href="/"
             className="inline-block relative overflow-hidden bg-sky-500 dark:bg-zinc-100 text-white dark:text-zinc-700 font-medium py-3 px-10 rounded-md shadow-md hover:shadow-lg hover:bg-sky-600 transition-all hover:scale-105"
           >
             <div className="absolute inset-0 bg-white/50 blur-lg rounded-full scale-100 transform -translate-y-1/2" />

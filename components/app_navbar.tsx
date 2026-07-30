@@ -134,12 +134,12 @@ export function AppNavbar() {
       >
         <div className="flex h-[40px] sm:h-[55px] items-center justify-between">
           <Link
-            href="/list?resetFilters=1"
+            href="/?resetFilters=1"
             className="flex items-center gap-3 transition-transform duration-300 ease-in-out hover:scale-110"
           >
             <Image
               src="/logos/quiz-home_icon.png"
-              alt="クイズホーム"
+              alt="Quiz Home"
               width={64}
               height={64}
               className="w-12 h-12 sm:w-15 sm:h-15"
@@ -149,7 +149,7 @@ export function AppNavbar() {
             />
             <div>
               {/* <p className="hidden sm:inline text-lg sm:text-2xl font-black tracking-tight text-slate-800 dark:text-zinc-100">
-                クイズホーム
+                Quiz Home
               </p> */}
             </div>
           </Link>

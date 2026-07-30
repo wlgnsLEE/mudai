@@ -32,7 +32,7 @@ describe("quiz metadata", () => {
     });
     expect(metadata.openGraph).toMatchObject({
       url: `/quiz/${quiz.public_id}`,
-      title: "音楽クイズ | クイズホーム",
+      title: "音楽クイズ | Quiz Home",
       images: [quiz.thumbnail_url],
     });
     expect(metadata.twitter).toMatchObject({

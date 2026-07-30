@@ -26,7 +26,7 @@ export const QuizShareButton = ({
       setIsSharing(true);
 
       const result = await shareQuiz({
-        title: `${quizTitle} | クイズホーム`,
+        title: `${quizTitle} | Quiz Home`,
         // 필요시 text추가 (예시: text: `「${quizTitle}」に挑戦しよう！`,)
         url: new URL(`/quiz/${publicId}`, window.location.origin).toString(),
       });

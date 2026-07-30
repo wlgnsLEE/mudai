@@ -1,15 +1,24 @@
+import type { Metadata } from "next";
 import { PolicyPageLayout } from "@/components/policy_page_layout";
+
+export const metadata: Metadata = {
+  title: "プライバシーポリシー",
+  description: "Quiz Homeで取り扱う情報と、その利用目的についてまとめています。",
+  alternates: {
+    canonical: "/privacy",
+  },
+};
 
 export default function PrivacyPage() {
   return (
     <PolicyPageLayout
       title="プライバシーポリシー"
-      description="クイズホームで取り扱う情報と、その利用目的についてまとめています。"
+      description="Quiz Homeで取り扱う情報と、その利用目的についてまとめています。"
     >
       <section>
         <h2 className="text-xl font-bold text-white">1. 取得する情報</h2>
         <p className="mt-3">
-          クイズホームでは、ログイン、クイズ作成、通報、サービス改善のために、
+          Quiz Homeでは、ログイン、クイズ作成、通報、サービス改善のために、
           ユーザーID、メールアドレス、投稿したクイズ情報、通報内容、
           アクセスログ、エラー情報などを取得する場合があります。
         </p>
@@ -29,7 +38,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-bold text-white">3. 外部サービス</h2>
         <p className="mt-3">
-          クイズホームでは、認証、データ保存、エラー監視、外部コンテンツ表示などのために、
+          Quiz Homeでは、認証、データ保存、エラー監視、外部コンテンツ表示などのために、
           Supabase、Sentry、Vercel、YouTube関連サービスなどを利用する場合があります。
           これらのサービスでは、それぞれのプライバシーポリシーが適用されます。
         </p>
@@ -57,7 +66,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-bold text-white">6. 情報の管理</h2>
         <p className="mt-3">
-          クイズホームは、取得した情報を適切に管理し、不正アクセス、漏えい、改ざん、滅失を防ぐため、
+          Quiz Homeは、取得した情報を適切に管理し、不正アクセス、漏えい、改ざん、滅失を防ぐため、
           必要な範囲で安全管理措置を講じます。
         </p>
       </section>
@@ -65,7 +74,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-bold text-white">7. お問い合わせ</h2>
         <p className="mt-3">
-          個人情報の取り扱いに関するお問い合わせは、クイズホームの運営者までご連絡ください。
+          個人情報の取り扱いに関するお問い合わせは、Quiz Homeの運営者までご連絡ください。
         </p>
       </section>
     </PolicyPageLayout>

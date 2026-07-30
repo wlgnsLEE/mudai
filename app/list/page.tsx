@@ -82,7 +82,7 @@ function QuizListContent() {
     if (searchParams.get("quickstart") !== "1") return;
 
     openQuickStart();
-    router.replace("/list");
+    router.replace("/");
   }, [openQuickStart, router, searchParams]);
 
   useEffect(() => {
@@ -93,7 +93,7 @@ function QuizListContent() {
     setSelectedFilterTags([]);
     setIsCategoryMenuOpen(false);
 
-    router.replace("/list", { scroll: false });
+    router.replace("/", { scroll: false });
   }, [
     router,
     searchParams,
