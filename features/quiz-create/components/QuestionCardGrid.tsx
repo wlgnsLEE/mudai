@@ -106,7 +106,7 @@ export const QuestionCardGrid = ({
 
               {/* 카드 하단: 정답 미리보기 */}
               <div className="text-center truncate z-10">
-                <p className="text-md font-bold text-gray-800 dark:text-zinc-200">
+                <p className="text-sm font-medium text-gray-800 dark:text-zinc-200">
                   {question.answer || "答えを入力"}
                 </p>
               </div>

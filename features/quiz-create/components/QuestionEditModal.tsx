@@ -126,6 +126,7 @@ export const QuestionEditModal = ({
 
               {/* 정답 및 힌트 공통 기입 구역 */}
               <AnswerFields
+                key={questionIndex}
                 question={question}
                 questionIndex={questionIndex}
                 onUpdateQuestion={onUpdateQuestion}
