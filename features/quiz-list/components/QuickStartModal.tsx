@@ -123,55 +123,56 @@ export const QuickStartModal = ({
             exit={{ scale: 0.9, y: 20 }}
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="absolute right-3 top-3 z-20 flex items-start gap-1">
-              <div ref={answerInfoRef} className="group relative">
-                <button
-                  type="button"
-                  onClick={toggleAnswerInfo}
-                  aria-label="正解について"
-                  aria-describedby="quick-start-answer-info"
-                  aria-expanded={isAnswerInfoOpen}
-                  aria-controls="quick-start-answer-info"
-                  className="flex h-11 w-11 cursor-help items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-sky-50 hover:text-sky-600 focus-visible:bg-sky-50 focus-visible:text-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-sky-300 dark:focus-visible:bg-zinc-900 dark:focus-visible:text-sky-300"
-                >
-                  <Info className="h-5 w-5 sm:h-6 sm:w-6" />
-                </button>
+            <div
+              ref={answerInfoRef}
+              className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-start justify-end gap-1"
+            >
+              <button
+                type="button"
+                onClick={toggleAnswerInfo}
+                aria-label="正解について"
+                aria-describedby="quick-start-answer-info"
+                aria-expanded={isAnswerInfoOpen}
+                aria-controls="quick-start-answer-info"
+                className="peer pointer-events-auto flex h-11 w-11 cursor-help items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-sky-50 hover:text-sky-600 focus-visible:bg-sky-50 focus-visible:text-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-sky-300 dark:focus-visible:bg-zinc-900 dark:focus-visible:text-sky-300"
+              >
+                <Info className="h-5 w-5 sm:h-6 sm:w-6" />
+              </button>
 
-                <div
-                  id="quick-start-answer-info"
-                  role="tooltip"
-                  className={`pointer-events-none absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-3rem)] origin-top-right rounded-md border border-slate-600 bg-slate-800 px-4 py-3 text-left shadow-xl transition duration-200 sm:group-hover:visible sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:visible sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100 ${
-                    isAnswerInfoOpen
-                      ? "visible translate-y-0 opacity-100"
-                      : "invisible translate-y-1 opacity-0"
-                  }`}
-                >
-                  <div className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-slate-600 bg-slate-800" />
+              <div
+                id="quick-start-answer-info"
+                role="tooltip"
+                className={`pointer-events-none absolute left-1/2 top-full z-30 mt-2 w-[calc(100%-2rem)] -translate-x-1/2 origin-top rounded-md border border-slate-600 bg-slate-800 px-4 py-3 text-left shadow-xl transition duration-200 sm:left-auto sm:right-12 sm:w-80 sm:translate-x-0 sm:origin-top-right sm:peer-hover:visible sm:peer-hover:translate-y-0 sm:peer-hover:opacity-100 sm:peer-focus:visible sm:peer-focus:translate-y-0 sm:peer-focus:opacity-100 ${
+                  isAnswerInfoOpen
+                    ? "visible translate-y-0 opacity-100"
+                    : "invisible translate-y-1 opacity-0"
+                }`}
+              >
+                <div className="absolute -top-1.5 right-12 h-3 w-3 rotate-45 border-l border-t border-slate-600 bg-slate-800 sm:right-3" />
 
-                  <p className="relative text-sm font-bold text-white">
-                    正解について
-                  </p>
-                  <ul className="relative mt-2 list-disc space-y-1.5 pl-4 text-xs font-medium leading-5 text-slate-200 marker:text-blue-400">
-                    <li>
-                      正解判定は、YouTube
-                      Musicに表示される曲名を基準にしています。
-                    </li>
-                    <li>
-                      「!」「?」など、記号の有無や表記にもご注意ください。
-                    </li>
-                    <li>
-                      日本国外のアーティストの場合、原題ではなく、YouTube
-                      Musicに登録されている英語タイトルが正解として扱われることがあります。
-                    </li>
-                  </ul>
-                </div>
+                <p className="relative text-sm font-bold text-white">
+                  正解について
+                </p>
+                <ul className="relative mt-2 list-disc space-y-1.5 pl-4 text-xs font-medium leading-5 text-slate-200 marker:text-blue-400">
+                  <li>
+                    正解判定は、YouTube
+                    Musicに表示される曲名を基準にしています。
+                  </li>
+                  <li>
+                    「!」「?」など、記号の有無や表記にもご注意ください。
+                  </li>
+                  <li>
+                    日本国外のアーティストの場合、原題ではなく、YouTube
+                    Musicに登録されている英語タイトルが正解として扱われることがあります。
+                  </li>
+                </ul>
               </div>
 
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="クイックスタート設定を閉じる"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                className="pointer-events-auto flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
               >
                 <X className="h-5 w-5 sm:h-6 sm:w-6 stroke-3" />
               </button>
