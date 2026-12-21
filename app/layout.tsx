@@ -60,7 +60,8 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: `${siteName} - クイズプラットフォーム`,
+        type: "image/jpeg",
+        alt: "QuizHome - みんなでクイズを楽しもう！",
       },
     ],
   },
@@ -68,7 +69,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${siteName} | クイズプラットフォーム`,
     description: siteDescription,
-    images: ["/og-image.jpg"],
+    images: [
+      {
+        url: "/og-image.jpg",
+        alt: "QuizHome - みんなでクイズを楽しもう！",
+      },
+    ],
   },
   robots: {
     index: true,
