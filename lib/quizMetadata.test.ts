@@ -41,6 +41,15 @@ describe("quiz metadata", () => {
     });
   });
 
+  it("uses the branded default image when a quiz thumbnail is unavailable or invalid", () => {
+    for (const thumbnail_url of [null, "invalid-url", "ftp://example.com/image.jpg"]) {
+      const metadata = buildQuizMetadata("42", { ...quiz, thumbnail_url });
+
+      expect(metadata.openGraph).toMatchObject({ images: ["/og-image.jpg"] });
+      expect(metadata.twitter).toMatchObject({ images: ["/og-image.jpg"] });
+    }
+  });
+
   it("uses noindex metadata when public quiz data is unavailable", () => {
     const metadata = buildQuizMetadata("42", null);
 

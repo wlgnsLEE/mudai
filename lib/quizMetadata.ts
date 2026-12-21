@@ -5,7 +5,7 @@ const DEFAULT_BACKEND_URL = "http://localhost:8000";
 const SITE_NAME = "Quiz Home";
 const DEFAULT_DESCRIPTION =
   "好きなテーマでクイズを作成し、みんなで遊べるクイズプラットフォーム";
-const DEFAULT_IMAGE = "/opengraph-image";
+const DEFAULT_IMAGE = "/og-image.jpg";
 const QUIZ_TYPES = ["画像", "一部表示", "文字だけ", "動画"] as const;
 
 export type QuizMetadataSource = Pick<

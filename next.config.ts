@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/opengraph-image",
+        destination: "/og-image.jpg",
+        permanent: false,
+      },
+      {
         source: "/quiz",
         has: [
           {
